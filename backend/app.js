@@ -33,7 +33,7 @@ app.use('/api/auth', require('./routes/auth.routes'));
 // app.use('/api/admin', require('./routes/admin.routes'));
 //
 // I4
-// app.use('/api', require('./routes/post.routes'));      // /posts y /me/posts
+app.use('/api', require('./routes/post.routes'));      // /posts y /me/posts
 // app.use('/api', require('./routes/comment.routes'));   // /posts/:id/comments, /comments, /me/comments
 // app.use('/api', require('./routes/reaction.routes'));  // /posts/:id/reactions
 // =====================================
