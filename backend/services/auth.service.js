@@ -95,4 +95,64 @@ const registroUsuario = async (datosUsuario) => {
   };
 };
 
-module.exports = { registroUsuario, generarToken, usuarioPublico };
+// ================== LOGIN · RF-02 · RN-17 ==================
+const iniciarSesion = async (datosLogin) => {
+  const { correo, password } = datosLogin || {};
+
+  // 1. Campos obligatorios → 400
+  const campos = {};
+  if (!correo) campos.correo = 'El correo es obligatorio';
+  if (!password) campos.password = 'La contraseña es obligatoria';
+
+  if (Object.keys(campos).length > 0) {
+    throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
+  }
+
+  // 2. Buscar por correo pidiendo el hash, que normalmente no se devuelve (select: false)
+  const usuario = await User.findOne({ correo: String(correo).trim().toLowerCase() })
+    .select('+passwordHash');
+
+  // 3. Mismo mensaje si el correo no existe o la contraseña no coincide
+  //    (así nadie puede averiguar qué correos están registrados)
+  if (!usuario) {
+    throw new AppError(401, 'NO_AUTENTICADO', 'Correo o contraseña incorrectos');
+  }
+
+  const passwordCorrecta = await bcrypt.compare(String(password), usuario.passwordHash);
+
+  if (!passwordCorrecta) {
+    throw new AppError(401, 'NO_AUTENTICADO', 'Correo o contraseña incorrectos');
+  }
+
+  // 4. Cuenta desactivada por el admin (RN-17). Según CONTRATO.md se responde 403
+  //    solo cuando correo y contraseña son correctos.
+  if (!usuario.activo) {
+    throw new AppError(403, 'CUENTA_DESACTIVADA', 'Tu cuenta está desactivada');
+  }
+
+  // 5. Token + datos públicos (nunca el hash)
+  return {
+    token: generarToken(usuario),
+    usuario: usuarioPublico(usuario)
+  };
+};
+
+// ================== ¿QUIÉN SOY? · GET /api/auth/me ==================
+// Recibe el id que dejó el middleware de autenticación en req.usuario
+const obtenerUsuarioActual = async (usuarioId) => {
+  const usuario = await User.findById(usuarioId);
+
+  if (!usuario || !usuario.activo) {
+    throw new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión');
+  }
+
+  return usuarioPublico(usuario);
+};
+
+module.exports = {
+  registroUsuario,
+  iniciarSesion,
+  obtenerUsuarioActual,
+  generarToken,
+  usuarioPublico
+};
