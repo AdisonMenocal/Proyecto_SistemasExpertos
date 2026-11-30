@@ -26,4 +26,5 @@ async function conectarDB() {
   mongoose.connection.on('reconnected', () => console.log('Conexión con MongoDB recuperada'));
 }
 
+
 module.exports = conectarDB;

@@ -26,14 +26,14 @@ app.get('/api/health', (req, res) => {
 //    autenticación se pone EN CADA RUTA, no en todo el archivo.
 //
 // I3
-// app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/auth', require('./routes/auth.routes'));
 // app.use('/api/users', require('./routes/user.routes'));
 // app.use('/api', require('./routes/blog.routes'));      // /blogs y /me/blog
 // app.use('/api', require('./routes/category.routes'));  // /categories
 // app.use('/api/admin', require('./routes/admin.routes'));
 //
 // I4
-// app.use('/api', require('./routes/post.routes'));      // /posts y /me/posts
+app.use('/api', require('./routes/post.routes'));      // /posts y /me/posts
 // app.use('/api', require('./routes/comment.routes'));   // /posts/:id/comments, /comments, /me/comments
 // app.use('/api', require('./routes/reaction.routes'));  // /posts/:id/reactions
 // =====================================
