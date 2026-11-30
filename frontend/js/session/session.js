@@ -40,7 +40,7 @@ export async function getCurrentUser() {
   }
 }
 
-export async function logout(redirectTo = "../index.html") {
+export async function logout(redirectTo = "../login.html") {
   clearSession();
   window.location.href = redirectTo;
 }

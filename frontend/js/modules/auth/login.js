@@ -68,7 +68,7 @@ form.addEventListener("submit", async event => {
   setProcessing(true);
   try {
     const responseData = await loginUser({
-      email: emailInput.value.trim().toLowerCase(),
+      correo: emailInput.value.trim().toLowerCase(),
       password: passwordInput.value
     });
     const token = responseData.token ?? responseData.data?.token;

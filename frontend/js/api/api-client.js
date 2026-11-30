@@ -19,11 +19,13 @@ export async function apiRequest(endpoint, options = {}) {
 
     if (!response.ok) {
         const message = typeof data === "object"
-            ? (data.message || data.error || "La solicitud no pudo completarse.")
+            ? (data.error?.mensaje || "La solicitud no pudo completarse.")
             : (data || "La solicitud no pudo completarse.");
 
         const error = new Error(message);
         error.status = response.status;
+        error.codigo = data.error?.codigo;
+        error.campos = data.error?.campos;
         error.data = data;
 
         throw error;

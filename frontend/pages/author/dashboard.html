@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resumen | Blog de Expertos</title>
+
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+</head>
+
+<body data-active-page="dashboard">
+
+    <div class="panel-shell">
+
+        <!-- Menú lateral -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <span class="brand-dot">●</span> Blog de Expertos
+            </div>
+
+            <button class="mobile-nav-toggle" data-menu-toggle aria-expanded="false">
+                Menú
+                <span>☰</span>
+            </button>
+
+            <nav class="sidebar-nav" aria-label="Menú del autor">
+
+                <a href="./dashboard.html" data-nav-link="dashboard">
+                    <span class="nav-icon">⌂</span>
+                    Resumen
+                </a>
+
+                <a href="./posts.html" data-nav-link="posts">
+                    <span class="nav-icon">▤</span>
+                    Mis publicaciones
+                </a>
+
+                <a href="./new-post.html" data-nav-link="new-post">
+                    <span class="nav-icon">＋</span>
+                    Nuevo artículo
+                </a>
+
+                <a href="./comments.html" data-nav-link="comments">
+                    <span class="nav-icon">▱</span>
+                    Comentarios
+                </a>
+
+                <a href="./my-blog.html" data-nav-link="my-blog">
+                    <span class="nav-icon">□</span>
+                    Mi blog
+                </a>
+
+                <a href="./profile.html" data-nav-link="profile">
+                    <span class="nav-icon">♙</span>
+                    Perfil
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <button class="logout-link btn" data-logout>
+                    ↪ &nbsp;Cerrar sesión
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- Contenido principal -->
+        <main class="main-panel">
+
+            <!-- Encabezado -->
+            <header class="panel-header">
+
+                <div>
+                    <h1 data-greeting>Hola</h1>
+
+                    <p class="subtitle">
+                        Esto es lo que pasa en tu blog
+                        <span data-blog-name>...</span>.
+                    </p>
+                </div>
+
+                <div class="header-actions">
+
+                    <a class="btn" href="../public/blog.html">
+                        Ver mi blog
+                    </a>
+
+                    <a class="btn btn-primary" href="./new-post.html">
+                        ＋ Nueva publicación
+                    </a>
+
+                </div>
+
+            </header>
+
+            <!-- Estadísticas -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-label">Publicadas</div>
+                    <div class="stat-value">—</div>
+                    <div class="stat-note">Pendiente de conectar API</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Borradores</div>
+                    <div class="stat-value">—</div>
+                    <div class="stat-note">Pendiente de conectar API</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Comentarios</div>
+                    <div class="stat-value">—</div>
+                    <div class="stat-note">Pendiente de conectar API</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Reacciones</div>
+                    <div class="stat-value">—</div>
+                    <div class="stat-note">Pendiente de conectar API</div>
+                </div>
+
+            </section>
+
+            <!-- Contenido del dashboard -->
+            <section class="content-grid">
+
+                <!-- Últimas publicaciones -->
+                <div class="panel-card">
+
+                    <div class="card-heading">
+                        <h2>Últimas publicaciones</h2>
+
+                        <a class="card-link" href="./posts.html">
+                            Ver todas →
+                        </a>
+                    </div>
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Estado</th>
+                                    <th>Actualizado</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr>
+                                    <td colspan="3">
+                                        Las publicaciones aparecerán aquí al conectar la API.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- Comentarios recientes -->
+                <div class="panel-card">
+
+                    <div class="card-heading">
+                        <h2>Comentarios recientes</h2>
+
+                        <a class="card-link" href="./comments.html">
+                            Moderar →
+                        </a>
+                    </div>
+
+                    <div class="page-placeholder">
+                        Los comentarios recientes aparecerán aquí.
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="../../js/modules/menu-lateral.js"></script>
+
+</body>
+</html>

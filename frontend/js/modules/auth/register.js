@@ -208,11 +208,11 @@ form.addEventListener("submit", async event => {
     // Datos que se enviarán al backend
     const userData = {
 
-        name: nameInput.value.trim(),
+        nombre: nameInput.value.trim(),
 
         username: usernameInput.value.trim(),
 
-        email: emailInput.value.trim().toLowerCase(),
+        correo: emailInput.value.trim().toLowerCase(),
 
         password: passwordInput.value
 
@@ -235,7 +235,7 @@ form.addEventListener("submit", async event => {
 
 
         // Redirigir a configuración del blog
-        window.location.href = "./author/settings.html";
+        window.location.href = "./author/dashboard.html";
 
 
     } catch (error) {
