@@ -1,20 +1,25 @@
 import { apiRequest } from "../api/api-client.js";
+// Mismas claves que js/core/api.js (I1): así el navbar y las demás páginas
+// reconocen la sesión iniciada desde login.html o register.html.
+import { CLAVE_TOKEN, CLAVE_USUARIO } from "../core/api.js";
 
-const TOKEN_KEY = "blog_expertos_token";
+const TOKEN_KEY = CLAVE_TOKEN;
 
-export function saveToken(token) {
+export function saveToken(token, usuario) {
   if (!token || typeof token !== "string") {
     throw new Error("La respuesta del servidor no contiene un token válido.");
   }
-  sessionStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(TOKEN_KEY, token);
+  if (usuario) localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
 }
 
 export function getToken() {
-  return sessionStorage.getItem(TOKEN_KEY);
+  return localStorage.getItem(TOKEN_KEY);
 }
 
 export function clearSession() {
-  sessionStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(CLAVE_USUARIO);
 }
 
 export function isAuthenticated() {

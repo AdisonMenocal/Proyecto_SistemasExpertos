@@ -208,11 +208,11 @@ form.addEventListener("submit", async event => {
     // Datos que se enviarán al backend
     const userData = {
 
-        name: nameInput.value.trim(),
+        nombre: nameInput.value.trim(), // CONTRATO.md §7.1
 
         username: usernameInput.value.trim(),
 
-        email: emailInput.value.trim().toLowerCase(),
+        correo: emailInput.value.trim().toLowerCase(), // CONTRATO.md §7.1
 
         password: passwordInput.value
 
@@ -231,7 +231,7 @@ form.addEventListener("submit", async event => {
 
 
         // Guardar sesión
-        saveToken(token);
+        saveToken(token, responseData.data?.usuario);
 
 
         // Redirigir a configuración del blog
