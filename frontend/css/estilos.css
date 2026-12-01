@@ -1,0 +1,598 @@
+/* =========================================================
+   Componentes del Design System «Tintero»
+   (página «02 — Components» del Figma). Usa las variables de tokens.css.
+   Orden de carga: bootstrap.css → tokens.css → estilos.css → paginas/*.css
+   ========================================================= */
+
+body {
+  background: var(--neutral-paper);
+  color: var(--brand-ink-900);
+  font: var(--body-m);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > main { flex: 1 0 auto; }
+
+a { text-decoration: none; }
+
+/* Foco visible para teclado en TODO lo interactivo (regla del Design System) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Texto solo para lectores de pantalla */
+.solo-lectores {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+.saltar-contenido:focus {
+  position: fixed !important;
+  top: var(--space-8); left: var(--space-8);
+  width: auto; height: auto; clip: auto; margin: 0;
+  padding: var(--space-8) var(--space-16);
+  background: var(--neutral-surface);
+  border-radius: var(--radius-md);
+  z-index: 2000;
+}
+
+/* =========================================================
+   Contenedores
+   En el Figma (1440 px) el contenido deja 120 px a cada lado → 1200 px útiles.
+   ========================================================= */
+.contenedor {
+  width: 100%;
+  max-width: 1248px;            /* 1200 + 24 + 24 */
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+@media (min-width: 768px) {
+  .contenedor { padding-inline: var(--space-24); }
+}
+.contenedor-ancho {             /* navbar y footer: 64 px a los lados en escritorio */
+  width: 100%;
+  padding-inline: 20px;
+}
+@media (min-width: 992px) {
+  .contenedor-ancho { padding-inline: var(--space-64); }
+}
+
+/* =========================================================
+   Sobrescribir los componentes de Bootstrap con los colores de Tintero
+   (por si alguien usa btn-primary, form-control, etc.)
+   ========================================================= */
+.btn {
+  --bs-btn-padding-x: 20px;
+  --bs-btn-padding-y: 10px;
+  --bs-btn-font-family: var(--font-ui);
+  --bs-btn-font-size: 14px;
+  --bs-btn-font-weight: 500;
+  --bs-btn-line-height: 20px;
+  --bs-btn-border-radius: var(--radius-md);
+  --bs-btn-focus-box-shadow: var(--focus-ring);
+  --bs-btn-disabled-opacity: .45;
+}
+.btn-primary {
+  --bs-btn-bg: var(--brand-primary);
+  --bs-btn-border-color: var(--brand-primary);
+  --bs-btn-hover-bg: var(--brand-primary-hover);
+  --bs-btn-hover-border-color: var(--brand-primary-hover);
+  --bs-btn-active-bg: var(--brand-primary-hover);
+  --bs-btn-active-border-color: var(--brand-primary-hover);
+  --bs-btn-disabled-bg: var(--brand-primary);
+  --bs-btn-disabled-border-color: var(--brand-primary);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--brand-primary);
+  --bs-btn-border-color: var(--brand-primary);
+  --bs-btn-hover-bg: var(--brand-primary-soft);
+  --bs-btn-hover-color: var(--brand-primary);
+  --bs-btn-hover-border-color: var(--brand-primary);
+  --bs-btn-active-bg: var(--brand-primary-soft);
+  --bs-btn-active-color: var(--brand-primary);
+}
+.btn-danger {
+  --bs-btn-bg: var(--status-danger);
+  --bs-btn-border-color: var(--status-danger);
+  --bs-btn-hover-bg: #ad3627;
+  --bs-btn-hover-border-color: #ad3627;
+  --bs-btn-active-bg: #ad3627;
+  --bs-btn-disabled-bg: var(--status-danger);
+  --bs-btn-disabled-border-color: var(--status-danger);
+}
+.form-control, .form-select {
+  border-color: var(--neutral-border);
+  border-radius: var(--radius-md);
+  font: var(--body-m);
+  color: var(--brand-ink-900);
+}
+.form-control::placeholder { color: var(--neutral-subtle); }
+.form-control:focus, .form-select:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(52, 70, 212, 0.2);
+}
+.form-label { font: var(--label-m); color: var(--brand-ink-900); }
+
+/* =========================================================
+   Logo
+   ========================================================= */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--brand-ink-900);
+}
+.logo:hover { color: var(--brand-ink-900); }
+.logo__punto {
+  width: 12px;                 /* móvil */
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand-accent);
+  flex-shrink: 0;
+}
+.logo__texto { font: var(--heading-h3); }      /* móvil: Inter 18/26 */
+@media (min-width: 992px) {
+  .logo__punto { width: 14px; height: 14px; }
+  .logo__texto {
+    font: var(--heading-h2);                     /* escritorio: Fraunces 24/32 */
+    font-variation-settings: var(--fraunces-variaciones);
+  }
+}
+
+/* =========================================================
+   Button — Primary / Secondary / Ghost / Danger
+   Estados: Default, Hover, Disabled, Focus (anillo de 3 px)
+   ========================================================= */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: 10px 20px;
+  border: 0;                    /* Figma: Primary/Ghost/Danger miden 40 px; solo Secondary lleva borde (42 px) */
+  border-radius: var(--radius-md);
+  font: var(--label-m);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+.boton:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.boton:disabled,
+.boton[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+.boton--primario { background: var(--brand-primary); color: var(--neutral-surface); }
+.boton--primario:hover { background: var(--brand-primary-hover); color: var(--neutral-surface); }
+
+.boton--secundario {
+  background: var(--neutral-surface);
+  border: 1px solid var(--neutral-border);
+  color: var(--brand-ink-900);
+}
+.boton--secundario:hover { background: var(--neutral-paper); color: var(--brand-ink-900); }
+
+.boton--fantasma { background: transparent; color: var(--brand-primary); }
+.boton--fantasma:hover { background: var(--brand-primary-soft); color: var(--brand-primary); }
+
+.boton--peligro { background: var(--status-danger); color: var(--neutral-surface); }
+.boton--peligro:hover { background: #ad3627; color: var(--neutral-surface); }
+
+.boton--bloque { width: 100%; }
+
+/* =========================================================
+   Navbar — tres grupos de enlaces que se muestran u ocultan desde JS:
+   [data-grupo="visitante"] · [data-grupo="sesion"] · [data-grupo="admin"]
+   ========================================================= */
+.navbar-tintero {
+  background: var(--neutral-surface);
+  border-bottom: 1px solid var(--neutral-border);
+  padding: 14px 0;                               /* móvil: 55 px de alto */
+}
+@media (min-width: 992px) {
+  .navbar-tintero { min-height: 72px; padding: 0; }
+  .navbar-tintero .navbar-collapse { gap: var(--space-32); align-items: center; }
+  .navbar-tintero .contenedor-ancho { gap: var(--space-32); }
+}
+.navbar-tintero .navbar-brand { padding: 0; margin: 0; }
+
+.navbar-tintero__enlaces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: var(--space-16) 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 992px) {
+  .navbar-tintero__enlaces { flex-direction: row; gap: var(--space-24); margin: 0; }
+}
+.navbar-tintero__enlace { font: var(--label-m); color: var(--neutral-muted); }
+.navbar-tintero__enlace:hover,
+.navbar-tintero__enlace.activo { color: var(--brand-ink-900); }
+
+/* Contenedor de los grupos */
+.navbar-tintero__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+}
+@media (min-width: 992px) {
+  .navbar-tintero__acciones { flex-wrap: nowrap; margin-top: 0; }
+}
+.navbar-grupo { display: flex; align-items: center; gap: var(--space-12); }
+.navbar-grupo[hidden] { display: none !important; }
+
+/* Botón hamburguesa: tres barras de 20 × 2 px (como el Figma) */
+.navbar-tintero .navbar-toggler {
+  border: 0;
+  padding: 6px 0;
+  border-radius: var(--radius-sm);
+}
+.navbar-tintero .navbar-toggler:focus { box-shadow: var(--focus-ring); }
+.hamburguesa { display: flex; flex-direction: column; gap: var(--space-4); }
+.hamburguesa span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--brand-ink-900);
+}
+
+/* Buscador en forma de píldora */
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex: 1 0 0;
+  min-width: 0;
+  padding: 9px 14px;
+  background: var(--neutral-paper);
+  border: 1px solid var(--neutral-border);
+  border-radius: var(--radius-full);
+}
+.buscador:focus-within { box-shadow: var(--focus-ring); }
+.buscador__icono { font-size: 18px; line-height: 1; color: var(--neutral-muted); flex-shrink: 0; }
+.buscador__campo {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: var(--body-s);
+  color: var(--brand-ink-900);
+  outline: none;
+}
+.buscador__campo:focus-visible { box-shadow: none; }
+.buscador__campo::placeholder { color: var(--neutral-subtle); }
+
+/* =========================================================
+   Avatar — iniciales cuando no hay foto
+   ========================================================= */
+.avatar {
+  --tamano: 40px;
+  width: var(--tamano);
+  height: var(--tamano);
+  border-radius: var(--radius-full);
+  background: var(--brand-accent-soft);
+  color: var(--brand-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  font: var(--label-s);
+}
+.avatar--sm { --tamano: 28px; }
+.avatar--lg { --tamano: 48px; }
+.avatar { position: relative; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* =========================================================
+   Tag — etiqueta o categoría clicable
+   ========================================================= */
+.tag {
+  display: inline-flex;
+  align-items: flex-start;
+  padding: 6px var(--space-12);
+  background: var(--neutral-surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: var(--radius-full);
+  font: var(--label-m);
+  color: var(--brand-ink-700);
+  white-space: nowrap;
+}
+.tag:hover { background: var(--brand-primary-soft); color: var(--brand-ink-700); }
+
+/* Tag con botón para quitar (filtros activos) */
+.tag--quitable {
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.tag--quitable .icon-x { font-size: 14px; line-height: 1; color: var(--neutral-muted); }
+.tag--quitable:hover .icon-x { color: var(--brand-ink-900); }
+
+/* =========================================================
+   Paginator
+   ========================================================= */
+.paginador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.paginador__numeros { display: flex; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.paginador__paso,
+.paginador__numero {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 var(--space-12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--neutral-surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: var(--radius-md);
+  font: var(--label-m);
+  color: var(--brand-ink-900);
+  cursor: pointer;
+}
+.paginador__numero { padding: 0; }
+.paginador__paso:hover,
+.paginador__numero:hover { background: var(--neutral-paper); }
+.paginador__numero.activo {
+  background: var(--brand-ink-900);
+  border-color: var(--brand-ink-900);
+  color: var(--neutral-surface);
+  cursor: default;
+}
+.paginador__paso:disabled { color: var(--neutral-subtle); background: transparent; cursor: default; }
+.paginador__puntos { display: inline-flex; align-items: center; height: 38px; color: var(--neutral-muted); }
+
+/* =========================================================
+   Badge / Estado — Borrador · Publicado · Archivado · Oculto · Visible
+   ========================================================= */
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-4) 10px;
+  border-radius: var(--radius-full);
+  font: var(--label-s);
+  white-space: nowrap;
+}
+.insignia::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.insignia--borrador  { background: var(--status-warning-soft); color: var(--status-warning); }
+.insignia--publicado { background: var(--status-success-soft); color: var(--status-success); }
+.insignia--archivado { background: var(--neutral-paper);       color: var(--neutral-muted); }
+.insignia--oculto    { background: var(--status-danger-soft);  color: var(--status-danger); }
+.insignia--visible   { background: var(--status-info-soft);    color: var(--status-info); }
+
+/* =========================================================
+   Alert / Toast — Éxito · Error · Info · Advertencia
+   ========================================================= */
+.alerta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  font: var(--body-s);
+  color: var(--brand-ink-900);
+}
+.alerta::before {                /* barrita de color de 4 × 24 px */
+  content: "";
+  flex-shrink: 0;
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--color-alerta);
+}
+.alerta__mensaje { flex: 1 0 0; min-width: 0; margin: 0; }
+.alerta__cerrar {
+  border: 0; background: none; padding: 0;
+  font-size: 18px; line-height: 1;
+  color: var(--neutral-muted);
+  border-radius: var(--radius-sm);
+}
+.alerta--exito       { --color-alerta: var(--status-success); background: var(--status-success-soft); }
+.alerta--error       { --color-alerta: var(--status-danger);  background: var(--status-danger-soft); }
+.alerta--info        { --color-alerta: var(--status-info);    background: var(--status-info-soft); }
+.alerta--advertencia { --color-alerta: var(--status-warning); background: var(--status-warning-soft); }
+
+/* Aviso flotante (toast): abajo a la derecha */
+.zona-avisos {
+  position: fixed;
+  right: var(--space-24);
+  bottom: var(--space-24);
+  left: auto;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: min(420px, calc(100vw - 2 * var(--space-16)));
+}
+@media (max-width: 575.98px) {
+  .zona-avisos { right: var(--space-16); bottom: var(--space-16); }
+}
+.zona-avisos .alerta {
+  box-shadow: var(--elevation-card);
+  animation: aparecer .2s ease-out;
+}
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } }
+
+/* =========================================================
+   Input — etiqueta visible, ayuda y estados Default / Focus / Error / Disabled
+   ========================================================= */
+.campo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.campo__etiqueta { font: var(--label-m); color: var(--brand-ink-900); }
+.campo__control {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--neutral-surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: var(--radius-md);
+  font: var(--body-m);
+  color: var(--brand-ink-900);
+  outline: none;
+}
+.campo__control::placeholder { color: var(--neutral-subtle); }
+/* Focus: borde de 2 px azul + halo de 3 px al 20 % (sin mover el tamaño) */
+.campo__control:focus,
+.campo__control:focus-visible {
+  border-color: var(--brand-primary);
+  box-shadow: inset 0 0 0 1px var(--brand-primary), 0 0 0 3px rgba(52, 70, 212, 0.2);
+}
+.campo__control:disabled {
+  background: var(--neutral-paper);
+  color: var(--neutral-subtle);
+  cursor: not-allowed;
+}
+.campo__ayuda { font: var(--caption); color: var(--neutral-muted); margin: 0; }
+.campo__error { font: var(--caption); color: var(--status-danger); margin: 0; }
+/* Error: borde de 2 px rojo y texto de ayuda en rojo */
+.campo--error .campo__control,
+.campo__control[aria-invalid="true"] {
+  border-color: var(--status-danger);
+  box-shadow: inset 0 0 0 1px var(--status-danger);
+}
+.campo--error .campo__ayuda { display: none; }
+textarea.campo__control { min-height: 120px; resize: vertical; }
+/* Sin la «×» azul que Chrome agrega a los campos de búsqueda (no está en el diseño) */
+.campo__control[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+select.campo__control {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b6f80' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+/* =========================================================
+   Article Card
+   ========================================================= */
+.tarjeta-articulo {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--neutral-surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-card);
+  overflow: hidden;
+}
+.tarjeta-articulo__portada {
+  display: block;
+  height: 200px;
+  background: var(--brand-primary-soft);
+}
+.tarjeta-articulo__portada img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tarjeta-articulo__contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 20px 20px;
+}
+.tarjeta-articulo__categoria { font: var(--label-s); color: var(--brand-accent); text-transform: uppercase; }
+.tarjeta-articulo__titulo { margin: 0; font: var(--heading-h3); }
+.tarjeta-articulo__titulo a { color: var(--brand-ink-900); }
+.tarjeta-articulo__titulo a:hover { color: var(--brand-primary); }
+.tarjeta-articulo__resumen { margin: 0; font: var(--body-s); color: var(--neutral-muted); }
+.autor-linea { display: flex; align-items: center; gap: 10px; }
+.autor-linea__enlace { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.autor-linea__nombre { font: var(--label-m); color: var(--brand-ink-900); }
+.autor-linea__enlace:hover .autor-linea__nombre { color: var(--brand-primary); }
+.autor-linea__fecha { font: var(--caption); color: var(--neutral-muted); }
+
+/* =========================================================
+   UI State — carga / vacío / error (RF-19)
+   ========================================================= */
+.estado-ui {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 40px var(--space-24);
+  background: var(--neutral-surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.estado-ui--vacio { border-style: dashed; }
+.estado-ui__icono { font-size: 32px; line-height: 1; color: var(--neutral-muted); }
+.estado-ui--error .estado-ui__icono { color: var(--status-danger); }
+.estado-ui__mensaje { margin: 0; font: var(--body-m); color: var(--neutral-muted); }
+.estado-ui--error .estado-ui__mensaje { color: var(--status-danger); }
+
+.spinner-tintero {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid var(--brand-primary-soft);
+  border-top-color: var(--brand-primary);
+  animation: girar .8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner-tintero { animation-duration: 2.4s; }
+  .zona-avisos .alerta { animation: none; }
+}
+
+/* =========================================================
+   Footer público
+   Móvil: solo «Tintero» + texto (Footer móvil del Figma)
+   ========================================================= */
+.footer-tintero {
+  background: var(--brand-ink-900);
+  padding-block: 28px;
+}
+.footer-tintero__fila {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.footer-tintero .logo,
+.footer-tintero .logo:hover { color: var(--neutral-surface); }
+.footer-tintero .logo__punto { display: none; }
+.footer-tintero__texto { margin: 0; font: var(--caption); color: var(--neutral-subtle); }
+.footer-tintero__enlaces {
+  display: none;
+  gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-tintero__enlaces a { font: var(--label-m); color: var(--neutral-surface); }
+.footer-tintero__enlaces a:hover { color: var(--brand-accent-soft); }
+
+@media (min-width: 768px) {
+  .footer-tintero { padding-block: 40px; }
+  .footer-tintero__fila { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-24); }
+  .footer-tintero .logo__punto { display: block; }
+  .footer-tintero__texto { font: var(--body-s); }
+  .footer-tintero__enlaces { display: flex; }
+}
+@media (min-width: 768px) and (max-width: 991.98px) {
+  /* El logo grande (Fraunces) empieza en 992 px; en tablet se mantiene Inter con punto */
+  .footer-tintero .logo__punto { width: 12px; height: 12px; }
+}
