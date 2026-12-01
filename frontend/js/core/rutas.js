@@ -12,8 +12,8 @@ export const RUTAS = {
   autor: (username) => `autor.html?username=${encodeURIComponent(username)}`,
   categoria: (slug) => `explorar.html?categoria=${encodeURIComponent(slug)}`,
   etiqueta: (texto) => `explorar.html?etiqueta=${encodeURIComponent(texto)}`,
-  login: 'login.html',
-  registro: 'registro.html',
+  login: 'pages/login.html',        // I2 (frontend/pages/login.html)
+  registro: 'pages/register.html',  // I2 (frontend/pages/register.html)
   dashboard: 'dashboard.html',  // I2
   editor: 'editor.html',        // I2
   admin: 'admin.html',          // I2
