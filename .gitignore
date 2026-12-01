@@ -16,3 +16,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# ── Capturas que guarda Claude (no son parte del proyecto) ──
+Claude outputs/
