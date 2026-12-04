@@ -128,3 +128,41 @@ Si sale `❌ No se pudo conectar a MongoDB`, el servidor **no arranca** (es a pr
 ### Ver los datos
 
 Instala **MongoDB Compass** (<https://www.mongodb.com/products/compass>), pulsa **Add new connection**, pega la misma cadena del `.env` y abre la base `blogsexpertos`. También se pueden ver en Atlas → **Browse Collections**.
+
+### Datos de prueba (seed)
+
+Un solo comando deja la base lista para probar y para la demostración, **siempre con los mismos datos**:
+
+```bash
+cd backend
+npm run seed
+```
+
+> ⚠️ **Borra todo** lo que haya en la base de tu `.env` (las seis colecciones) y la vuelve a llenar. Antes de vaciar, muestra el nombre de la base y espera 3 segundos: pulsa `Ctrl+C` para cancelar. Si tu `.env` apunta a la base compartida del equipo, **avisa en el grupo** antes de correrlo.
+
+Opciones:
+
+| Comando | Qué hace |
+|---|---|
+| `npm run seed -- --db blogsexpertos_pruebas` | Siembra otra base (no toca la de tu `.env`) |
+| `npm run seed -- --sin-pausa` | Sin la espera de 3 segundos |
+
+Qué crea (`backend/seed/datos.js`):
+
+- **6 usuarios:** 1 admin, 3 autores con blog y 2 lectores (uno **desactivado**, para demostrar que no puede iniciar sesión y que su contenido no se ve).
+- **5 categorías** y **3 blogs**.
+- **15 artículos:** por autor, 3 publicados (con fechas distintas en los últimos días), 1 borrador y 1 archivado.
+- **15 comentarios** (uno oculto por moderación) y **20 «me gusta»**.
+
+Cuentas de prueba (se imprimen al terminar):
+
+| Rol | Correo | Contraseña | Nota |
+|---|---|---|---|
+| Admin | `admin@blogsexpertos.hn` | `Admin12345` | Panel de administración |
+| Autor | `ana@blogsexpertos.hn` | `Clave12345` | Blog «Código con Ana» |
+| Autor | `luis@blogsexpertos.hn` | `Clave12345` | Blog «Píxeles con Sentido» |
+| Autor | `sofia@blogsexpertos.hn` | `Clave12345` | Blog «Datos al Grano» |
+| Lector | `diego@blogsexpertos.hn` | `Clave12345` | Sin blog; comenta y da «me gusta» |
+| Lector | `marco@blogsexpertos.hn` | `Clave12345` | **Desactivado**: el login responde 403 |
+
+Estas contraseñas son solo para la demostración local; no se usan en ningún otro lugar.
