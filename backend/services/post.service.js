@@ -1,11 +1,11 @@
-// Servicio de publicaciones · RF-07, RF-08, RF-10, RF-20 · RN-04, RN-05, RN-06, RN-09, RN-10, RN-12
+// Servicio de publicaciones · RF-05, RF-07 a RF-14, RF-20 · RN-04 a RN-12, RN-16, RN-18
 // Aquí van las reglas. El controlador solo recibe la petición, llama a estas funciones y responde.
 
 const mongoose = require('mongoose');
-const { Post, Blog, Category } = require('../models');
+const { Post, Blog, Category, User } = require('../models');
 const AppError = require('../utils/AppError');
 const verificarPropiedad = require('../utils/verificarPropiedad');
-const { crearSlugUnico } = require('../utils/slug');
+const { crearSlug, crearSlugUnico } = require('../utils/slug');
 const { leerPaginacion, crearPaginacion } = require('../utils/paginacion');
 const { normalizarEtiquetas } = require('../models/comun');
 
@@ -133,6 +133,42 @@ const buscarPublicacionPropia = async (id, usuario) => {
   verificarPropiedad(publicacion.autor, usuario);
   return publicacion;
 };
+
+// ------------------------------------------------------------------ qué es "público"
+// RN-07, RN-08, RN-16, RN-18: un visitante solo ve artículos publicados, no ocultos por el admin,
+// de un blog activo y de un autor activo. Se buscan primero los blogs y autores desactivados
+// (son pocos) y se excluyen. Lo usan el listado, el detalle, los comentarios y las reacciones.
+const filtroPublico = async () => {
+  const [blogsInactivos, autoresInactivos] = await Promise.all([
+    Blog.distinct('_id', { activo: false }),
+    User.distinct('_id', { activo: false }),
+  ]);
+  const filtro = { estado: 'publicado', ocultoPorAdmin: { $ne: true } };
+  if (blogsInactivos.length > 0) filtro.blog = { $nin: blogsInactivos };
+  if (autoresInactivos.length > 0) filtro.autor = { $nin: autoresInactivos };
+  return filtro;
+};
+
+const noEncontrada = () => new AppError(404, 'NO_ENCONTRADO', 'Publicación no encontrada');
+
+/**
+ * Busca por id un artículo que un visitante PUEDE ver. Si no existe, es borrador, está
+ * archivado, oculto o su blog/autor está desactivado → SIEMPRE el mismo 404 (nunca 403: eso
+ * revelaría que existe). La usan comentarios y reacciones (RN-14: solo en artículos publicados).
+ * @returns {Promise<Document>} el documento sin populate
+ */
+const buscarPublicacionPublica = async (id) => {
+  if (!mongoose.isValidObjectId(id)) throw noEncontrada();
+  const publicacion = await Post.findOne({ ...(await filtroPublico()), _id: id });
+  if (!publicacion) throw noEncontrada();
+  return publicacion;
+};
+
+// Escapa los caracteres especiales para que ?buscar=node.js busque el punto literal (y no un comodín)
+const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Lee un parámetro de la dirección como texto. Si llega repetido (?a=1&a=2 → lista) se ignora.
+const textoDeConsulta = (valor) => (typeof valor === 'string' ? valor.trim() : '');
 
 // ------------------------------------------------------------------ crear borrador
 /**
@@ -340,11 +376,138 @@ const obtenerMiPublicacion = async (id, usuario) => {
   return publicacionCompleta(publicacion);
 };
 
+// ------------------------------------------------------------------ publicar / despublicar / archivar
+/**
+ * PATCH /api/posts/:id/publish · RF-09, RN-06, RN-09, RN-10
+ * { publicar: true }  → exige RN-09; estado "publicado"; fechaPublicacion solo la PRIMERA vez.
+ * { publicar: false } → estado "borrador" (también recupera un archivado). La fecha se conserva.
+ * @returns {{ publicacion: object, mensaje: string }}
+ */
+const cambiarPublicacion = async (id, datos, usuario) => {
+  // 1. Existe y es mía (antes de mirar el cuerpo: a un ajeno, 403 sin más detalles)
+  const publicacion = await buscarPublicacionPropia(id, usuario);
+
+  const { publicar } = datos || {};
+  if (typeof publicar !== 'boolean') {
+    throw new AppError(400, 'VALIDACION', 'Revisa los datos enviados', {
+      publicar: 'Envía publicar: true para publicar o false para despublicar',
+    });
+  }
+
+  if (publicar) {
+    // 2. RN-09: mínimos sobre lo que YA está guardado (el editor guarda antes con PUT)
+    const faltantes = validarMinimosParaPublicar(publicacion.titulo, publicacion.contenido);
+    if (Object.keys(faltantes).length > 0) {
+      throw new AppError(400, 'VALIDACION', 'No se puede publicar todavía', faltantes);
+    }
+    publicacion.estado = 'publicado';
+    // RN-10: la fecha se registra la primera vez; al republicar no cambia
+    if (!publicacion.fechaPublicacion) publicacion.fechaPublicacion = new Date();
+  } else {
+    // 3. Despublicar: vuelve a borrador. fechaPublicacion NO se borra, así el slug sigue
+    //    fijo (RN-05) y al republicar se conserva la fecha original (RN-10).
+    publicacion.estado = 'borrador';
+  }
+
+  await publicacion.save();
+  await publicacion.populate(POBLAR);
+  return {
+    publicacion: publicacionCompleta(publicacion),
+    mensaje: publicar ? 'Publicación publicada' : 'Publicación despublicada',
+  };
+};
+
+/**
+ * DELETE /api/posts/:id · RF-11, RN-06, RN-11
+ * Borrado lógico: solo cambia el estado a "archivado"; el documento NO se borra.
+ */
+const archivarPublicacion = async (id, usuario) => {
+  const publicacion = await buscarPublicacionPropia(id, usuario);
+  publicacion.estado = 'archivado';
+  await publicacion.save();
+  await publicacion.populate(POBLAR);
+  return publicacionCompleta(publicacion);
+};
+
+// ------------------------------------------------------------------ listado y detalle públicos
+/**
+ * GET /api/posts · RF-05, RF-12, RF-13, RN-07, RN-08, RN-16, RN-18
+ * Filtros opcionales (se combinan): buscar (título, sin importar mayúsculas), categoria (slug),
+ * etiqueta, autor (username), blog (slug). pagina · limite (por defecto 9, máximo 30).
+ * Si la categoría, el autor o el blog no existen (o no son públicos) → lista vacía, no error.
+ * @returns {{ publicaciones: object[], paginacion: object }}
+ */
+const listarPublicaciones = async (consulta) => {
+  const { pagina, limite, saltar } = leerPaginacion(consulta, { limitePorDefecto: 9, limiteMaximo: 30 });
+  const vacio = () => ({ publicaciones: [], paginacion: crearPaginacion(pagina, limite, 0) });
+
+  const filtro = await filtroPublico();
+  const q = consulta || {};
+
+  const buscar = textoDeConsulta(q.buscar).slice(0, 100);
+  if (buscar) filtro.titulo = { $regex: escaparRegex(buscar), $options: 'i' };
+
+  // Etiqueta normalizada igual que al guardar (RN-12): "Node JS" → "node-js"
+  const etiqueta = crearSlug(textoDeConsulta(q.etiqueta));
+  if (textoDeConsulta(q.etiqueta)) {
+    if (!etiqueta) return vacio();
+    filtro.etiquetas = etiqueta;
+  }
+
+  // Los filtros por slug/username se convierten en ids. Si no existe → lista vacía.
+  const categoria = textoDeConsulta(q.categoria);
+  const autor = textoDeConsulta(q.autor).toLowerCase();
+  const blog = textoDeConsulta(q.blog).toLowerCase();
+  const [categoriaDoc, autorDoc, blogDoc] = await Promise.all([
+    categoria ? Category.findOne({ slug: crearSlug(categoria) }).select('_id') : null,
+    autor ? User.findOne({ username: autor, activo: true }).select('_id') : null,
+    blog ? Blog.findOne({ slug: blog, activo: true }).select('_id') : null,
+  ]);
+  if ((categoria && !categoriaDoc) || (autor && !autorDoc) || (blog && !blogDoc)) return vacio();
+
+  // Como autorDoc y blogDoc están activos, reemplazar el $nin del filtro público es seguro
+  if (categoriaDoc) filtro.categoria = categoriaDoc._id;
+  if (autorDoc) filtro.autor = autorDoc._id;
+  if (blogDoc) filtro.blog = blogDoc._id;
+
+  const [publicaciones, total] = await Promise.all([
+    Post.find(filtro)
+      .select('-contenido') // el listado no lleva el contenido (CONTRATO.md §4.6)
+      .sort({ fechaPublicacion: -1, _id: -1 }) // índice {estado, fechaPublicacion}; _id desempata
+      .skip(saltar)
+      .limit(limite)
+      .populate(POBLAR),
+    Post.countDocuments(filtro),
+  ]);
+
+  return {
+    publicaciones: publicaciones.map(publicacionListado),
+    paginacion: crearPaginacion(pagina, limite, total),
+  };
+};
+
+/**
+ * GET /api/posts/:slug · RF-14, RN-07, RN-08, RN-18
+ * Siempre el mismo 404 «Publicación no encontrada» si no existe, es borrador, está archivada,
+ * oculta o su blog/autor está desactivado. Nunca 403.
+ */
+const obtenerPublicacionPublica = async (slug) => {
+  const publicacion = await Post.findOne({ ...(await filtroPublico()), slug: String(slug).trim().toLowerCase() })
+    .populate(POBLAR);
+  if (!publicacion) throw noEncontrada();
+  return publicacionCompleta(publicacion);
+};
+
 module.exports = {
   crearBorrador,
   editarPublicacion,
   listarMisPublicaciones,
   obtenerMiPublicacion,
+  cambiarPublicacion,
+  archivarPublicacion,
+  listarPublicaciones,
+  obtenerPublicacionPublica,
+  buscarPublicacionPublica,
   publicacionCompleta,
   publicacionListado,
   POBLAR,

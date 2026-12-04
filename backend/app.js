@@ -35,8 +35,8 @@ app.use('/api', require('./routes/stats.routes'));     // /me/stats
 //
 // I4
 app.use('/api', require('./routes/post.routes'));      // /posts y /me/posts
-// app.use('/api', require('./routes/comment.routes'));   // /posts/:id/comments, /comments, /me/comments
-// app.use('/api', require('./routes/reaction.routes'));  // /posts/:id/reactions
+app.use('/api', require('./routes/comment.routes'));   // /posts/:id/comments, /comments, /me/comments, /admin/comments
+app.use('/api', require('./routes/reaction.routes'));  // /posts/:id/reactions
 // =====================================
 
 // 5. Si ninguna ruta respondió: 404 en el formato del contrato
