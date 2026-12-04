@@ -18,6 +18,7 @@ export async function apiRequest(endpoint, options = {}) {
         : await response.text().catch(() => "");
 
     if (!response.ok) {
+        // Formato de error de CONTRATO.md §3: { ok: false, error: { codigo, mensaje, campos } }
         const message = typeof data === "object"
             ? (data.error?.mensaje || "La solicitud no pudo completarse.")
             : (data || "La solicitud no pudo completarse.");
@@ -27,6 +28,8 @@ export async function apiRequest(endpoint, options = {}) {
         error.codigo = data.error?.codigo;
         error.campos = data.error?.campos;
         error.data = data;
+        error.codigo = data?.error?.codigo;
+        error.campos = data?.error?.campos;
 
         throw error;
     }

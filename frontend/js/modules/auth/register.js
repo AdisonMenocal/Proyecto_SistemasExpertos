@@ -231,7 +231,7 @@ form.addEventListener("submit", async event => {
 
 
         // Guardar sesión
-        saveToken(token);
+        saveToken(token, responseData.data?.usuario);
 
 
         // Redirigir a configuración del blog

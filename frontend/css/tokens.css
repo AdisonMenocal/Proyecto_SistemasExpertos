@@ -1,0 +1,140 @@
+/* =========================================================
+   Design System «Tintero» — variables CSS
+   Nombres tomados TAL CUAL del Figma (página «01 — Cover & Design System»):
+   cada muestra de color dice su variable, p. ej. «#3446D4 · --brand-primary».
+   Si el Figma cambia un valor, se cambia SOLO aquí.
+   ========================================================= */
+
+:root {
+  /* ---------- Paleta de color ---------- */
+  --brand-ink-900: #1b1f3b;        /* Texto principal, navbar oscura */
+  --brand-ink-700: #2e3560;        /* Hover sobre superficies oscuras */
+  --brand-primary: #3446d4;        /* Acción principal (botones, enlaces) */
+  --brand-primary-hover: #2636b3;  /* Hover de acción principal */
+  --brand-primary-soft: #e8ebfc;   /* Fondos suaves de acción */
+  --brand-accent: #e2643a;         /* Acento terracota: destacados, me gusta */
+  --brand-accent-soft: #fce9e1;    /* Fondo suave del acento */
+  --neutral-paper: #fbf8f3;        /* Fondo de página (papel) */
+  --neutral-surface: #ffffff;      /* Tarjetas y paneles */
+  --neutral-border: #e7e1d7;       /* Bordes y divisores */
+  --neutral-muted: #6b6f80;        /* Texto secundario */
+  --neutral-subtle: #a3a6b4;       /* Placeholder y deshabilitado */
+  --status-success: #2e8b57;       /* Publicado / éxito */
+  --status-success-soft: #e3f3ea;  /* Fondo éxito */
+  --status-warning: #c98a12;       /* Borrador / advertencia */
+  --status-warning-soft: #fbf1dc;  /* Fondo advertencia */
+  --status-danger: #c8402f;        /* Error / archivar / ocultar */
+  --status-danger-soft: #fbe6e3;   /* Fondo error */
+  --status-info: #2f78c4;          /* Información */
+  --status-info-soft: #e3eef9;     /* Fondo información */
+
+  /* ---------- Familias tipográficas ---------- */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;   /* titulares */
+  --font-article: "Source Serif 4", Georgia, serif;                /* texto de artículo */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fraunces-variaciones: "SOFT" 0, "WONK" 1;  /* ajuste de Fraunces usado en el Figma */
+
+  /* ---------- Estilos de texto (peso tamaño/alto-de-línea familia) ----------
+     Uso: font: var(--heading-h1);                                         */
+  --display-xl: 700 56px/64px var(--font-display);    /* Display/XL */
+  --display-l: 600 40px/48px var(--font-display);     /* Display/L */
+  --heading-h1: 600 32px/40px var(--font-display);    /* Heading/H1 */
+  --heading-h2: 600 24px/32px var(--font-display);    /* Heading/H2 */
+  --heading-h3: 600 18px/26px var(--font-ui);         /* Heading/H3 */
+  --body-article: 400 19px/32px var(--font-article);  /* Body/Article */
+  --body-m: 400 16px/24px var(--font-ui);             /* Body/M */
+  --body-s: 400 14px/20px var(--font-ui);             /* Body/S */
+  --label-m: 500 14px/20px var(--font-ui);            /* Label/M */
+  --label-s: 600 12px/16px var(--font-ui);            /* Label/S */
+  --caption: 400 12px/16px var(--font-ui);            /* Caption */
+
+  /* ---------- Espaciado (base 4) ---------- */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* ---------- Radios ---------- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* ---------- Efectos ---------- */
+  --elevation-card: 0 4px 16px 0 rgba(27, 31, 59, 0.08);  /* Elevation/Card */
+  --focus-ring: 0 0 0 3px rgba(52, 70, 212, 0.35);         /* Foco visible: 3px primary al 35% */
+  --article-max-width: 680px;                              /* ~70 caracteres por línea */
+
+  /* =========================================================
+     Bootstrap con los colores y fuentes de Tintero
+     ========================================================= */
+  --bs-font-sans-serif: var(--font-ui);
+  --bs-body-font-family: var(--font-ui);
+  --bs-body-color: var(--brand-ink-900);
+  --bs-body-color-rgb: 27, 31, 59;
+  --bs-body-bg: var(--neutral-paper);
+  --bs-body-bg-rgb: 251, 248, 243;
+  --bs-emphasis-color: var(--brand-ink-900);
+  --bs-secondary-color: var(--neutral-muted);
+  --bs-border-color: var(--neutral-border);
+  --bs-border-radius: var(--radius-md);
+  --bs-border-radius-sm: var(--radius-sm);
+  --bs-border-radius-lg: var(--radius-lg);
+  --bs-border-radius-pill: var(--radius-full);
+
+  --bs-primary: var(--brand-primary);
+  --bs-primary-rgb: 52, 70, 212;
+  --bs-primary-bg-subtle: var(--brand-primary-soft);
+  --bs-primary-text-emphasis: var(--brand-primary-hover);
+  --bs-success: var(--status-success);
+  --bs-success-rgb: 46, 139, 87;
+  --bs-success-bg-subtle: var(--status-success-soft);
+  --bs-warning: var(--status-warning);
+  --bs-warning-rgb: 201, 138, 18;
+  --bs-warning-bg-subtle: var(--status-warning-soft);
+  --bs-danger: var(--status-danger);
+  --bs-danger-rgb: 200, 64, 47;
+  --bs-danger-bg-subtle: var(--status-danger-soft);
+  --bs-info: var(--status-info);
+  --bs-info-rgb: 47, 120, 196;
+  --bs-info-bg-subtle: var(--status-info-soft);
+
+  --bs-link-color: var(--brand-primary);
+  --bs-link-color-rgb: 52, 70, 212;
+  --bs-link-hover-color: var(--brand-primary-hover);
+  --bs-link-hover-color-rgb: 38, 54, 179;
+  --bs-focus-ring-color: rgba(52, 70, 212, 0.35);
+  --bs-form-invalid-color: var(--status-danger);
+  --bs-form-invalid-border-color: var(--status-danger);
+  --bs-form-valid-color: var(--status-success);
+  --bs-form-valid-border-color: var(--status-success);
+}
+
+/* =========================================================
+   Clases de texto (mismos nombres que los estilos del Figma)
+   ========================================================= */
+.texto-display-xl { font: var(--display-xl); font-variation-settings: var(--fraunces-variaciones); }
+.texto-display-l  { font: var(--display-l);  font-variation-settings: var(--fraunces-variaciones); }
+.texto-h1         { font: var(--heading-h1); font-variation-settings: var(--fraunces-variaciones); }
+.texto-h2         { font: var(--heading-h2); font-variation-settings: var(--fraunces-variaciones); }
+.texto-h3         { font: var(--heading-h3); }
+.texto-articulo   { font: var(--body-article); }
+.texto-body-m     { font: var(--body-m); }
+.texto-body-s     { font: var(--body-s); }
+.texto-label-m    { font: var(--label-m); }
+.texto-label-s    { font: var(--label-s); }
+.texto-caption    { font: var(--caption); }
+
+/* Colores de texto */
+.color-ink-900 { color: var(--brand-ink-900); }
+.color-ink-700 { color: var(--brand-ink-700); }
+.color-muted   { color: var(--neutral-muted); }
+.color-subtle  { color: var(--neutral-subtle); }
+.color-accent  { color: var(--brand-accent); }
+.color-primary { color: var(--brand-primary); }
+.color-danger  { color: var(--status-danger); }
+.color-success { color: var(--status-success); }

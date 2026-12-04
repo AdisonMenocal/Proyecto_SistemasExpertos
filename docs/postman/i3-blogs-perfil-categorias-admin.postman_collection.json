@@ -1,0 +1,4996 @@
+{
+  "info": {
+    "name": "I3 · Blogs, perfil, categorías, administración y métricas",
+    "description": "Pruebas de las fichas de I3: blog (RF-04, RF-05, RN-02, RN-03, RN-06), perfil (RF-03, RNF-03), categorías (RN-12, RN-19), administración de usuarios (RF-17, RN-16, RN-17) y métricas (RF-06).\n\nANTES DE CORRER (una sola vez):\n1. Registra una cuenta con POST /api/auth/register y en MongoDB Compass cambia su campo rol a \"admin\".\n2. En las variables de esta colección pon su correo en correoAdmin y su contraseña en passwordAdmin.\n\nCÓMO CORRER: enciende el servidor (npm run dev dentro de backend) y en Postman abre Runner → corre la colección completa EN ORDEN.\nCada corrida usa un sufijo nuevo (ana_123456, luis_123456, \"Tecnología 123456\"...), así que se puede repetir sin limpiar la base.\nOJO: deja esos datos de prueba en la base que use tu .env.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Preparar",
+      "item": [
+        {
+          "name": "Registro Ana → 201 (guarda tokenAna)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sufijo', String(Date.now()).slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('tokenAna', r.data.token);",
+                  "  pm.collectionVariables.set('anaId', r.data.usuario.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana Pruebas\",\n  \"username\": \"ana_{{sufijo}}\",\n  \"correo\": \"ana{{sufijo}}@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registro Luis → 201 (guarda tokenLuis)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('tokenLuis', r.data.token);",
+                  "  pm.collectionVariables.set('luisId', r.data.usuario.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Luis Pruebas\",\n  \"username\": \"luis_{{sufijo}}\",\n  \"correo\": \"luis{{sufijo}}@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login admin → 200 (guarda tokenAdmin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"La cuenta debe tener rol admin (cámbialo en Compass)\", () => pm.expect(r.data.usuario.rol === 'admin').to.eql(true));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('tokenAdmin', r.data.token);",
+                  "  pm.collectionVariables.set('adminId', r.data.usuario.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"password\": \"{{passwordAdmin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Registra a Ana y a Luis (autores nuevos con el sufijo de esta corrida) e inicia sesión con la cuenta admin de las variables. Si \"Login admin\" falla, revisa correoAdmin/passwordAdmin y que esa cuenta tenga rol \"admin\" en Compass."
+    },
+    {
+      "name": "Ficha 1 · Blog",
+      "item": [
+        {
+          "name": "Mi blog sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_AUTENTICADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/me/blog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "blog"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mi blog (Ana aún no tiene) → 200 con data null",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"data es null\", () => pm.expect(r.data === null).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/me/blog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "blog"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear blog sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_AUTENTICADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Blog sin sesión\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear blog sin nombre → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo nombre\", () => pm.expect('nombre' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Me falta el nombre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear blog con imagen que no es URL → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo imagen\", () => pm.expect('imagen' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Blog de Ana {{sufijo}}\",\n  \"imagen\": \"ftp://foto.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear blog con URL de imagen de más de 500 caracteres → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo imagen\", () => pm.expect('imagen' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Blog de Ana {{sufijo}}\",\n  \"imagen\": \"https://picsum.photos/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear blog (Ana, sin slug: se genera del nombre) → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Mensaje «Blog creado»\", () => pm.expect(r.mensaje === 'Blog creado').to.eql(true));",
+                  "pm.test(\"Slug generado del nombre\", () => pm.expect(r.data.slug === 'blog-de-ana-' + v('sufijo')).to.eql(true));",
+                  "pm.test(\"Activo y del usuario de la sesión\", () => pm.expect(r.data.activo === true && r.data.autor.username === 'ana_' + v('sufijo')).to.eql(true));",
+                  "pm.test(\"Autor con solo datos públicos\", () => pm.expect(Object.keys(r.data.autor).sort().join() === 'avatar,biografia,nombre,username').to.eql(true));",
+                  "pm.test(\"Usa id (no _id ni __v)\", () => pm.expect(typeof r.data.id === 'string' && !('_id' in r.data) && !('__v' in r.data)).to.eql(true));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('blogAnaId', r.data.id);",
+                  "  pm.collectionVariables.set('blogAnaSlug', r.data.slug);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Blog de Ana {{sufijo}}\",\n  \"descripcion\": \"Apuntes de programación\",\n  \"imagen\": \"https://picsum.photos/seed/ana/1600/400\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear un segundo blog (Ana) → 409 «Ya tienes un blog» (RN-02)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código CONFLICTO', () => pm.expect(r.error && r.error.codigo).to.eql('CONFLICTO'));",
+                  "pm.test(\"Mensaje del contrato\", () => pm.expect(r.error.mensaje === 'Ya tienes un blog').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Otro blog de Ana\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mi blog (Ana) → 200 con su blog",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Es el blog de Ana\", () => pm.expect(r.data.id === v('blogAnaId')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/me/blog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "blog"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear blog (Luis) con un slug ya usado → 409 (RN-03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código CONFLICTO', () => pm.expect(r.error && r.error.codigo).to.eql('CONFLICTO'));",
+                  "pm.test(\"Mensaje del contrato\", () => pm.expect(r.error.mensaje === 'Esa dirección ya está en uso' && 'slug' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenLuis}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Rincón de Luis\",\n  \"slug\": \"  Blog de Ana {{sufijo}} \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear blog (Luis) con slug propio; ignora autor y activo del cuerpo → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Slug normalizado\", () => pm.expect(r.data.slug === 'rincon-de-luis-' + v('sufijo')).to.eql(true));",
+                  "pm.test(\"El dueño sale del token, no del cuerpo\", () => pm.expect(r.data.autor.username === 'luis_' + v('sufijo')).to.eql(true));",
+                  "pm.test(\"activo del cuerpo se ignora\", () => pm.expect(r.data.activo === true).to.eql(true));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('blogLuisId', r.data.id);",
+                  "  pm.collectionVariables.set('blogLuisSlug', r.data.slug);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenLuis}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Rincón de Luis\",\n  \"slug\": \"Rincón de Luis {{sufijo}}\",\n  \"autor\": \"{{anaId}}\",\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar blog sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_AUTENTICADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogAnaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogAnaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Hackeado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar el blog de otro (Luis edita el de Ana) → 403 (RN-06)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));",
+                  "pm.test(\"Mensaje del contrato\", () => pm.expect(r.error.mensaje === 'Este contenido no te pertenece').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenLuis}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogAnaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogAnaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Hackeado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Comprobar que el 403 no cambió nada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"El nombre sigue igual\", () => pm.expect(r.data.nombre === 'Blog de Ana ' + v('sufijo')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogAnaSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogAnaSlug}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar un blog que no existe → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/6740b1b2c3d4e5f6a7b8c9d1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "6740b1b2c3d4e5f6a7b8c9d1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nuevo nombre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar con id mal formado → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "abc"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nuevo nombre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar poniendo el slug de otro blog → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código CONFLICTO', () => pm.expect(r.error && r.error.codigo).to.eql('CONFLICTO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogAnaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogAnaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"{{blogLuisSlug}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar con descripción de más de 300 caracteres → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo descripcion\", () => pm.expect('descripcion' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogAnaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogAnaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar (dueño) nombre, descripción y slug; ignora autor y activo → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Mensaje «Blog actualizado»\", () => pm.expect(r.mensaje === 'Blog actualizado').to.eql(true));",
+                  "pm.test(\"Se guardaron los cambios\", () => pm.expect(r.data.nombre === 'Código con Ana' && r.data.slug === 'codigo-con-ana-' + v('sufijo')).to.eql(true));",
+                  "pm.test(\"autor y activo no cambian\", () => pm.expect(r.data.autor.username === 'ana_' + v('sufijo') && r.data.activo === true).to.eql(true));",
+                  "pm.test(\"La imagen que no se envió se conserva\", () => pm.expect(r.data.imagen === 'https://picsum.photos/seed/ana/1600/400').to.eql(true));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('blogAnaSlugNuevo', r.data.slug);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogAnaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogAnaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Código con Ana\",\n  \"descripcion\": \"Apuntes de programación para quienes empiezan\",\n  \"slug\": \"Código con Ana {{sufijo}}\",\n  \"autor\": \"{{luisId}}\",\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ver blog público por slug → 200 (autor con biografía, sin datos privados)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Es el blog editado\", () => pm.expect(r.data.nombre === 'Código con Ana' && r.data.id === v('blogAnaId')).to.eql(true));",
+                  "pm.test(\"Autor: nombre, username, avatar y biografía\", () => pm.expect(Object.keys(r.data.autor).sort().join() === 'avatar,biografia,nombre,username').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogAnaSlugNuevo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogAnaSlugNuevo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver blog público con el slug viejo → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogAnaSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogAnaSlug}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver blog que no existe → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/no-existe-{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "no-existe-{{sufijo}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ficha 2 · Perfil",
+      "item": [
+        {
+          "name": "Perfil público → 200 solo datos públicos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Solo nombre, username, biografia, avatar y blog\", () => pm.expect(Object.keys(r.data).sort().join() === 'avatar,biografia,blog,nombre,username').to.eql(true));",
+                  "pm.test(\"Trae nombre y slug de su blog\", () => pm.expect(r.data.blog.slug === v('blogAnaSlugNuevo') && r.data.blog.nombre === 'Código con Ana').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/ana_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "ana_{{sufijo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Perfil público con mayúsculas en el username → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Encuentra a Ana\", () => pm.expect(r.data.username === 'ana_' + v('sufijo')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/ANA_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "ANA_{{sufijo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Perfil de un username que no existe → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/nadie_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "nadie_{{sufijo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar perfil sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_AUTENTICADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sin sesión\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar perfil con biografía de 301 caracteres → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo biografia\", () => pm.expect('biografia' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"biografia\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar perfil con avatar que no es URL → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo avatar\", () => pm.expect('avatar' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"avatar\": \"foto.png\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar perfil con avatar de más de 500 caracteres → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo avatar\", () => pm.expect('avatar' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"avatar\": \"https://picsum.photos/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar perfil con nombre de 1 letra → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo nombre\", () => pm.expect('nombre' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar perfil intentando cambiar rol, correo, activo y username → se ignoran (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Mensaje «Perfil actualizado»\", () => pm.expect(r.mensaje === 'Perfil actualizado').to.eql(true));",
+                  "pm.test(\"Se guardan nombre, biografía y avatar\", () => pm.expect(r.data.nombre === 'Ana López' && r.data.biografia === 'Apuntes de programación para quienes empiezan.' && r.data.avatar === 'https://i.pravatar.cc/150?img=5').to.eql(true));",
+                  "pm.test(\"rol sigue autor\", () => pm.expect(r.data.rol === 'autor').to.eql(true));",
+                  "pm.test(\"correo, username y activo no cambian\", () => pm.expect(r.data.correo === 'ana' + v('sufijo') + '@prueba.hn' && r.data.username === 'ana_' + v('sufijo') && r.data.activo === true).to.eql(true));",
+                  "pm.test(\"Nunca sale el hash\", () => pm.expect(!('passwordHash' in r.data)).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana López\",\n  \"biografia\": \"Apuntes de programación para quienes empiezan.\",\n  \"avatar\": \"https://i.pravatar.cc/150?img=5\",\n  \"rol\": \"admin\",\n  \"correo\": \"hacker{{sufijo}}@prueba.hn\",\n  \"activo\": false,\n  \"username\": \"hacker_{{sufijo}}\",\n  \"passwordHash\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Comprobar con /auth/me que el rol sigue siendo autor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"rol autor\", () => pm.expect(r.data.rol === 'autor' && r.data.correo === 'ana' + v('sufijo') + '@prueba.hn').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "El perfil público muestra los cambios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Nombre y avatar nuevos\", () => pm.expect(r.data.nombre === 'Ana López' && r.data.avatar === 'https://i.pravatar.cc/150?img=5').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/ana_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "ana_{{sufijo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Perfil de Luis → 200 con su blog",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Trae su blog\", () => pm.expect(r.data.blog.slug === v('blogLuisSlug')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/luis_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "luis_{{sufijo}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ficha 3 · Categorías",
+      "item": [
+        {
+          "name": "Listado público de categorías → 200 (solo activas, sin paginación)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Lista de activas\", () => pm.expect(Array.isArray(r.data) && r.data.every((c) => c.activo === true) && !('paginacion' in r)).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Categorías del admin sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_AUTENTICADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Categorías del admin con token de autor → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear categoría con token de autor → 403 (RN-19)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Categoría de un autor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear categoría sin nombre → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo nombre\", () => pm.expect('nombre' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Sin nombre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear categoría «Tecnología» → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Mensaje «Categoría creada»\", () => pm.expect(r.mensaje === 'Categoría creada').to.eql(true));",
+                  "pm.test(\"Slug sin tildes\", () => pm.expect(r.data.slug === 'tecnologia-' + v('sufijo') && r.data.activo === true).to.eql(true));",
+                  "pm.test(\"Campos del contrato (4.5)\", () => pm.expect(Object.keys(r.data).sort().join() === 'activo,descripcion,id,nombre,slug').to.eql(true));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('catTecnologiaId', r.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Tecnología {{sufijo}}\",\n  \"descripcion\": \"Hardware, software y ciencia\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear «tecnologia» (sin tilde y en minúsculas) → 409 duplicada (RN-12)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código CONFLICTO', () => pm.expect(r.error && r.error.codigo).to.eql('CONFLICTO'));",
+                  "pm.test(\"Mensaje del contrato\", () => pm.expect(r.error.mensaje.startsWith('Ya existe esa categoría')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"tecnologia {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear categoría «Zoología» → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('catZoologiaId', r.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Zoología {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Crear categoría «Árboles» → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('catArbolesId', r.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Árboles {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Renombrar Tecnología como «Zoologia» (ya existe) → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código CONFLICTO', () => pm.expect(r.error && r.error.codigo).to.eql('CONFLICTO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{catTecnologiaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{catTecnologiaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Zoologia {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar con activo que no es true/false → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo activo\", () => pm.expect('activo' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{catTecnologiaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{catTecnologiaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": \"no\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar una categoría que no existe → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/6740c1b2c3d4e5f6a7b8c9d2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "6740c1b2c3d4e5f6a7b8c9d2"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Editar nombre y descripción (recalcula el slug) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Mensaje «Categoría actualizada»\", () => pm.expect(r.mensaje === 'Categoría actualizada').to.eql(true));",
+                  "pm.test(\"Slug recalculado\", () => pm.expect(r.data.slug === 'tecnologia-y-ciencia-' + v('sufijo') && r.data.descripcion === 'Hardware, software y ciencia aplicada').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{catTecnologiaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{catTecnologiaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Tecnología y Ciencia {{sufijo}}\",\n  \"descripcion\": \"Hardware, software y ciencia aplicada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Desactivar categoría con token de autor → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{catZoologiaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{catZoologiaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Desactivar (DELETE) Zoología → 200 con activo false",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"No se borra: queda inactiva\", () => pm.expect(r.mensaje === 'Categoría desactivada' && r.data.activo === false && r.data.id === v('catZoologiaId')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{catZoologiaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{catZoologiaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Desactivar una categoría que no existe → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/6740c1b2c3d4e5f6a7b8c9d2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "6740c1b2c3d4e5f6a7b8c9d2"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listado público: sin la desactivada y ordenado por nombre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Trae Tecnología y no Zoología\", () => pm.expect(r.data.some((c) => c.id === v('catTecnologiaId')) && !r.data.some((c) => c.id === v('catZoologiaId'))).to.eql(true));",
+                  "pm.test(\"Árboles va antes que Tecnología\", () => pm.expect(r.data.findIndex((c) => c.id === v('catArbolesId')) < r.data.findIndex((c) => c.id === v('catTecnologiaId'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ana crea un borrador con la categoría (ruta de I4) → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Borrador con categoría {{sufijo}}\",\n  \"categoria\": \"{{catTecnologiaId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listado del admin: activas e inactivas con totalPublicaciones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Todas traen totalPublicaciones\", () => pm.expect(r.data.every((c) => Number.isInteger(c.totalPublicaciones))).to.eql(true));",
+                  "pm.test(\"Tecnología tiene 1 publicación\", () => pm.expect(r.data.find((c) => c.id === v('catTecnologiaId')).totalPublicaciones === 1).to.eql(true));",
+                  "pm.test(\"Zoología aparece aunque esté inactiva\", () => pm.expect(r.data.find((c) => c.id === v('catZoologiaId')).activo === false).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reactivar Zoología con PUT { activo: true } → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Activa otra vez\", () => pm.expect(r.data.activo === true).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{catZoologiaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{catZoologiaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Desactivar Árboles → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories/{{catArbolesId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories",
+                "{{catArbolesId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear «arboles» cuando existe pero desactivada → 409 con aviso",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código CONFLICTO', () => pm.expect(r.error && r.error.codigo).to.eql('CONFLICTO'));",
+                  "pm.test(\"Avisa que está desactivada\", () => pm.expect(r.error.mensaje.includes('desactivada')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"arboles {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ficha 4 · Administración de usuarios",
+      "item": [
+        {
+          "name": "Listar usuarios sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_AUTENTICADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar usuarios con token de autor → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar usuarios (admin) → 200 paginado y sin hash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Paginación por defecto (20)\", () => pm.expect(r.paginacion.pagina === 1 && r.paginacion.limite === 20).to.eql(true));",
+                  "pm.test(\"Usuario (4.1) sin passwordHash\", () => pm.expect(r.data.every((u) => !('passwordHash' in u) && 'correo' in u && 'rol' in u && 'activo' in u)).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar por correo → 200 solo Ana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Un resultado: Ana\", () => pm.expect(r.paginacion.total === 1 && r.data[0].id === v('anaId')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?buscar=ana{{sufijo}}@prueba.hn",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "ana{{sufijo}}@prueba.hn"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar por nombre sin importar mayúsculas → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Encuentra a Luis\", () => pm.expect(r.data.some((u) => u.id === v('luisId'))).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?buscar=LUIS PRUEBAS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "LUIS PRUEBAS"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Límite mayor al máximo → usa 50",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"limite 50\", () => pm.expect(r.paginacion.limite === 50).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?limite=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "500"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin intenta modificarse a sí mismo → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Mensaje del contrato\", () => pm.expect(r.error.mensaje === 'No puedes modificar tu propia cuenta').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{adminId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{adminId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"autor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rol no permitido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo rol\", () => pm.expect('rol' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{luisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{luisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"superadmin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "activo que no es true/false → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo activo\", () => pm.expect('activo' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{luisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{luisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": \"false\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cuerpo vacío → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{luisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{luisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Usuario que no existe → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/6740a1b2c3d4e5f6a7b8c9d0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "6740a1b2c3d4e5f6a7b8c9d0"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Un autor intenta desactivar a otro → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{luisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{luisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Desactivar a Luis → 200 con activo false (RN-16)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Mensaje «Usuario actualizado»\", () => pm.expect(r.mensaje === 'Usuario actualizado').to.eql(true));",
+                  "pm.test(\"Luis queda inactivo\", () => pm.expect(r.data.id === v('luisId') && r.data.activo === false && !('passwordHash' in r.data)).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{luisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{luisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Luis intenta iniciar sesión → 403 CUENTA_DESACTIVADA (RN-17)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código CUENTA_DESACTIVADA', () => pm.expect(r.error && r.error.codigo).to.eql('CUENTA_DESACTIVADA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"luis{{sufijo}}@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "El token viejo de Luis ya no sirve → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_AUTENTICADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenLuis}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "El blog de Luis ya no se ve en público → 404 (RN-16)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogLuisSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogLuisSlug}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "El perfil de Luis ya no se ve → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/luis_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "luis_{{sufijo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reactivar a Luis → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Luis activo\", () => pm.expect(r.data.activo === true).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{luisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{luisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Luis vuelve a iniciar sesión → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('tokenLuis', r.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"luis{{sufijo}}@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Su blog vuelve a verse → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Es el blog de Luis\", () => pm.expect(r.data.id === v('blogLuisId')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogLuisSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogLuisSlug}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hacer admin a Luis → 200 con rol admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"rol admin\", () => pm.expect(r.data.rol === 'admin').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{luisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{luisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Luis entra al panel admin sin volver a iniciar sesión → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenLuis}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Devolver a Luis a autor → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"rol autor\", () => pm.expect(r.data.rol === 'autor').to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{luisId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{luisId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rol\": \"autor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Luis ya no entra al panel admin → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenLuis}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ficha 5 · Métricas y blogs",
+      "item": [
+        {
+          "name": "Mis métricas sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_AUTENTICADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/me/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mis métricas (Ana) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Campos del contrato (4.10)\", () => pm.expect(Object.keys(r.data).sort().join() === 'archivados,borradores,comentarios,meGusta,publicados').to.eql(true));",
+                  "pm.test(\"Son números enteros\", () => pm.expect(Object.values(r.data).every((n) => Number.isInteger(n))).to.eql(true));",
+                  "pm.test(\"Cuenta su borrador\", () => pm.expect(r.data.borradores >= 1).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/me/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mis métricas (Luis) → 200 solo las suyas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Luis no tiene borradores\", () => pm.expect(r.data.borradores === 0).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenLuis}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/me/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Métricas generales con token de autor → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Métricas generales (admin) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Campos del contrato (4.10)\", () => pm.expect(Object.keys(r.data).sort().join() === 'blogs,comentarios,publicaciones,publicacionesPublicadas,usuarios').to.eql(true));",
+                  "pm.test(\"Son números enteros\", () => pm.expect(Object.values(r.data).every((n) => Number.isInteger(n))).to.eql(true));",
+                  "pm.test(\"Al menos los datos de esta prueba\", () => pm.expect(r.data.usuarios >= 3 && r.data.blogs >= 2 && r.data.publicaciones >= 1).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar blogs con token de autor → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar blogs (admin) → 200 paginado, con dueño y estado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Paginación por defecto (20)\", () => pm.expect(r.paginacion.limite === 20).to.eql(true));",
+                  "pm.test(\"Cada blog trae dueño y estado\", () => pm.expect(r.data.every((b) => b.autor && typeof b.autor.nombre === 'string' && typeof b.activo === 'boolean')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar blogs página 2 de 1 en 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Página 2, máximo 1 blog\", () => pm.expect(r.paginacion.pagina === 2 && r.paginacion.limite === 1 && r.data.length <= 1).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs?pagina=2&limite=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "2"
+                },
+                {
+                  "key": "limite",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado con activo inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código VALIDACION', () => pm.expect(r.error && r.error.codigo).to.eql('VALIDACION'));",
+                  "pm.test(\"Marca el campo activo\", () => pm.expect('activo' in r.error.campos).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs/{{blogLuisId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs",
+                "{{blogLuisId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": \"no\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado de un blog que no existe → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs/6740b1b2c3d4e5f6a7b8c9d1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs",
+                "6740b1b2c3d4e5f6a7b8c9d1",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Un autor intenta cambiar el estado → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código SIN_PERMISO', () => pm.expect(r.error && r.error.codigo).to.eql('SIN_PERMISO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAna}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs/{{blogLuisId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs",
+                "{{blogLuisId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Desactivar el blog de Luis → 200 con activo false",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Blog inactivo\", () => pm.expect(r.mensaje === 'Estado del blog actualizado' && r.data.activo === false && r.data.id === v('blogLuisId')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs/{{blogLuisId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs",
+                "{{blogLuisId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Blog desactivado ya no se ve en público → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es false', () => pm.expect(r.ok).to.eql(false));",
+                  "pm.test('Código NO_ENCONTRADO', () => pm.expect(r.error && r.error.codigo).to.eql('NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogLuisSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogLuisSlug}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Luis todavía ve su blog en /me/blog (activo false)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Lo ve inactivo\", () => pm.expect(r.data.id === v('blogLuisId') && r.data.activo === false).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenLuis}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/me/blog",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "blog"
+              ]
+            }
+          }
+        },
+        {
+          "name": "El perfil de Luis muestra blog null mientras está desactivado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"blog null\", () => pm.expect(r.data.blog === null).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/luis_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "luis_{{sufijo}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reactivar el blog de Luis → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));",
+                  "pm.test(\"Blog activo\", () => pm.expect(r.data.activo === true).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs/{{blogLuisId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs",
+                "{{blogLuisId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Vuelve a verse en público → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('ok es true', () => pm.expect(r.ok).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/blogs/{{blogLuisSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "{{blogLuisSlug}}"
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Mientras no existan en develop las rutas de publicar, comentar y reaccionar (I4), los números de publicados, comentarios y meGusta salen en 0: estas pruebas revisan la forma de la respuesta y los borradores. Con datos reales, compara los números con Compass."
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "correoAdmin",
+      "value": "PON_AQUI_EL_CORREO_DEL_ADMIN"
+    },
+    {
+      "key": "passwordAdmin",
+      "value": "PON_AQUI_SU_CONTRASENA"
+    },
+    {
+      "key": "sufijo",
+      "value": ""
+    },
+    {
+      "key": "tokenAna",
+      "value": ""
+    },
+    {
+      "key": "anaId",
+      "value": ""
+    },
+    {
+      "key": "tokenLuis",
+      "value": ""
+    },
+    {
+      "key": "luisId",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "blogAnaId",
+      "value": ""
+    },
+    {
+      "key": "blogAnaSlug",
+      "value": ""
+    },
+    {
+      "key": "blogLuisId",
+      "value": ""
+    },
+    {
+      "key": "blogLuisSlug",
+      "value": ""
+    },
+    {
+      "key": "blogAnaSlugNuevo",
+      "value": ""
+    },
+    {
+      "key": "catTecnologiaId",
+      "value": ""
+    },
+    {
+      "key": "catZoologiaId",
+      "value": ""
+    },
+    {
+      "key": "catArbolesId",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+/* =========================================================
+   Página Explorar — «Explorar (desktop 1440)» del Figma
+   ========================================================= */
+
+.explorar-cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-top: var(--space-32);
+  padding-bottom: var(--space-24);
+}
+@media (min-width: 992px) {
+  .explorar-cabecera { padding-top: var(--space-48); }
+}
+@media (max-width: 767.98px) {
+  .explorar-cabecera h1 { font: var(--heading-h1); font-variation-settings: var(--fraunces-variaciones); }
+}
+
+/* ---------- Filtros ----------
+   Escritorio: buscar 380 · categoría 220 · etiqueta 200 · autor 180 · botón (como el Figma) */
+.filtros {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-16);
+  align-items: end;
+  scroll-margin-top: var(--space-24);
+}
+@media (min-width: 576px) {
+  .filtros { grid-template-columns: 1fr 1fr; }
+  .filtros .campo--buscar { grid-column: 1 / -1; }
+}
+@media (min-width: 992px) {
+  .filtros { grid-template-columns: 380px 220px 200px 180px auto; }
+  .filtros .campo--buscar { grid-column: auto; }
+}
+.filtros__acciones { display: flex; }
+@media (max-width: 991.98px) {
+  .filtros__acciones .boton { width: 100%; }
+}
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .filtros__acciones { grid-column: 1 / -1; }
+}
+
+/* ---------- «6 resultados para [tag] [tag]» ---------- */
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+}
+.resumen__chips { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Resultados y paginador ---------- */
+.resultados {
+  padding-bottom: var(--space-48);
+  scroll-margin-top: var(--space-16);
+}
+.resultados__paginacion { margin-top: var(--space-32); }
+.resultados__paginacion:empty { display: none; }

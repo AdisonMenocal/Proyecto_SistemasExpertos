@@ -1,0 +1,648 @@
+{
+  "info": {
+    "name": "I4 · Editar publicación (PUT /api/posts/:id)",
+    "description": "RF-10, RN-05, RN-06, RN-10. Correr en orden con el Runner. Criterios: el dueño edita y se guarda; otro autor recibe 403 y no cambia nada; estado o fechaPublicacion en el cuerpo no tienen efecto.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Preparar",
+      "description": "Corre UNA vez antes: node scripts/preparar-pruebas-posts.js ana.postman@prueba.hn (y lo mismo con luis.postman@prueba.hn) para crearles blog y categorías. Pega los ids de categorías en las variables de la colección. El registro da 409 si ya existen: no importa, el login guarda los tokens.",
+      "item": [
+        {
+          "name": "Registro Ana (409 si ya existe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana Postman\",\n  \"username\": \"ana_postman\",\n  \"correo\": \"ana.postman@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registro Luis (409 si ya existe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Luis Postman\",\n  \"username\": \"luis_postman\",\n  \"correo\": \"luis.postman@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login Ana",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ana.postman@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAna', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Luis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"luis.postman@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenLuis', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana crea borrador \"Borrador para editar\"",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Borrador para editar\",\n  \"contenido\": \"Contenido inicial del borrador.\",\n  \"etiquetas\": [\n    \"Node JS\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Borrador creado 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('postId', pm.response.json().data.id);",
+                  "pm.collectionVariables.set('slugOriginal', pm.response.json().data.slug);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pruebas",
+      "item": [
+        {
+          "name": "Sin token → 401",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Sin token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401 NO_AUTENTICADO', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.error.codigo).to.eql('NO_AUTENTICADO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Otro autor (Luis) edita → 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenLuis}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Luis lo cambia\",\n  \"contenido\": \"hack\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403 SIN_PERMISO', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.error.codigo).to.eql('SIN_PERMISO');",
+                  "});",
+                  "pm.test('Mensaje del contrato', () => pm.expect(pm.response.json().error.mensaje).to.eql('Este contenido no te pertenece'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprobar que el 403 no cambió nada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "description": "Además revisa el documento en MongoDB Compass (criterio de la tarjeta)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "pm.test('Título y contenido siguen igual', () => {",
+                  "  pm.expect(d.titulo).to.eql('Borrador para editar');",
+                  "  pm.expect(d.contenido).to.eql('Contenido inicial del borrador.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Id que no existe → 404",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/6740d1b2c3d4e5f6a7b8c9d3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "6740d1b2c3d4e5f6a7b8c9d3"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"No existe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404 NO_ENCONTRADO', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.error.codigo).to.eql('NO_ENCONTRADO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Título corto → 400",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"ab\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400 VALIDACION', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.error.codigo).to.eql('VALIDACION');",
+                  "});",
+                  "pm.test('Marca el campo titulo', () => pm.expect(pm.response.json().error.campos).to.have.property('titulo'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categoría desactivada → 400",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoria\": \"{{categoriaInactiva}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400 VALIDACION', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.ok).to.eql(false);",
+                  "  pm.expect(r.error.codigo).to.eql('VALIDACION');",
+                  "});",
+                  "pm.test('Marca el campo categoria', () => pm.expect(pm.response.json().error.campos).to.have.property('categoria'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dueño edita (ignora estado, fecha, autor, slug) → 200",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Borrador editado por Ana\",\n  \"resumen\": \"Resumen nuevo\",\n  \"contenido\": \"Contenido nuevo\",\n  \"portada\": \"https://picsum.photos/seed/editar/1200/630\",\n  \"categoria\": \"{{categoriaActiva}}\",\n  \"etiquetas\": [\n    \"Express\",\n    \"Node JS\",\n    \"express\"\n  ],\n  \"estado\": \"publicado\",\n  \"fechaPublicacion\": \"2020-01-01T00:00:00.000Z\",\n  \"slug\": \"slug-hackeado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Publicación actualizada', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().mensaje).to.eql('Publicación actualizada');",
+                  "});",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Se guardaron los cambios', () => {",
+                  "  pm.expect(d.titulo).to.eql('Borrador editado por Ana');",
+                  "  pm.expect(d.resumen).to.eql('Resumen nuevo');",
+                  "  pm.expect(d.contenido).to.eql('Contenido nuevo');",
+                  "  pm.expect(d.categoria.id).to.eql(pm.collectionVariables.get('categoriaActiva'));",
+                  "});",
+                  "pm.test('Etiquetas normalizadas (RN-12)', () => pm.expect(d.etiquetas).to.eql(['express', 'node-js']));",
+                  "pm.test('estado y fechaPublicacion NO cambiaron', () => {",
+                  "  pm.expect(d.estado).to.eql('borrador');",
+                  "  pm.expect(d.fechaPublicacion).to.eql(null);",
+                  "});",
+                  "pm.test('Nunca publicado: slug recalculado (RN-05)', () => pm.expect(d.slug).to.match(/^borrador-editado-por-ana(-\\d+)?$/));",
+                  "pm.test('Formato del contrato (id, sin _id)', () => { pm.expect(d).to.have.property('id'); pm.expect(d).to.not.have.property('_id'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edición parcial: solo resumen → lo demás se conserva",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resumen\": \"Solo cambio el resumen\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json().data;",
+                  "pm.test('200 y el título sigue igual', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(d.titulo).to.eql('Borrador editado por Ana');",
+                  "  pm.expect(d.resumen).to.eql('Solo cambio el resumen');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "tokenAna",
+      "value": ""
+    },
+    {
+      "key": "tokenLuis",
+      "value": ""
+    },
+    {
+      "key": "categoriaActiva",
+      "value": "PEGAR_ID"
+    },
+    {
+      "key": "categoriaInactiva",
+      "value": "PEGAR_ID"
+    },
+    {
+      "key": "postId",
+      "value": ""
+    }
+  ]
+}

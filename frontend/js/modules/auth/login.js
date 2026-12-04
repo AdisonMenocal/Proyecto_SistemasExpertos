@@ -72,7 +72,7 @@ form.addEventListener("submit", async event => {
       password: passwordInput.value
     });
     const token = responseData.token ?? responseData.data?.token;
-    saveToken(token);
+    saveToken(token, responseData.data?.usuario);
     // Ajustar si el dashboard tiene otra ruta.
     window.location.href = "./author/dashboard.html";
   } catch (error) {
