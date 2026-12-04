@@ -30,4 +30,37 @@ const obtenerMiPublicacion = async (req, res) => {
   return responder(res, 200, 'Consulta exitosa', publicacion);
 };
 
-module.exports = { crearBorrador, editarPublicacion, listarMisPublicaciones, obtenerMiPublicacion };
+// PATCH /api/posts/:id/publish { publicar } → 200 «Publicación publicada» / «Publicación despublicada»
+const cambiarPublicacion = async (req, res) => {
+  const { publicacion, mensaje } = await postService.cambiarPublicacion(req.params.id, req.body, req.usuario);
+  return responder(res, 200, mensaje, publicacion);
+};
+
+// DELETE /api/posts/:id → 200 «Publicación archivada» (no se borra, RN-11)
+const archivarPublicacion = async (req, res) => {
+  const publicacion = await postService.archivarPublicacion(req.params.id, req.usuario);
+  return responder(res, 200, 'Publicación archivada', publicacion);
+};
+
+// GET /api/posts?buscar=&categoria=&etiqueta=&autor=&blog=&pagina=&limite= → 200 lista + paginacion
+const listarPublicaciones = async (req, res) => {
+  const { publicaciones, paginacion } = await postService.listarPublicaciones(req.query);
+  return responder(res, 200, 'Consulta exitosa', publicaciones, paginacion);
+};
+
+// GET /api/posts/:slug → 200 publicación completa (o 404 si no es pública)
+const obtenerPublicacionPublica = async (req, res) => {
+  const publicacion = await postService.obtenerPublicacionPublica(req.params.slug);
+  return responder(res, 200, 'Consulta exitosa', publicacion);
+};
+
+module.exports = {
+  crearBorrador,
+  editarPublicacion,
+  listarMisPublicaciones,
+  obtenerMiPublicacion,
+  cambiarPublicacion,
+  archivarPublicacion,
+  listarPublicaciones,
+  obtenerPublicacionPublica,
+};

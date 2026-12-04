@@ -1,16 +1,16 @@
 {
   "info": {
     "name": "I4 · Mis publicaciones (GET /api/me/posts y /api/me/posts/:id)",
-    "description": "RF-08. Correr en orden con el Runner. Criterios: el listado solo trae artículos del autor de la sesión; filtro por estado y paginación funcionan; abrir el artículo de otro autor responde 403. Para ver los 3 estados, publica/archiva alguno en Compass mientras no exista PATCH /publish.",
+    "description": "RF-08. Criterios: el listado solo trae artículos del autor de la sesión; el filtro por estado y la paginación funcionan; abrir el artículo de otro autor responde 403.\n\nANTES DE CORRER: enciende el servidor (npm run dev dentro de backend).\nCÓMO CORRER: Runner → la colección completa EN ORDEN. Cada corrida usa un sufijo nuevo, así que se puede repetir sin limpiar la base (deja datos de prueba en la base de tu .env).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "name": "Preparar",
-      "description": "Corre UNA vez antes: node scripts/preparar-pruebas-posts.js ana.postman@prueba.hn (y lo mismo con luis.postman@prueba.hn) para crearles blog y categorías. Pega los ids de categorías en las variables de la colección. El registro da 409 si ya existen: no importa, el login guarda los tokens.",
+      "description": "Crea usuarios con un sufijo nuevo en cada corrida, sus blogs y los artículos que usan las pruebas.",
       "item": [
         {
-          "name": "Registro Ana (409 si ya existe)",
+          "name": "Registro Ana → 201 (guarda tokenAna)",
           "request": {
             "method": "POST",
             "header": [
@@ -29,19 +29,46 @@
                 "register"
               ]
             },
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Ana Postman\",\n  \"username\": \"ana_postman\",\n  \"correo\": \"ana.postman@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "raw": "{\n  \"nombre\": \"Ana Pruebas\",\n  \"username\": \"ana_{{sufijo}}\",\n  \"correo\": \"ana{{sufijo}}@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sufijo', String(Date.now()).slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('tokenAna', r.data.token);",
+                  "if (r.ok) pm.collectionVariables.set('anaId', r.data.usuario.id);"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Registro Luis (409 si ya existe)",
+          "name": "Registro Luis → 201 (guarda tokenLuis)",
           "request": {
             "method": "POST",
             "header": [
@@ -60,40 +87,12 @@
                 "register"
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Luis Postman\",\n  \"username\": \"luis_postman\",\n  \"correo\": \"luis.postman@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Login Ana",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+            "auth": {
+              "type": "noauth"
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"correo\": \"ana.postman@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "raw": "{\n  \"nombre\": \"Luis Pruebas\",\n  \"username\": \"luis_{{sufijo}}\",\n  \"correo\": \"luis{{sufijo}}@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -107,36 +106,42 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('tokenAna', pm.response.json().data.token);"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('tokenLuis', r.data.token);",
+                  "if (r.ok) pm.collectionVariables.set('luisId', r.data.usuario.id);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Login Luis",
+          "name": "Ana crea su blog → 201",
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/auth/login",
+              "raw": "{{baseUrl}}/blogs",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "auth",
-                "login"
+                "blogs"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"correo\": \"luis.postman@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "raw": "{\n  \"nombre\": \"Blog de Ana {{sufijo}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -150,15 +155,67 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Login 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('tokenLuis', pm.response.json().data.token);"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('blogAnaId', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('blogAnaSlug', r.data.slug);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Ana crea borrador \"Mis posts uno\"",
+          "name": "Luis crea su blog → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenLuis}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Blog de Luis {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('blogLuisId', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('blogLuisSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana crea borrador → 201 (guarda borradorAna)",
           "request": {
             "method": "POST",
             "header": [
@@ -182,7 +239,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Mis posts uno\",\n  \"contenido\": \"Contenido inicial del borrador.\",\n  \"etiquetas\": [\n    \"Node JS\"\n  ]\n}",
+              "raw": "{\n  \"titulo\": \"Mi borrador {{sufijo}}\",\n  \"contenido\": \"Este contenido tiene claramente más de cincuenta caracteres para poder publicarse.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -196,16 +253,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Borrador creado 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('postId', pm.response.json().data.id);",
-                  "pm.collectionVariables.set('slugOriginal', pm.response.json().data.slug);"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('borradorAna', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('borradorAnaSlug', r.data.slug);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Ana crea borrador \"Mis posts dos\"",
+          "name": "Ana crea borrador → 201 (guarda publicadoAna)",
           "request": {
             "method": "POST",
             "header": [
@@ -229,7 +288,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Mis posts dos\",\n  \"contenido\": \"Contenido inicial del borrador.\",\n  \"etiquetas\": [\n    \"Node JS\"\n  ]\n}",
+              "raw": "{\n  \"titulo\": \"Mi publicado {{sufijo}}\",\n  \"contenido\": \"Este contenido tiene claramente más de cincuenta caracteres para poder publicarse.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -243,8 +302,193 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Borrador creado 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('postId2', pm.response.json().data.id);"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('publicadoAna', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('publicadoAnaSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana publica publicadoAna → 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{publicadoAna}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{publicadoAna}}",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"publicar\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana crea borrador → 201 (guarda archivadoAna)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Mi archivado {{sufijo}}\",\n  \"contenido\": \"Este contenido tiene claramente más de cincuenta caracteres para poder publicarse.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('archivadoAna', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('archivadoAnaSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana archiva «archivadoAna» → 200",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{archivadoAna}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{archivadoAna}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Luis crea borrador → 201 (guarda postLuis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenLuis}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"De Luis {{sufijo}}\",\n  \"contenido\": \"Este contenido tiene claramente más de cincuenta caracteres para poder publicarse.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('postLuis', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('postLuisSlug', r.data.slug);"
                 ]
               }
             }
@@ -269,6 +513,9 @@
                 "me",
                 "posts"
               ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "event": [
@@ -277,19 +524,17 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Responde 401 NO_AUTENTICADO', () => {",
-                  "  pm.response.to.have.status(401);",
-                  "  const r = pm.response.json();",
-                  "  pm.expect(r.ok).to.eql(false);",
-                  "  pm.expect(r.error.codigo).to.eql('NO_AUTENTICADO');",
-                  "});"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('ok false y código NO_AUTENTICADO', () => { pm.expect(r.ok).to.eql(false); pm.expect(r.error.codigo).to.eql('NO_AUTENTICADO'); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Listado por defecto (límite 10, solo Ana)",
+          "name": "Listado por defecto → los 3 de Ana, límite 10",
           "request": {
             "method": "GET",
             "header": [
@@ -316,24 +561,19 @@
                 "type": "text/javascript",
                 "exec": [
                   "const r = pm.response.json();",
-                  "pm.test('200 Consulta exitosa con paginacion', () => {",
-                  "  pm.response.to.have.status(200);",
-                  "  pm.expect(r.mensaje).to.eql('Consulta exitosa');",
-                  "  pm.expect(r.paginacion).to.include.keys('pagina', 'limite', 'total', 'totalPaginas');",
-                  "  pm.expect(r.paginacion.limite).to.eql(10);",
-                  "});",
-                  "pm.test('Solo artículos de Ana', () => r.data.forEach((p) => pm.expect(p.autor.username).to.eql('ana_postman')));",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Consulta exitosa con paginacion', () => { pm.expect(r.mensaje).to.eql('Consulta exitosa'); pm.expect(r.paginacion.limite).to.eql(10); pm.expect(r.paginacion.total).to.eql(3); });",
+                  "pm.test('Solo artículos de Ana', () => r.data.forEach((p) => pm.expect(p.autor.username).to.eql('ana_' + v('sufijo'))));",
                   "pm.test('Sin contenido (§4.6)', () => r.data.forEach((p) => pm.expect(p).to.not.have.property('contenido')));",
-                  "pm.test('Ordenado por actualizadoEn desc', () => {",
-                  "  for (let i = 1; i < r.data.length; i += 1) pm.expect(new Date(r.data[i - 1].actualizadoEn) >= new Date(r.data[i].actualizadoEn)).to.be.true;",
-                  "});"
+                  "pm.test('Ordenado por actualizadoEn desc', () => { for (let i = 1; i < r.data.length; i += 1) pm.expect(new Date(r.data[i - 1].actualizadoEn) >= new Date(r.data[i].actualizadoEn)).to.be.true; });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Luis no ve los de Ana",
+          "name": "Luis solo ve el suyo",
           "request": {
             "method": "GET",
             "header": [
@@ -359,14 +599,17 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Ningún artículo de Ana', () => pm.response.json().data.forEach((p) => pm.expect(p.autor.username).to.eql('luis_postman')));"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('1 artículo de Luis', () => { pm.expect(r.paginacion.total).to.eql(1); pm.expect(r.data[0].id).to.eql(v('postLuis')); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Filtro ?estado=borrador",
+          "name": "?estado=borrador → 1",
           "request": {
             "method": "GET",
             "header": [
@@ -398,14 +641,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Todos son borrador', () => pm.response.json().data.forEach((p) => pm.expect(p.estado).to.eql('borrador')));"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Todos son borrador', () => r.data.forEach((p) => pm.expect(p.estado).to.eql('borrador')));",
+                  "pm.test('total 1', () => pm.expect(r.paginacion.total).to.eql(1));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Filtro ?estado=publicado",
+          "name": "?estado=publicado → 1",
           "request": {
             "method": "GET",
             "header": [
@@ -437,14 +684,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Todos son publicado', () => pm.response.json().data.forEach((p) => pm.expect(p.estado).to.eql('publicado')));"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Todos son publicado', () => r.data.forEach((p) => pm.expect(p.estado).to.eql('publicado')));",
+                  "pm.test('total 1', () => pm.expect(r.paginacion.total).to.eql(1));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Filtro ?estado=archivado",
+          "name": "?estado=archivado → 1",
           "request": {
             "method": "GET",
             "header": [
@@ -476,7 +727,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Todos son archivado', () => pm.response.json().data.forEach((p) => pm.expect(p.estado).to.eql('archivado')));"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Todos son archivado', () => r.data.forEach((p) => pm.expect(p.estado).to.eql('archivado')));",
+                  "pm.test('total 1', () => pm.expect(r.paginacion.total).to.eql(1));"
                 ]
               }
             }
@@ -515,12 +770,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Responde 400 VALIDACION', () => {",
-                  "  pm.response.to.have.status(400);",
-                  "  const r = pm.response.json();",
-                  "  pm.expect(r.ok).to.eql(false);",
-                  "  pm.expect(r.error.codigo).to.eql('VALIDACION');",
-                  "});"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+                  "pm.test('ok false y código VALIDACION', () => { pm.expect(r.ok).to.eql(false); pm.expect(r.error.codigo).to.eql('VALIDACION'); });"
                 ]
               }
             }
@@ -564,11 +817,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "const r = pm.response.json();",
-                  "pm.test('1 por página, página 2', () => {",
-                  "  pm.expect(r.data.length).to.eql(1);",
-                  "  pm.expect(r.paginacion.pagina).to.eql(2);",
-                  "  pm.expect(r.paginacion.totalPaginas).to.eql(r.paginacion.total);",
-                  "});"
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('1 por página, página 2 de 3', () => { pm.expect(r.data.length).to.eql(1); pm.expect(r.paginacion.pagina).to.eql(2); pm.expect(r.paginacion.totalPaginas).to.eql(3); });"
                 ]
               }
             }
@@ -607,14 +858,17 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('limite 50', () => pm.expect(pm.response.json().paginacion.limite).to.eql(50));"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('limite 50', () => pm.expect(r.paginacion.limite).to.eql(50));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Detalle propio → 200 completo",
+          "name": "Detalle propio (archivado) → 200 completo",
           "request": {
             "method": "GET",
             "header": [
@@ -624,14 +878,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/me/posts/{{postId}}",
+              "raw": "{{baseUrl}}/me/posts/{{archivadoAna}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "me",
                 "posts",
-                "{{postId}}"
+                "{{archivadoAna}}"
               ]
             }
           },
@@ -641,13 +895,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const d = pm.response.json().data;",
-                  "pm.test('200 con contenido (§4.7)', () => {",
-                  "  pm.response.to.have.status(200);",
-                  "  pm.expect(d.id).to.eql(pm.collectionVariables.get('postId'));",
-                  "  pm.expect(d).to.have.property('contenido');",
-                  "  pm.expect(d.autor).to.have.property('biografia');",
-                  "});"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Completo (§4.7)', () => { pm.expect(r.data.id).to.eql(v('archivadoAna')); pm.expect(r.data).to.have.property('contenido'); pm.expect(r.data.autor).to.have.property('biografia'); });"
                 ]
               }
             }
@@ -664,14 +915,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/me/posts/{{postId}}",
+              "raw": "{{baseUrl}}/me/posts/{{publicadoAna}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "me",
                 "posts",
-                "{{postId}}"
+                "{{publicadoAna}}"
               ]
             }
           },
@@ -681,12 +932,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Responde 403 SIN_PERMISO', () => {",
-                  "  pm.response.to.have.status(403);",
-                  "  const r = pm.response.json();",
-                  "  pm.expect(r.ok).to.eql(false);",
-                  "  pm.expect(r.error.codigo).to.eql('SIN_PERMISO');",
-                  "});"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));",
+                  "pm.test('ok false y código SIN_PERMISO', () => { pm.expect(r.ok).to.eql(false); pm.expect(r.error.codigo).to.eql('SIN_PERMISO'); });"
                 ]
               }
             }
@@ -720,12 +969,10 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Responde 404 NO_ENCONTRADO', () => {",
-                  "  pm.response.to.have.status(404);",
-                  "  const r = pm.response.json();",
-                  "  pm.expect(r.ok).to.eql(false);",
-                  "  pm.expect(r.error.codigo).to.eql('NO_ENCONTRADO');",
-                  "});"
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));",
+                  "pm.test('ok false y código NO_ENCONTRADO', () => { pm.expect(r.ok).to.eql(false); pm.expect(r.error.codigo).to.eql('NO_ENCONTRADO'); });"
                 ]
               }
             }
@@ -740,6 +987,18 @@
       "value": "http://localhost:3000/api"
     },
     {
+      "key": "correoAdmin",
+      "value": ""
+    },
+    {
+      "key": "passwordAdmin",
+      "value": ""
+    },
+    {
+      "key": "sufijo",
+      "value": ""
+    },
+    {
       "key": "tokenAna",
       "value": ""
     },
@@ -748,19 +1007,59 @@
       "value": ""
     },
     {
-      "key": "categoriaActiva",
-      "value": "PEGAR_ID"
-    },
-    {
-      "key": "categoriaInactiva",
-      "value": "PEGAR_ID"
-    },
-    {
-      "key": "postId",
+      "key": "anaId",
       "value": ""
     },
     {
-      "key": "postId2",
+      "key": "luisId",
+      "value": ""
+    },
+    {
+      "key": "blogAnaId",
+      "value": ""
+    },
+    {
+      "key": "blogAnaSlug",
+      "value": ""
+    },
+    {
+      "key": "blogLuisId",
+      "value": ""
+    },
+    {
+      "key": "blogLuisSlug",
+      "value": ""
+    },
+    {
+      "key": "borradorAna",
+      "value": ""
+    },
+    {
+      "key": "borradorAnaSlug",
+      "value": ""
+    },
+    {
+      "key": "publicadoAna",
+      "value": ""
+    },
+    {
+      "key": "publicadoAnaSlug",
+      "value": ""
+    },
+    {
+      "key": "archivadoAna",
+      "value": ""
+    },
+    {
+      "key": "archivadoAnaSlug",
+      "value": ""
+    },
+    {
+      "key": "postLuis",
+      "value": ""
+    },
+    {
+      "key": "postLuisSlug",
       "value": ""
     }
   ]
