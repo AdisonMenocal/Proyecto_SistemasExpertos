@@ -12,4 +12,22 @@ const crearBorrador = async (req, res) => {
   return responder(res, 201, 'Borrador guardado', publicacion);
 };
 
-module.exports = { crearBorrador };
+// PUT /api/posts/:id → 200 «Publicación actualizada» (CONTRATO.md §7.4)
+const editarPublicacion = async (req, res) => {
+  const publicacion = await postService.editarPublicacion(req.params.id, req.body, req.usuario);
+  return responder(res, 200, 'Publicación actualizada', publicacion);
+};
+
+// GET /api/me/posts?estado=&pagina=&limite= → 200 lista + paginacion
+const listarMisPublicaciones = async (req, res) => {
+  const { publicaciones, paginacion } = await postService.listarMisPublicaciones(req.query, req.usuario);
+  return responder(res, 200, 'Consulta exitosa', publicaciones, paginacion);
+};
+
+// GET /api/me/posts/:id → 200 publicación completa (para el editor)
+const obtenerMiPublicacion = async (req, res) => {
+  const publicacion = await postService.obtenerMiPublicacion(req.params.id, req.usuario);
+  return responder(res, 200, 'Consulta exitosa', publicacion);
+};
+
+module.exports = { crearBorrador, editarPublicacion, listarMisPublicaciones, obtenerMiPublicacion };
