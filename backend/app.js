@@ -31,6 +31,7 @@ app.use('/api/users', require('./routes/user.routes'));
 app.use('/api', require('./routes/blog.routes'));      // /blogs y /me/blog
 app.use('/api', require('./routes/category.routes'));  // /categories
 app.use('/api/admin', require('./routes/admin.routes'));
+app.use('/api', require('./routes/stats.routes'));     // /me/stats
 //
 // I4
 app.use('/api', require('./routes/post.routes'));      // /posts y /me/posts

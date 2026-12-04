@@ -1,4 +1,4 @@
-// Controlador de administración (usuarios)
+// Controlador de administración (usuarios y blogs)
 // Solo recibe la petición, llama al servicio y responde.
 // Si algo falla, next(error) se lo pasa al manejador central de errores.
 
@@ -36,4 +36,35 @@ const actualizarUsuario = async (req, res, next) => {
   }
 };
 
-module.exports = { listarUsuarios, actualizarUsuario };
+// GET /api/admin/blogs → 200 lista + paginacion
+const listarBlogs = async (req, res, next) => {
+  try {
+    const { blogs, paginacion } = await adminService.listarBlogs(req.query);
+
+    res.status(200).json({
+      ok: true,
+      mensaje: 'Consulta exitosa',
+      data: blogs,
+      paginacion
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// PATCH /api/admin/blogs/:id/status → 200 «Estado del blog actualizado»
+const cambiarEstadoBlog = async (req, res, next) => {
+  try {
+    const blog = await adminService.cambiarEstadoBlog(req.params.id, req.body);
+
+    res.status(200).json({
+      ok: true,
+      mensaje: 'Estado del blog actualizado',
+      data: blog
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { listarUsuarios, actualizarUsuario, listarBlogs, cambiarEstadoBlog };

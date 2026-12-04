@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const { User, Blog } = require('../models');
 const AppError = require('../utils/AppError');
 const { usuarioPublico } = require('./auth.service');
+const { blogPublico, POBLAR_AUTOR } = require('./blog.service');
 const { leerPaginacion, crearPaginacion } = require('../utils/paginacion');
 
 const ROLES = ['autor', 'admin'];
@@ -98,7 +99,59 @@ const actualizarUsuario = async (id, datos, admin) => {
   return usuarioPublico(usuario);
 };
 
+// ================== BLOGS ==================
+
+/**
+ * GET /api/admin/blogs · ?pagina=&limite= (por defecto 20, máximo 50)
+ * Todos los blogs (activos e inactivos) con su dueño. Los más recientes primero.
+ * @returns {{ blogs: object[], paginacion: object }}
+ */
+const listarBlogs = async (consulta) => {
+  const { pagina, limite, saltar } = leerPaginacion(consulta, { limitePorDefecto: 20, limiteMaximo: 50 });
+
+  const [blogs, total] = await Promise.all([
+    Blog.find()
+      .sort({ creadoEn: -1, _id: -1 })
+      .skip(saltar)
+      .limit(limite)
+      .populate(POBLAR_AUTOR),
+    Blog.countDocuments()
+  ]);
+
+  return {
+    blogs: blogs.map(blogPublico), // Blog (4.4): nombre del dueño y "activo"
+    paginacion: crearPaginacion(pagina, limite, total)
+  };
+};
+
+/**
+ * PATCH /api/admin/blogs/:id/status · Activar o desactivar un blog
+ * @param {object} datos req.body → { activo: true | false }
+ */
+const cambiarEstadoBlog = async (id, datos) => {
+  // 1. Validar el cuerpo
+  const { activo } = datos || {};
+  if (typeof activo !== 'boolean') {
+    throw new AppError(400, 'VALIDACION', 'Revisa los datos enviados', { activo: 'activo debe ser true o false' });
+  }
+
+  // 2. Buscar el blog → 404
+  const blog = mongoose.isValidObjectId(id) ? await Blog.findById(id) : null;
+  if (!blog) {
+    throw new AppError(404, 'NO_ENCONTRADO', 'Blog no encontrado');
+  }
+
+  // 3. Guardar el nuevo estado (inactivo = deja de verse en lo público)
+  blog.activo = activo;
+  await blog.save();
+
+  await blog.populate(POBLAR_AUTOR);
+  return blogPublico(blog);
+};
+
 module.exports = {
   listarUsuarios,
-  actualizarUsuario
+  actualizarUsuario,
+  listarBlogs,
+  cambiarEstadoBlog
 };
