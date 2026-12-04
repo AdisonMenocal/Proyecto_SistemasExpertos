@@ -27,7 +27,7 @@ app.get('/api/health', (req, res) => {
 //
 // I3
 app.use('/api/auth', require('./routes/auth.routes'));
-// app.use('/api/users', require('./routes/user.routes'));
+app.use('/api/users', require('./routes/user.routes'));
 app.use('/api', require('./routes/blog.routes'));      // /blogs y /me/blog
 // app.use('/api', require('./routes/category.routes'));  // /categories
 // app.use('/api/admin', require('./routes/admin.routes'));
