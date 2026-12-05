@@ -15,10 +15,10 @@ document.addEventListener('error', (evento) => {
 }, true);
 
 // ---------------------------------------------------------
-// Avatar — foto si hay URL, iniciales si no.  tamano: 'sm' (28) | 'md' (40) | 'lg' (48)
+// Avatar — foto si hay URL, iniciales si no.  tamano: 'sm' (28) | 'md' (40) | 'lg' (48) | 'xl' (120; 80 en celular)
 // ---------------------------------------------------------
 export function avatar({ nombre, avatar: foto } = {}, tamano = 'md') {
-  const clase = tamano === 'sm' ? 'avatar avatar--sm' : tamano === 'lg' ? 'avatar avatar--lg' : 'avatar';
+  const clase = { sm: 'avatar avatar--sm', lg: 'avatar avatar--lg', xl: 'avatar avatar--xl' }[tamano] || 'avatar';
   const url = urlSegura(foto);
   // Las iniciales siempre están debajo; si la foto no carga, se quita y quedan las iniciales
   return `<span class="${clase}" aria-hidden="true">${escaparHTML(obtenerIniciales(nombre))}${

@@ -30,7 +30,9 @@
   .filtros .campo--buscar { grid-column: 1 / -1; }
 }
 @media (min-width: 992px) {
-  .filtros { grid-template-columns: 380px 220px 200px 180px auto; }
+  /* Anchos del Figma (380 · 220 · 200 · 180) como MÁXIMO: a 1440 px quedan exactos
+     y en pantallas más angostas se achican en lugar de salirse de la pantalla */
+  .filtros { grid-template-columns: minmax(0, 380px) minmax(0, 220px) minmax(0, 200px) minmax(0, 180px) auto; }
   .filtros .campo--buscar { grid-column: auto; }
 }
 .filtros__acciones { display: flex; }

@@ -23,6 +23,9 @@ Otras páginas útiles:
 frontend/
 ├── index.html              Inicio
 ├── explorar.html           Explorar: búsqueda y filtros (los filtros viven en la dirección)
+├── articulo.html           Detalle del artículo: articulo.html?slug=<slug>
+├── blog.html               Blog público: blog.html?slug=<slug> (pestañas por categoría y búsqueda en la dirección)
+├── autor.html              Perfil público del autor: autor.html?username=<username>
 ├── plantilla.html          Plantilla vacía: cópiala para crear una página nueva
 ├── guia-componentes.html   Muestra de todos los componentes
 ├── css/
@@ -39,9 +42,9 @@ frontend/
 │   │   ├── rutas.js        Direcciones de todas las páginas
 │   │   └── utils.js        escaparHTML, urlSegura, formatearFecha, iniciales, minutos de lectura
 │   ├── auth/               Login, registro, perfil
-│   ├── blogs/              Blog público, configuración del blog
-│   ├── posts/              Inicio, explorar, detalle, editor (inicio.js, explorar.js)
-│   ├── comments/           Comentarios y moderación
+│   ├── blogs/              Blog público y perfil del autor (blog.js, autor.js, listado.js compartido)
+│   ├── posts/              Inicio, explorar, detalle, editor (inicio.js, explorar.js, articulo.js, reacciones.js)
+│   ├── comments/           Comentarios del detalle (comentarios.js) y moderación
 │   └── admin/              Panel de administración
 ├── img/                    Imágenes del sitio (favicon.svg)
 └── mocks/                  Respuestas falsas de la API (se borra el 5 de diciembre)
@@ -161,6 +164,20 @@ async function cargar() {
 window.addEventListener('popstate', cargar);          // 3. botón Atrás del navegador
 ```
 
+## «Me gusta» y comentarios en el detalle
+
+Cuando el artículo carga, `articulo.js` llama a `iniciarReacciones()` (`js/posts/reacciones.js`) y a
+`iniciarComentarios()` (`js/comments/comentarios.js`) con el `id` de la publicación.
+
+| Parte | Sin sesión | Con sesión |
+|---|---|---|
+| Botón «♥ Me gusta · N» | Se ve el total; al hacer clic va al login (`?volver=` a este artículo) | Alterna y se repinta con lo que responde la API; se deshabilita mientras espera |
+| Formulario | «Inicia sesión para comentar» + botón al login | Campo con contador `0 / 1000`; al publicar se deshabilita, se limpia, sale un aviso y la lista se recarga |
+| Lista | Nombre, fecha («hace 2 h», «ayer»…) y texto **escapado**. Vacía: «Sé el primero en comentar». Error: «Reintentar». Más de 20: «Ver más comentarios» | Igual, y en **tus** comentarios aparece «Eliminar» con confirmación |
+
+Si la sesión venció (401), se manda al login. Los botones «Útil» y «Me encanta» del Figma
+quedaron fuera del alcance (CONTRATO §11, punto 9).
+
 ## Patrón que siguen TODAS las páginas
 
 **Carga → pedir datos → vacío o pintar → error con Reintentar.** La página de ejemplo es `js/posts/inicio.js`.
@@ -220,7 +237,9 @@ try {
 - Cada bloque con datos sigue el patrón de arriba: carga, vacío, éxito y error con «Reintentar».
 - Las direcciones de las páginas están en `js/core/rutas.js`.
 
-## Probar los estados sin backend
+## Probar los estados sin backend (modo simulado)
+
+Pon `USAR_MOCKS = true` en `js/core/api.js` (y vuelve a `false` al terminar).
 
 | Dirección | Qué pasa |
 |---|---|
@@ -233,12 +252,33 @@ En modo simulado, `GET /posts` **sí filtra y pagina** (buscar, categoria, etiqu
 con las reglas del contrato (7.4), para poder probar Explorar. Ejemplo:
 `explorar.html?categoria=programacion&etiqueta=nodejs` → solo los 2 artículos que cumplen las dos condiciones.
 
+`GET /posts/:slug` también responde según el slug: el artículo de Node.js trae su contenido completo,
+los demás de `posts.json` usan su resumen como contenido y un slug que no existe responde **404**.
+Prueba: `articulo.html?slug=no-existe` → «Artículo no encontrado».
+
+`GET /blogs/:slug` y `GET /users/:username` igual: `codigo-con-ana` / `ana_lopez` traen los datos completos
+de `blogs-detalle.json` / `users-perfil.json`; los otros blogs y autores de `posts.json` responden con sus
+datos básicos (sin descripción ni biografía) y uno que no existe responde **404**.
+Pruebas: `blog.html?slug=datos-sin-miedo`, `autor.html?username=diego_andino`,
+`blog.html?slug=no-existe` → «Blog no encontrado», `autor.html?username=nadie` → «Autor no encontrado».
+Un blog con `activo: false` también se muestra como «Blog no encontrado».
+
 Para probar **el servidor apagado**: pon `USAR_MOCKS = false` y no arranques el backend.
 La página muestra «No se pudo conectar con el servidor. Intenta de nuevo.» con el botón «Reintentar».
 
-## Conectar con el backend real
+## Conectado al backend real
 
-En `js/core/api.js` cambia `USAR_MOCKS = true` por `false`. La dirección del backend está en `API_BASE`.
+Las páginas públicas ya leen la API real: en `js/core/api.js`, `USAR_MOCKS = false` y
+`API_BASE = 'http://localhost:3000/api'`. Para verlas con datos:
+
+1. En `backend`: `npm run dev` (puerto 3000, el del `.env`).
+2. Abre el sitio con Live Server.
+
+Si la base está vacía, el seed la llena (`npm run seed`), pero **primero la vacía**: si tu `.env`
+apunta a la base compartida, avisa en el grupo o usa `npm run seed -- --db blogsexpertos_pruebas`.
+
+Con el servidor apagado, cada página muestra «No se pudo conectar con el servidor» y «Reintentar»;
+al encenderlo, «Reintentar» carga los datos sin recargar la página.
 
 ## Sesión (para quien haga el login)
 

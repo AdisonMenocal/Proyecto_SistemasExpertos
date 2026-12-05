@@ -2,14 +2,14 @@
 // Cliente API único (CONTRATO.md, sección 9).
 // TODAS las páginas piden datos por aquí; ninguna llama a fetch por su cuenta.
 //
-// Modo simulado: con USAR_MOCKS = true se leen los JSON de frontend/mocks.
-// Cuando el backend esté listo (5 de diciembre), se cambia a false y listo.
+// Conectado al backend real (USAR_MOCKS = false). Para volver a los datos de prueba
+// de frontend/mocks (por ejemplo, para probar ?simular=…), cámbialo a true.
 // =========================================================
 
 import { RUTAS } from './rutas.js';
 
 // ⬇️ Interruptor del modo simulado: true = mocks · false = backend real
-export const USAR_MOCKS = true;
+export const USAR_MOCKS = false;
 
 // ⬇️ Dirección base de la API (en un solo lugar)
 export const API_BASE = 'http://localhost:3000/api';
@@ -118,8 +118,13 @@ export async function pedir(ruta, { metodo = 'GET', parametros, cuerpo } = {}) {
 /** Borra la sesión y manda al login; al entrar, el login puede regresar aquí con ?volver= */
 export function irAlLogin() {
   cerrarSesion();
+  window.location.href = rutaLoginConVolver();
+}
+
+/** Dirección del login que, al entrar, puede regresar a esta misma página (?volver=…) */
+export function rutaLoginConVolver() {
   const volver = encodeURIComponent(window.location.pathname.split('/').pop() + window.location.search);
-  window.location.href = `${RUTAS.login}?volver=${volver}`;
+  return `${RUTAS.login}?volver=${volver}`;
 }
 
 /**
@@ -162,7 +167,11 @@ export const listarComentarios = (idPublicacion, filtros = {}) =>
 export const comentar = (idPublicacion, texto) =>
   pedir(`/posts/${encodeURIComponent(idPublicacion)}/comments`, { metodo: 'POST', cuerpo: { texto } });
 
-/** GET /api/posts/:id/reactions */
+/** DELETE /api/comments/:id  (solo quien escribió el comentario) */
+export const eliminarComentario = (idComentario) =>
+  pedir(`/comments/${encodeURIComponent(idComentario)}`, { metodo: 'DELETE' });
+
+/** GET /api/posts/:id/reactions  (sesión opcional: con token dice si YO ya di «me gusta») */
 export const obtenerReacciones = (idPublicacion) =>
   pedir(`/posts/${encodeURIComponent(idPublicacion)}/reactions`);
 
@@ -183,8 +192,9 @@ export const obtenerPerfil = (username) => pedir(`/users/${encodeURIComponent(us
 // Modo simulado (mocks)
 // ---------------------------------------------------------
 // Qué archivo responde a cada ruta.
-// GET /posts además se filtra y pagina aquí mismo, con las reglas del CONTRATO (7.4),
-// para poder probar Explorar sin backend. El resto de mocks devuelve el archivo tal cual.
+// GET /posts además se filtra y pagina aquí mismo; GET /posts/:slug, /blogs/:slug y
+// /users/:username responden según el valor pedido (404 si no existe), como el backend.
+// El resto de mocks devuelve el archivo tal cual.
 const RUTAS_MOCK = [
   ['GET',  /^\/posts$/,                       'posts.json'],
   ['GET',  /^\/posts\/[^/]+\/comments$/,      'posts-comments.json'],
@@ -230,21 +240,91 @@ async function pedirMock(metodo, ruta, parametros = {}) {
     else archivo = (simular === 'vacio' && coincidencia[2] === 'posts.json') ? 'posts-vacio.json' : coincidencia[2];
   }
 
-  let json;
-  try {
-    const respuesta = await fetch(new URL(`../../mocks/${archivo}`, import.meta.url));
-    json = await respuesta.json();
-  } catch {
-    throw new ErrorApi(0, 'SIN_CONEXION',
-      'No se pudieron leer los datos simulados. Abre la página con Live Server, no con doble clic.');
-  }
+  const json = await leerMock(archivo);
 
   if (json.ok === false) {
     const { codigo, mensaje, campos } = json.error || {};
     throw new ErrorApi(STATUS_POR_CODIGO[codigo] || 500, codigo, mensaje, campos);
   }
   if (archivo === 'posts.json') return filtrarPublicacionesMock(json, parametros);
+  if (archivo === 'posts-detalle.json') return detallePublicacionMock(json, ruta);
+  if (archivo === 'blogs-detalle.json') return blogMock(json, ruta);
+  if (archivo === 'users-perfil.json') return perfilMock(json, ruta);
   return json;
+}
+
+/** Lee un archivo de frontend/mocks */
+async function leerMock(archivo) {
+  try {
+    const respuesta = await fetch(new URL(`../../mocks/${archivo}`, import.meta.url));
+    return await respuesta.json();
+  } catch {
+    throw new ErrorApi(0, 'SIN_CONEXION',
+      'No se pudieron leer los datos simulados. Abre la página con Live Server, no con doble clic.');
+  }
+}
+
+/**
+ * Imita a GET /api/posts/:slug del backend (CONTRATO 7.4):
+ *   - el slug de posts-detalle.json → ese detalle completo
+ *   - otro slug que esté en posts.json → sus datos, con el resumen como contenido
+ *     (posts.json no trae el contenido completo)
+ *   - un slug que no existe → 404 «Publicación no encontrada», igual que el backend
+ */
+async function detallePublicacionMock(json, ruta) {
+  const slug = decodeURIComponent(ruta.split('/')[2] || '');
+  if (json.data && json.data.slug === slug) return json;
+
+  const listado = await leerMock('posts.json');
+  const publicacion = (listado.data || []).find((p) => p.slug === slug);
+  if (!publicacion) throw new ErrorApi(404, 'NO_ENCONTRADO', 'Publicación no encontrada');
+
+  return {
+    ...json,
+    data: {
+      ...publicacion,
+      contenido: publicacion.resumen || '',
+      creadoEn: publicacion.fechaPublicacion,
+      autor: { ...publicacion.autor, biografia: '' },
+    },
+  };
+}
+
+/**
+ * Imita a GET /api/blogs/:slug: el blog de blogs-detalle.json completo; los demás blogs
+ * que aparecen en posts.json con sus datos básicos; si no existe → 404 «Blog no encontrado».
+ */
+async function blogMock(json, ruta) {
+  const slug = decodeURIComponent(ruta.split('/')[2] || '');
+  if (json.data && json.data.slug === slug) return json;
+
+  const listado = await leerMock('posts.json');
+  const delBlog = (listado.data || []).filter((p) => p.blog && p.blog.slug === slug);
+  if (delBlog.length === 0) throw new ErrorApi(404, 'NO_ENCONTRADO', 'Blog no encontrado');
+
+  const primera = delBlog.reduce((a, b) => (new Date(a.fechaPublicacion) < new Date(b.fechaPublicacion) ? a : b));
+  return {
+    ...json,
+    data: {
+      id: `mock-${slug}`, nombre: primera.blog.nombre, descripcion: '', slug, imagen: '', activo: true,
+      creadoEn: primera.fechaPublicacion, autor: { ...primera.autor, biografia: '' },
+    },
+  };
+}
+
+/**
+ * Imita a GET /api/users/:username: el perfil de users-perfil.json completo; los demás autores
+ * que aparecen en posts.json con sus datos básicos; si no existe → 404 «Usuario no encontrado».
+ */
+async function perfilMock(json, ruta) {
+  const username = decodeURIComponent(ruta.split('/')[2] || '').toLowerCase();
+  if (json.data && json.data.username === username) return json;
+
+  const listado = await leerMock('posts.json');
+  const publicacion = (listado.data || []).find((p) => p.autor && p.autor.username === username);
+  if (!publicacion) throw new ErrorApi(404, 'NO_ENCONTRADO', 'Usuario no encontrado');
+
+  return { ...json, data: { ...publicacion.autor, biografia: '', blog: publicacion.blog } };
 }
 
 /**

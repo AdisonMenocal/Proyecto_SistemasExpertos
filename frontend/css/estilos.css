@@ -135,8 +135,9 @@ a { text-decoration: none; }
   background: var(--brand-accent);
   flex-shrink: 0;
 }
-.logo__texto { font: var(--heading-h3); }      /* móvil: Inter 18/26 */
-@media (min-width: 992px) {
+.logo__texto { font: var(--heading-h3); }      /* móvil y tablet: Inter 18/26 */
+/* Desde 1200 px la navbar se ve completa (ver «Navbar» abajo) y el logo pasa a escritorio */
+@media (min-width: 1200px) {
   .logo__punto { width: 14px; height: 14px; }
   .logo__texto {
     font: var(--heading-h2);                     /* escritorio: Fraunces 24/32 */
@@ -192,9 +193,12 @@ a { text-decoration: none; }
   border-bottom: 1px solid var(--neutral-border);
   padding: 14px 0;                               /* móvil: 55 px de alto */
 }
-@media (min-width: 992px) {
+/* La navbar completa solo cabe desde 1200 px (con sesión de admin y un logo largo).
+   Por debajo se usa el menú hamburguesa: así nunca se sale de la pantalla.
+   Este 1200 debe coincidir con «navbar-expand-xl» en js/core/layout.js. */
+@media (min-width: 1200px) {
   .navbar-tintero { min-height: 72px; padding: 0; }
-  .navbar-tintero .navbar-collapse { gap: var(--space-32); align-items: center; }
+  .navbar-tintero .navbar-collapse { gap: var(--space-32); align-items: center; min-width: 0; }
   .navbar-tintero .contenedor-ancho { gap: var(--space-32); }
 }
 .navbar-tintero .navbar-brand { padding: 0; margin: 0; }
@@ -207,7 +211,7 @@ a { text-decoration: none; }
   padding: 0;
   list-style: none;
 }
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .navbar-tintero__enlaces { flex-direction: row; gap: var(--space-24); margin: 0; }
 }
 .navbar-tintero__enlace { font: var(--label-m); color: var(--neutral-muted); }
@@ -222,7 +226,7 @@ a { text-decoration: none; }
   gap: var(--space-12);
   margin-top: var(--space-16);
 }
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .navbar-tintero__acciones { flex-wrap: nowrap; margin-top: 0; }
 }
 .navbar-grupo { display: flex; align-items: center; gap: var(--space-12); }
@@ -249,8 +253,8 @@ a { text-decoration: none; }
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  flex: 1 0 0;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 140px;            /* se achica si falta espacio, pero sigue siendo usable */
   padding: 9px 14px;
   background: var(--neutral-paper);
   border: 1px solid var(--neutral-border);
@@ -260,6 +264,7 @@ a { text-decoration: none; }
 .buscador__icono { font-size: 18px; line-height: 1; color: var(--neutral-muted); flex-shrink: 0; }
 .buscador__campo {
   flex: 1;
+  width: 0;                    /* sin esto el campo no deja que el buscador se achique */
   min-width: 0;
   border: 0;
   background: transparent;
@@ -289,6 +294,10 @@ a { text-decoration: none; }
 }
 .avatar--sm { --tamano: 28px; }
 .avatar--lg { --tamano: 48px; }
+.avatar--xl { --tamano: 80px; }                 /* cabecera del blog y del perfil */
+@media (min-width: 768px) {
+  .avatar--xl { --tamano: 120px; }
+}
 .avatar { position: relative; }
 .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
@@ -592,7 +601,7 @@ select.campo__control {
   .footer-tintero__texto { font: var(--body-s); }
   .footer-tintero__enlaces { display: flex; }
 }
-@media (min-width: 768px) and (max-width: 991.98px) {
-  /* El logo grande (Fraunces) empieza en 992 px; en tablet se mantiene Inter con punto */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  /* El logo grande (Fraunces) empieza en 1200 px; en tablet se mantiene Inter con punto */
   .footer-tintero .logo__punto { width: 12px; height: 12px; }
 }
