@@ -1,0 +1,825 @@
+
+/* Estructura principal */
+
+.editor-main {
+    padding: 25px 32px 40px;
+}
+
+.editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.editor-heading {
+    min-width: 0;
+}
+
+.back-link {
+    display: inline-block;
+    color: #777d91;
+    font-size: 11px;
+    text-decoration: none;
+    margin-bottom: 7px;
+}
+
+.back-link:hover {
+    color: #4146d5;
+}
+
+.editor-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.editor-title-row h1 {
+    color: #20264a;
+    font-size: 27px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.editor-slug {
+    color: #85899b;
+    font-size: 11px;
+    margin: 7px 0 0;
+    overflow-wrap: anywhere;
+}
+
+/* Estado de publicación */
+
+.post-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.post-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.status-borrador {
+    background: #fff3d9;
+    color: #b77b13;
+}
+
+.status-borrador::before {
+    background: #d99a24;
+}
+
+.status-publicado {
+    background: #e4f5eb;
+    color: #23834d;
+}
+
+.status-publicado::before {
+    background: #2ca45e;
+}
+
+.status-archivado {
+    background: #eeeeef;
+    color: #666b79;
+}
+
+.status-archivado::before {
+    background: #85899b;
+}
+
+/* Botones superiores */
+
+.editor-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.editor-header-actions button {
+    border-radius: 7px;
+    padding: 9px 13px;
+    font-size: 11px;
+    font-weight: 500;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.btn-preview {
+    border: none;
+    background: transparent;
+    color: #4146d5;
+}
+
+.btn-preview:hover {
+    background: #f0f0ff;
+}
+
+.btn-save {
+    border: 1px solid #e8e3df;
+    background: #fff;
+    color: #303650;
+}
+
+.btn-save:hover {
+    background: #f8f7f5;
+}
+
+.btn-publish {
+    border: 1px solid #4146d5;
+    background: #4146d5;
+    color: #fff;
+}
+
+.btn-publish:hover {
+    background: #3035bd;
+    border-color: #3035bd;
+}
+
+.editor-header-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Alertas */
+
+#editorAlert {
+    margin-bottom: 14px;
+    font-size: 12px;
+    border-radius: 7px;
+}
+
+/* Distribución del editor */
+
+.editor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 14px;
+}
+
+.editor-form-card,
+.editor-settings-card {
+    background: #fff;
+    border: 1px solid #e8e3df;
+    border-radius: 10px;
+}
+
+.editor-form-card {
+    padding: 20px 16px;
+}
+
+.editor-sidebar {
+    min-width: 0;
+}
+
+.editor-settings-card {
+    padding: 17px 15px;
+}
+
+.editor-settings-card h2 {
+    color: #20264a;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 18px;
+}
+
+/* Campos */
+
+.editor-field {
+    margin-bottom: 19px;
+}
+
+.editor-field:last-child {
+    margin-bottom: 0;
+}
+
+.editor-field > label {
+    display: block;
+    color: #303650;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.editor-field > label span {
+    color: #85899b;
+    font-weight: 400;
+}
+
+.editor-field .form-control,
+.editor-field .form-select {
+    min-height: 39px;
+    border: 1px solid #e8e3df;
+    border-radius: 7px;
+    color: #303650;
+    font-size: 12px;
+}
+
+.editor-field .form-control::placeholder {
+    color: #a2a6b5;
+}
+
+.editor-field .form-control:focus,
+.editor-field .form-select:focus {
+    border-color: #5555e8;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.08);
+}
+
+.editor-field .form-control.is-invalid,
+.editor-field .form-select.is-invalid {
+    border-color: #dc5148;
+    background-image: none;
+}
+
+.editor-field .invalid-feedback {
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.field-help {
+    color: #9296a6;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+/* Área de contenido */
+
+.content-editor {
+    min-height: 390px;
+    resize: vertical;
+    padding: 16px;
+    line-height: 1.7;
+    font-size: 13px !important;
+}
+
+.content-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #85899b;
+    font-size: 10px;
+    margin-top: 8px;
+}
+
+/* Configuración lateral */
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: #303650;
+    font-size: 11px;
+}
+
+.setting-description {
+    color: #85899b;
+    font-size: 11px;
+    line-height: 1.5;
+    margin-bottom: 19px;
+}
+
+/* Etiquetas */
+
+.tags-preview,
+.preview-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #e8e3df;
+    border-radius: 20px;
+    padding: 5px 9px;
+    color: #555b70;
+    background: #fff;
+    font-size: 10px;
+}
+
+/* Imagen de portada */
+
+.cover-preview-container {
+    margin-top: 9px;
+    width: 100%;
+    min-height: 105px;
+    border: 1px dashed #e5ddd4;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #faf8f5;
+}
+
+.cover-preview {
+    display: block;
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+}
+
+.cover-placeholder {
+    min-height: 105px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    color: #9296a6;
+    font-size: 10px;
+    text-align: center;
+}
+
+.image-warning {
+    color: #cf5145;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+/* Modal de vista previa */
+
+.preview-modal {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.preview-modal .modal-header {
+    border-bottom: 1px solid #eeeae6;
+}
+
+.preview-modal .modal-title {
+    color: #20264a;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.preview-modal .modal-body {
+    padding: 0;
+}
+
+.preview-cover {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+}
+
+.preview-article {
+    max-width: 760px;
+    padding: 30px 35px 40px;
+    margin: 0 auto;
+}
+
+.preview-category {
+    display: block;
+    color: #4146d5;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.preview-article h1 {
+    color: #20264a;
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.preview-summary {
+    color: #777d91;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.preview-content {
+    color: #303650;
+    font-size: 14px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.preview-content p {
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+}
+
+.preview-tags .tag-chip {
+    background: #f8f7f5;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .editor-layout {
+        grid-template-columns: minmax(0, 1fr) 270px;
+    }
+
+    .editor-main {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+}
+
+@media (max-width: 850px) {
+    .editor-header {
+        flex-direction: column;
+    }
+
+    .editor-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .editor-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .editor-sidebar {
+        order: -1;
+    }
+
+    .editor-settings-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 18px;
+    }
+
+    .editor-settings-card h2,
+    .setting-row,
+    .setting-description {
+        grid-column: 1 / -1;
+    }
+
+    .editor-settings-card .editor-field {
+        margin-bottom: 0;
+    }
+}
+
+@media (max-width: 576px) {
+    .editor-main {
+        padding: 20px 14px 30px;
+    }
+
+    .editor-title-row h1 {
+        font-size: 23px;
+    }
+
+    .editor-header-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .editor-header-actions button {
+        width: 100%;
+    }
+
+    .btn-preview {
+        grid-column: 1 / -1;
+        text-align: left;
+    }
+
+    .editor-form-card {
+        padding: 17px 13px;
+    }
+
+    .editor-settings-card {
+        display: block;
+    }
+
+    .editor-settings-card .editor-field {
+        margin-bottom: 18px;
+    }
+
+    .content-editor {
+        min-height: 300px;
+    }
+
+    .preview-article {
+        padding: 22px 18px 30px;
+    }
+
+    .preview-article h1 {
+        font-size: 23px;
+    }
+}
+
+
+/* =========================================
+   IDENTIDAD VISUAL DEL CMS
+   Sincronización con dashboard.css
+========================================= */
+
+.editor-main {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   ENCABEZADO PRINCIPAL
+========================================= */
+
+.editor-header {
+    color: var(--ink);
+}
+
+.back-link {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.back-link:hover {
+    color: var(--blue);
+}
+
+.editor-title-row h1 {
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.editor-slug {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   ESTADOS DE PUBLICACIÓN
+========================================= */
+
+.status-borrador {
+    background: #fff2d7;
+    color: #a56a00;
+}
+
+.status-borrador::before {
+    background: #d99a24;
+}
+
+.status-publicado {
+    background: #e2f3e9;
+    color: #237b4d;
+}
+
+.status-publicado::before {
+    background: #299b62;
+}
+
+.status-archivado {
+    background: #f3f1ed;
+    color: #777;
+}
+
+.status-archivado::before {
+    background: #85899b;
+}
+
+/* =========================================
+   BOTONES DEL ENCABEZADO
+========================================= */
+
+.editor-header-actions button {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+}
+
+.btn-preview {
+    color: var(--blue);
+}
+
+.btn-preview:hover {
+    background: #f0f0ff;
+    color: var(--blue-hover);
+}
+
+.btn-save {
+    border-color: var(--line);
+    background: var(--white);
+    color: var(--ink);
+}
+
+.btn-save:hover {
+    background: var(--paper);
+}
+
+.btn-publish {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--white);
+}
+
+.btn-publish:hover {
+    border-color: var(--blue-hover);
+    background: var(--blue-hover);
+}
+
+/* =========================================
+   TARJETAS DEL EDITOR
+========================================= */
+
+.editor-form-card,
+.editor-settings-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+}
+
+.editor-settings-card h2 {
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* =========================================
+   CAMPOS Y ETIQUETAS
+========================================= */
+
+.editor-field > label {
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.editor-field > label span {
+    color: var(--muted);
+}
+
+.editor-field .form-control,
+.editor-field .form-select {
+    border-color: var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+    background-color: var(--white);
+}
+
+.editor-field .form-control::placeholder {
+    color: #9296a6;
+}
+
+.editor-field .form-control:focus,
+.editor-field .form-select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(57, 69, 216, 0.10);
+}
+
+.editor-field .form-control.is-invalid,
+.editor-field .form-select.is-invalid {
+    border-color: var(--red);
+}
+
+.field-help {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   CONTENIDO DE LA PUBLICACIÓN
+========================================= */
+
+.content-editor {
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.875rem !important;
+    line-height: 1.7;
+}
+
+.content-footer {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   CONFIGURACIÓN LATERAL
+========================================= */
+
+.setting-row {
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.setting-description {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   ETIQUETAS
+========================================= */
+
+.tag-chip {
+    border-color: var(--line);
+    background: var(--white);
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   IMAGEN DE PORTADA
+========================================= */
+
+.cover-preview-container {
+    border-color: var(--line);
+    background: var(--paper);
+}
+
+.cover-placeholder {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.image-warning {
+    color: var(--red);
+}
+
+/* =========================================
+   VISTA PREVIA
+========================================= */
+
+.preview-modal {
+    border-radius: var(--radius-md);
+}
+
+.preview-modal .modal-header {
+    border-color: var(--line);
+}
+
+.preview-modal .modal-title {
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.preview-category {
+    color: var(--blue);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.preview-article h1 {
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.preview-summary {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.preview-content {
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.preview-tags .tag-chip {
+    background: var(--paper);
+}
+
+/* =========================================
+   ALERTAS
+========================================= */
+
+#editorAlert {
+    font-family: Arial, Helvetica, sans-serif;
+    border-radius: var(--radius-sm);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 576px) {
+    .editor-title-row h1 {
+        font-size: 1.65rem;
+    }
+
+    .preview-article h1 {
+        font-size: 1.5rem;
+    }
+}

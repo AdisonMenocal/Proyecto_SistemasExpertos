@@ -25,8 +25,8 @@ export async function apiRequest(endpoint, options = {}) {
 
         const error = new Error(message);
         error.status = response.status;
+        error.codigo = data.error?.codigo;
         error.data = data;
-        error.codigo = data?.error?.codigo;
         error.campos = data?.error?.campos;
 
         throw error;

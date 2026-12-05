@@ -1,0 +1,560 @@
+
+/* Layout principal */
+
+.my-blog-main {
+    padding: 30px 32px;
+}
+
+.my-blog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.my-blog-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--text-primary, #20264a);
+}
+
+.my-blog-header p {
+    margin: 0;
+    color: var(--text-secondary, #7c8197);
+    font-size: 14px;
+}
+
+.my-blog-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.my-blog-header-actions .btn,
+.my-blog-form-footer .btn {
+    padding: 10px 17px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+/* Distribución */
+
+.my-blog-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+    align-items: start;
+    gap: 24px;
+}
+
+/* Formulario */
+
+.my-blog-form-card,
+.my-blog-preview-card {
+    background: #fff;
+    border: 1px solid #e8e3df;
+    border-radius: 11px;
+}
+
+.my-blog-form-card {
+    padding: 25px;
+}
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #20264a;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    font-size: 12px;
+    color: #85899b;
+    margin: 0;
+}
+
+.my-blog-form-card .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #303650;
+    margin-bottom: 8px;
+}
+
+.my-blog-form-card .form-control {
+    font-size: 13px;
+    border-color: #e7e2dd;
+    border-radius: 7px;
+    padding: 11px 12px;
+}
+
+.my-blog-form-card .form-control:focus {
+    border-color: #5555e8;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.09);
+}
+
+.my-blog-form-card textarea {
+    resize: vertical;
+}
+
+.my-blog-form-card .form-text {
+    font-size: 11px;
+    color: #9296a6;
+    margin-top: 7px;
+}
+
+#contadorDescripcion {
+    margin-left: 5px;
+}
+
+/* Vista previa de la dirección */
+
+.slug-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 13px;
+    padding: 12px;
+    background: #f8f7fc;
+    border: 1px solid #eceaf5;
+    border-radius: 7px;
+}
+
+.slug-preview-label {
+    font-size: 11px;
+    color: #85899b;
+}
+
+.slug-preview-url {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4949d6;
+    overflow-wrap: anywhere;
+}
+
+/* Imagen de portada */
+
+.image-preview-container {
+    margin-top: 12px;
+}
+
+.image-preview-empty {
+    min-height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border: 1px dashed #ddd6ce;
+    border-radius: 8px;
+    background: #faf8f5;
+    color: #9296a6;
+    font-size: 12px;
+    text-align: center;
+}
+
+.image-preview {
+    display: block;
+    width: 100%;
+    max-height: 230px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e8e3df;
+}
+
+.image-preview-error {
+    font-size: 12px;
+    color: #dc3545;
+    margin-top: 8px;
+}
+
+/* Pie del formulario */
+
+.my-blog-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-top: 20px;
+    border-top: 1px solid #eeeae6;
+}
+
+.my-blog-form-footer p {
+    margin: 0;
+    color: #85899b;
+    font-size: 11px;
+}
+
+/* Tarjeta de vista previa */
+
+.my-blog-preview-card {
+    overflow: hidden;
+}
+
+.preview-heading {
+    padding: 20px 20px 15px;
+}
+
+.preview-heading h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #20264a;
+    margin-bottom: 5px;
+}
+
+.preview-heading span {
+    color: #85899b;
+    font-size: 11px;
+}
+
+.preview-blog {
+    margin: 0 16px 18px;
+    overflow: hidden;
+    border: 1px solid #eae5df;
+    border-radius: 10px;
+}
+
+.preview-cover-container {
+    width: 100%;
+    height: 155px;
+    background: #e9eafa;
+    overflow: hidden;
+}
+
+.preview-cover-empty {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #85899b;
+    font-size: 12px;
+}
+
+.preview-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.preview-blog-content {
+    padding: 17px;
+}
+
+.preview-label {
+    display: block;
+    color: #e76b4b;
+    font-size: 9px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.preview-blog-avatar {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: #ffebe3;
+    color: #e76b4b;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.preview-blog-content h3 {
+    color: #20264a;
+    font-size: 19px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    margin-bottom: 7px;
+}
+
+.preview-blog-content p {
+    color: #85899b;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    margin-bottom: 12px;
+}
+
+.preview-blog-footer {
+    padding-top: 10px;
+    border-top: 1px solid #f0ece8;
+}
+
+.preview-blog-footer span {
+    color: #85899b;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media (max-width: 992px) {
+    .my-blog-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .my-blog-preview-card {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .my-blog-main {
+        padding: 22px 16px;
+    }
+
+    .my-blog-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .my-blog-header-actions {
+        width: 100%;
+    }
+
+    .my-blog-header-actions .btn {
+        flex: 1;
+    }
+
+    .my-blog-form-card {
+        padding: 18px;
+    }
+
+    .my-blog-form-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .my-blog-form-footer .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .my-blog-header h1 {
+        font-size: 23px;
+    }
+
+    .my-blog-header-actions {
+        flex-wrap: wrap;
+    }
+}
+
+
+/* =========================================
+   IDENTIDAD VISUAL DEL CMS
+   Sincronización con dashboard.css
+========================================= */
+
+.my-blog-main {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   ENCABEZADO PRINCIPAL
+========================================= */
+
+.my-blog-header h1 {
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.my-blog-header p {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.875rem;
+}
+
+.my-blog-header-actions .btn,
+.my-blog-form-footer .btn {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
+}
+
+/* =========================================
+   TARJETAS
+========================================= */
+
+.my-blog-form-card,
+.my-blog-preview-card {
+    background: var(--white);
+    border-color: var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+}
+
+/* =========================================
+   ENCABEZADOS DE SECCIÓN
+========================================= */
+
+.section-heading h2,
+.preview-heading h2 {
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.section-heading p,
+.preview-heading span {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+}
+
+/* =========================================
+   FORMULARIOS
+========================================= */
+
+.my-blog-form-card .form-label {
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.my-blog-form-card .form-control {
+    color: var(--ink);
+    background: var(--white);
+    border-color: var(--line);
+    border-radius: var(--radius-sm);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+}
+
+.my-blog-form-card .form-control:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(57, 69, 216, 0.10);
+}
+
+.my-blog-form-card .form-control::placeholder {
+    color: var(--muted);
+}
+
+.my-blog-form-card .form-text {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.75rem;
+}
+
+/* =========================================
+   VISTA PREVIA DEL SLUG
+========================================= */
+
+.slug-preview {
+    background: var(--paper);
+    border-color: var(--line);
+}
+
+.slug-preview-label {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.slug-preview-url {
+    color: var(--blue);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   IMAGEN DE PORTADA
+========================================= */
+
+.image-preview-empty {
+    background: var(--paper);
+    border-color: var(--line);
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.image-preview {
+    border-color: var(--line);
+}
+
+/* =========================================
+   PIE DEL FORMULARIO
+========================================= */
+
+.my-blog-form-footer {
+    border-top-color: var(--line);
+}
+
+.my-blog-form-footer p {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   TARJETA DE VISTA PREVIA DEL BLOG
+========================================= */
+
+.preview-blog {
+    border-color: var(--line);
+    border-radius: var(--radius-md);
+}
+
+.preview-cover-container {
+    background: #e9eafe;
+}
+
+.preview-cover-empty {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.preview-label {
+    color: var(--orange);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.preview-blog-avatar {
+    background: #ffebe2;
+    color: var(--orange);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.preview-blog-content h3 {
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.preview-blog-content p {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.preview-blog-footer {
+    border-top-color: var(--line);
+}
+
+.preview-blog-footer span {
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+    .my-blog-header h1 {
+        font-size: 1.65rem;
+    }
+}

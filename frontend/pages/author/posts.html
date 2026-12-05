@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis publicaciones | Blog de Expertos</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/posts.css">
+</head>
+
+<body data-active-page="posts">
+
+    <div class="dashboard-layout">
+
+        <!-- MENÚ LATERAL -->
+        <aside class="sidebar">
+
+            <!-- Menu lateral de acuerdo al rol del usuario -->
+        </aside>
+
+        <!-- CONTENIDO -->
+        <main class="dashboard-main posts-main">
+
+            <div class="posts-header">
+
+                <div>
+                    <h1>Mis publicaciones</h1>
+                    <p>Crea, edita, publica o archiva tus entradas.</p>
+                </div>
+
+                <a href="new-post.html" class="btn btn-primary btn-new-post">
+                    + Nueva publicación
+                </a>
+
+            </div>
+
+            <!-- FILTROS Y BUSCADOR -->
+            <section class="posts-toolbar">
+
+                <div class="posts-filters" id="postsFilters">
+
+                    <button class="filter-btn active" data-filter="todos">
+                        Todas <span id="countAll">(0)</span>
+                    </button>
+
+                    <button class="filter-btn" data-filter="publicado">
+                        Publicadas <span id="countPublished">(0)</span>
+                    </button>
+
+                    <button class="filter-btn" data-filter="borrador">
+                        Borradores <span id="countDraft">(0)</span>
+                    </button>
+
+                    <button class="filter-btn" data-filter="archivado">
+                        Archivadas <span id="countArchived">(0)</span>
+                    </button>
+
+                </div>
+
+                <div class="posts-search">
+
+                    <label for="searchPost">Buscar</label>
+
+                    <input
+                        type="search"
+                        id="searchPost"
+                        class="form-control"
+                        placeholder="Título de la publicación..."
+                    >
+
+                </div>
+
+            </section>
+
+            <!-- ALERTAS -->
+            <div id="postsAlert" class="alert d-none" role="alert"></div>
+
+            <!-- TABLA -->
+            <section class="posts-table-container">
+
+                <div class="table-responsive">
+
+                    <table class="table posts-table">
+
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Estado</th>
+                                <th>Categoría</th>
+                                <th>Actualizado</th>
+                                <th class="actions-heading">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="postsTableBody">
+
+                            <tr>
+                                <td colspan="5" class="loading-cell">
+                                    Cargando publicaciones...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- PAGINACIÓN -->
+            <div class="posts-pagination-container">
+
+                <span id="paginationInfo">
+                    Mostrando 0 publicaciones
+                </span>
+
+                <nav aria-label="Paginación de publicaciones">
+
+                    <ul class="pagination posts-pagination" id="pagination">
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="module" src="../../js/modules/panel-layout.js"></script>
+    <script type="module" src="../../js/modules/author/posts.js"></script>
+
+</body>
+</html>

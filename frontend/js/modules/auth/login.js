@@ -68,7 +68,7 @@ form.addEventListener("submit", async event => {
   setProcessing(true);
   try {
     const responseData = await loginUser({
-      correo: emailInput.value.trim().toLowerCase(), // CONTRATO.md §7.1: el campo se llama "correo"
+      correo: emailInput.value.trim().toLowerCase(),
       password: passwordInput.value
     });
     const token = responseData.token ?? responseData.data?.token;
