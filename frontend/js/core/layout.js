@@ -31,7 +31,7 @@ function htmlNavbar(paginaActiva) {
       <div class="contenedor-ancho d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between">
         <a class="navbar-brand logo" href="${RUTAS.inicio}">
           <span class="logo__punto" aria-hidden="true"></span>
-          <span class="logo__texto">Tintero</span>
+          <span class="logo__texto">Blog de Expertos</span>
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
@@ -125,7 +125,7 @@ function htmlFooter() {
     <div class="contenedor-ancho footer-tintero__fila">
       <a class="logo" href="${RUTAS.inicio}">
         <span class="logo__punto" aria-hidden="true"></span>
-        <span class="logo__texto">Tintero</span>
+        <span class="logo__texto">Blog de Expertos</span>
       </a>
       <p class="footer-tintero__texto">Proyecto Integrador · Desarrollo Web · UNAH · 2026</p>
       <ul class="footer-tintero__enlaces">
