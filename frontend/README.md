@@ -43,7 +43,7 @@ frontend/
 │   │   └── utils.js        escaparHTML, urlSegura, formatearFecha, iniciales, minutos de lectura
 │   ├── auth/               Login, registro, perfil
 │   ├── blogs/              Blog público y perfil del autor (blog.js, autor.js, listado.js compartido)
-│   ├── posts/              Inicio, explorar, detalle, editor (inicio.js, explorar.js, articulo.js, reacciones.js)
+│   ├── posts/              Inicio, explorar, detalle, editor (inicio.js, explorar.js, articulo.js, reacciones.js, mas-del-blog.js)
 │   ├── comments/           Comentarios del detalle (comentarios.js) y moderación
 │   └── admin/              Panel de administración
 ├── img/                    Imágenes del sitio (favicon.svg)
@@ -174,6 +174,10 @@ Cuando el artículo carga, `articulo.js` llama a `iniciarReacciones()` (`js/post
 | Botón «♥ Me gusta · N» | Se ve el total; al hacer clic va al login (`?volver=` a este artículo) | Alterna y se repinta con lo que responde la API; se deshabilita mientras espera |
 | Formulario | «Inicia sesión para comentar» + botón al login | Campo con contador `0 / 1000`; al publicar se deshabilita, se limpia, sale un aviso y la lista se recarga |
 | Lista | Nombre, fecha («hace 2 h», «ayer»…) y texto **escapado**. Vacía: «Sé el primero en comentar». Error: «Reintentar». Más de 20: «Ver más comentarios» | Igual, y en **tus** comentarios aparece «Eliminar» con confirmación |
+
+Al final del detalle, `iniciarMasDelBlog()` (`js/posts/mas-del-blog.js`) muestra **«Más de <blog>»**:
+hasta 3 publicaciones del mismo blog (`GET /posts?blog=<slug>&limite=4`, sin repetir la actual).
+Si el blog no tiene otras o la petición falla, la sección no aparece.
 
 Si la sesión venció (401), se manda al login. Los botones «Útil» y «Me encanta» del Figma
 quedaron fuera del alcance (CONTRATO §11, punto 9).
