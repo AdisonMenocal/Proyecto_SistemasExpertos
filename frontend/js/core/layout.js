@@ -27,8 +27,8 @@ function htmlNavbar(paginaActiva) {
   };
 
   return `
-    <nav class="navbar navbar-expand-lg navbar-tintero" aria-label="Principal">
-      <div class="contenedor-ancho d-flex flex-wrap flex-lg-nowrap align-items-center justify-content-between">
+    <nav class="navbar navbar-expand-xl navbar-tintero" aria-label="Principal">
+      <div class="contenedor-ancho d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between">
         <a class="navbar-brand logo" href="${RUTAS.inicio}">
           <span class="logo__punto" aria-hidden="true"></span>
           <span class="logo__texto">Tintero</span>
