@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva publicación | Blog de Expertos</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/new-post.css">
+</head>
+
+<body data-active-page="new-post">
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar"></aside>
+
+        <main class="dashboard-main editor-main">
+
+            <form id="formularioPublicacion" novalidate>
+
+                <header class="editor-header">
+
+                    <div class="editor-heading">
+
+                        <a href="posts.html" class="back-link">
+                            ← Mis publicaciones
+                        </a>
+
+                        <div class="editor-title-row">
+                            <h1 id="tituloPagina">Nueva publicación</h1>
+
+                            <span id="estadoPublicacion" class="post-status status-borrador">
+                                Borrador
+                            </span>
+                        </div>
+
+                        <p id="direccionSlug" class="editor-slug">
+                            La dirección se generará al guardar el borrador.
+                        </p>
+
+                    </div>
+
+                    <div class="editor-header-actions">
+
+                        <button
+                            type="button"
+                            class="btn-preview"
+                            id="btnVistaPrevia">
+                            Vista previa
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-save"
+                            id="btnGuardarBorrador">
+                            Guardar borrador
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn-publish"
+                            id="btnPublicar">
+                            Publicar
+                        </button>
+
+                    </div>
+
+                </header>
+
+                <div
+                    id="editorAlert"
+                    class="alert d-none"
+                    role="alert"
+                    aria-live="polite">
+                </div>
+
+                <div class="editor-layout">
+
+                    <section class="editor-form-card">
+
+                        <div class="editor-field">
+
+                            <label for="tituloPublicacion">
+                                Título
+                            </label>
+
+                            <input
+                                type="text"
+                                id="tituloPublicacion"
+                                class="form-control"
+                                maxlength="150"
+                                placeholder="Escribe el título de tu publicación"
+                                required>
+
+                            <div class="field-help" id="ayudaTitulo">
+                                0/150 caracteres
+                            </div>
+
+                            <div class="invalid-feedback" id="errorTitulo"></div>
+
+                        </div>
+
+                        <div class="editor-field">
+
+                            <label for="resumenPublicacion">
+                                Resumen
+                                <span>(se muestra en las tarjetas)</span>
+                            </label>
+
+                            <textarea
+                                id="resumenPublicacion"
+                                class="form-control"
+                                rows="2"
+                                maxlength="300"
+                                placeholder="Escribe una breve descripción de tu publicación"></textarea>
+
+                            <div class="field-help" id="ayudaResumen">
+                                Opcional. 0/300 caracteres
+                            </div>
+
+                            <div class="invalid-feedback" id="errorResumen"></div>
+
+                        </div>
+
+                        <div class="editor-field">
+
+                            <label for="contenidoPublicacion">
+                                Contenido
+                            </label>
+
+                            <textarea
+                                id="contenidoPublicacion"
+                                class="form-control content-editor"
+                                maxlength="20000"
+                                placeholder="Empieza a escribir tu historia..."
+                                required></textarea>
+
+                            <div class="content-footer">
+                                <span id="contadorPalabras">0 palabras</span>
+                                <span id="contadorContenido">0/20000 caracteres</span>
+                            </div>
+
+                            <div class="invalid-feedback" id="errorContenido"></div>
+
+                        </div>
+
+                    </section>
+
+                    <aside class="editor-sidebar">
+
+                        <section class="editor-settings-card">
+
+                            <h2>Publicación</h2>
+
+                            <div class="setting-row">
+                                <span>Estado</span>
+
+                                <span id="estadoLateral" class="post-status status-borrador">
+                                    Borrador
+                                </span>
+                            </div>
+
+                            <p class="setting-description" id="descripcionEstado">
+                                Mientras sea borrador, solo tú podrás verla. Al publicarla aparecerá en tu blog y en Explorar.
+                            </p>
+
+                            <div class="editor-field">
+
+                                <label for="categoriaPublicacion">
+                                    Categoría
+                                </label>
+
+                                <select
+                                    id="categoriaPublicacion"
+                                    class="form-select">
+                                    <option value="">Sin categoría</option>
+                                </select>
+
+                                <div class="invalid-feedback" id="errorCategoria"></div>
+
+                            </div>
+
+                            <div class="editor-field">
+
+                                <label for="etiquetasPublicacion">
+                                    Etiquetas
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="etiquetasPublicacion"
+                                    class="form-control"
+                                    placeholder="javascript, node, programación">
+
+                                <div class="field-help">
+                                    Separa las etiquetas con comas. Máximo 8.
+                                </div>
+
+                                <div id="listaEtiquetas" class="tags-preview"></div>
+
+                                <div class="invalid-feedback" id="errorEtiquetas"></div>
+
+                            </div>
+
+                            <div class="editor-field">
+
+                                <label for="portadaPublicacion">
+                                    Imagen de portada
+                                </label>
+
+                                <input
+                                    type="url"
+                                    id="portadaPublicacion"
+                                    class="form-control"
+                                    maxlength="500"
+                                    placeholder="https://ejemplo.com/imagen.jpg">
+
+                                <div class="field-help">
+                                    URL de imagen JPG o PNG. Opcional.
+                                </div>
+
+                                <div class="cover-preview-container">
+                                    <img
+                                        id="portadaPreview"
+                                        class="cover-preview d-none"
+                                        alt="Vista previa de portada">
+
+                                    <div id="portadaVacia" class="cover-placeholder">
+                                        <span>La vista previa aparecerá aquí</span>
+                                    </div>
+                                </div>
+
+                                <div id="errorPortada" class="invalid-feedback"></div>
+                                <div id="avisoPortada" class="image-warning d-none">
+                                    No se pudo cargar la imagen. Comprueba la dirección.
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                    </aside>
+
+                </div>
+
+            </form>
+
+        </main>
+
+    </div>
+
+    <!-- Modal de vista previa -->
+
+    <div
+        class="modal fade"
+        id="modalVistaPrevia"
+        tabindex="-1"
+        aria-labelledby="tituloModalPrevia"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+            <div class="modal-content preview-modal">
+
+                <div class="modal-header">
+                    <h2 class="modal-title" id="tituloModalPrevia">
+                        Vista previa de la publicación
+                    </h2>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <img
+                        id="previaPortada"
+                        class="preview-cover d-none"
+                        alt="Portada de la publicación">
+
+                    <div class="preview-article">
+
+                        <span id="previaCategoria" class="preview-category"></span>
+
+                        <h1 id="previaTitulo">
+                            Título de la publicación
+                        </h1>
+
+                        <p id="previaResumen" class="preview-summary"></p>
+
+                        <div id="previaEtiquetas" class="preview-tags"></div>
+
+                        <div
+                            id="previaContenido"
+                            class="preview-content">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                        Cerrar vista previa
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script type="module" src="../../js/modules/panel-layout.js"></script>
+    <script type="module" src="../../js/modules/author/new-post.js"></script>
+
+</body>
+</html>

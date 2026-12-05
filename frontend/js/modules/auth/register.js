@@ -235,7 +235,7 @@ form.addEventListener("submit", async event => {
 
 
         // Redirigir a configuración del blog
-        window.location.href = "./author/dashboard.html";
+        window.location.href = "./author/my-blog.html";
 
 
     } catch (error) {

@@ -343,7 +343,7 @@
 
 /* Publicada */
 
-.status-published {
+.status-publicado {
     background: #e4f5eb;
     color: #25834c;
 }
@@ -351,7 +351,7 @@
 
 /* Borrador */
 
-.status-draft {
+.status-borrador {
     background: #fff3db;
     color: #ad7400;
 }
@@ -359,7 +359,7 @@
 
 /* Archivada */
 
-.status-archived {
+.status-archivado {
     background: #f1f1f2;
     color: #666678;
 }

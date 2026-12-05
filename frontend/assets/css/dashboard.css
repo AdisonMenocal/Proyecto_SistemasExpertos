@@ -471,17 +471,17 @@ img {
     white-space: nowrap;
 }
 
-.published {
+.status.publicado {
     background: #e2f3e9;
     color: #237b4d;
 }
 
-.draft {
+.status.borrador {
     background: #fff2d7;
     color: #a56a00;
 }
 
-.archived {
+.status.archivado {
     background: #f3f1ed;
     color: #777;
 }

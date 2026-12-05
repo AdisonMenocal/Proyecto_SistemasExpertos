@@ -1,650 +1,66 @@
+
+import { requireAuth } from "../../session/auth-guard.js";
+
 import {
-    getMyPosts,
-    deletePost,
-    publishPost,
-    archivePost,
-    restorePost
+    obtenerMisPublicaciones,
+    cambiarEstadoPublicacion,
+    archivarPublicacion,
+    obtenerEstadisticasAutor
 } from "../../services/posts-service.js";
-/* ELEMENTOS DEL DOM */
 
-const tableBody = document.getElementById("postsTableBody");
-const searchInput = document.getElementById("searchPost");
-const filtersContainer = document.getElementById("postsFilters");
-const pagination = document.getElementById("pagination");
-const paginationInfo = document.getElementById("paginationInfo");
-const alertBox = document.getElementById("postsAlert");
+/* Elementos del DOM */
+const tablaPublicaciones = document.getElementById("postsTableBody");
+const buscador = document.getElementById("searchPost");
+const filtros = document.getElementById("postsFilters");
+const paginacion = document.getElementById("pagination");
+const informacionPaginacion = document.getElementById("paginationInfo");
+const alerta = document.getElementById("postsAlert");
 
-const countAll = document.getElementById("countAll");
-const countPublished = document.getElementById("countPublished");
-const countDraft = document.getElementById("countDraft");
-const countArchived = document.getElementById("countArchived");
+const contadorTodas = document.getElementById("countAll");
+const contadorPublicadas = document.getElementById("countPublished");
+const contadorBorradores = document.getElementById("countDraft");
+const contadorArchivadas = document.getElementById("countArchived");
 
-/* CONFIGURACIÓN */
+/* Modal de confirmación */
+const modalArchivoElemento = document.getElementById("confirmarArchivoModal");
+const modalArchivo = new bootstrap.Modal(modalArchivoElemento);
+const mensajeArchivo = document.getElementById("confirmarArchivoMensaje");
+const botonConfirmarArchivo = document.getElementById("confirmarArchivoBoton");
 
-const POSTS_PER_PAGE = 5;
+let publicacionPendienteArchivar = null;
+let paginacionDatos = null;
 
-let posts = [];
-let currentFilter = "all";
-let currentPage = 1;
-let searchTerm = "";
+/* Configuración */
+const PUBLICACIONES_POR_PAGINA = 5;
 
-/* NORMALIZACIÓN DE RESPUESTAS */
+const mensajesVacios = {
+    todos: "Todavía no tienes publicaciones.",
+    borrador: "No tienes borradores.",
+    publicado: "Todavía no tienes publicaciones publicadas.",
+    archivado: "No tienes publicaciones archivadas."
+};
 
-function normalizePostsResponse(response) {
+/* Estado de la pantalla */
+let publicaciones = [];
+let filtroActual = "todos";
+let paginaActual = 1;
+let terminoBusqueda = "";
+let cargando = false;
 
-    const data = response?.data ?? response;
-
-    if (Array.isArray(data)) {
-        return data;
-    }
-
-    if (Array.isArray(data?.publicaciones)) {
-        return data.publicaciones;
-    }
-
-    if (Array.isArray(data?.posts)) {
-        return data.posts;
-    }
-
-    if (Array.isArray(data?.resultados)) {
-        return data.resultados;
-    }
-
-    return [];
+/* Mostrar alertas */
+function mostrarAlerta(mensaje, tipo = "danger") {
+    alerta.textContent = mensaje;
+    alerta.className = `alert alert-${tipo}`;
 }
 
-/* NORMALIZACIÓN DE ESTADOS */
-
-function normalizeStatus(post) {
-
-    const status = String(
-        post.estado ||
-        post.status ||
-        post.estatus ||
-        "draft"
-    ).toLowerCase();
-
-    if (
-        status === "published" ||
-        status === "publicado" ||
-        status === "publicada"
-    ) {
-        return "published";
-    }
-
-    if (
-        status === "archived" ||
-        status === "archivado" ||
-        status === "archivada"
-    ) {
-        return "archived";
-    }
-
-    return "draft";
+function ocultarAlerta() {
+    alerta.textContent = "";
+    alerta.className = "alert d-none";
 }
 
-/* OBTENER ID */
-
-function getPostId(post) {
-    return post.id || post._id;
-}
-
-/* OBTENER TÍTULO */
-
-function getPostTitle(post) {
-    return post.titulo || post.title || "Sin título";
-}
-
-/* OBTENER CATEGORÍA */
-
-function getPostCategory(post) {
-
-    const category = post.categoria || post.category;
-
-    if (!category) {
-        return "Sin categoría";
-    }
-
-    if (typeof category === "string") {
-        return category;
-    }
-
-    return category.nombre || category.name || "Sin categoría";
-}
-
-/* OBTENER FECHA */
-
-function getPostDate(post) {
-
-    const date =
-        post.actualizadoEn ||
-        post.updatedAt ||
-        post.fechaActualizacion ||
-        post.updated_at ||
-        post.createdAt;
-
-    if (!date) {
-        return "—";
-    }
-
-    const parsedDate = new Date(date);
-
-    if (Number.isNaN(parsedDate.getTime())) {
-        return String(date);
-    }
-
-    const today = new Date();
-
-    if (
-        parsedDate.getDate() === today.getDate() &&
-        parsedDate.getMonth() === today.getMonth() &&
-        parsedDate.getFullYear() === today.getFullYear()
-    ) {
-        return "Hoy";
-    }
-
-    return parsedDate.toLocaleDateString("es-HN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-    });
-}
-
-/* OBTENER ETIQUETA DEL ESTADO */
-
-function getStatusLabel(status) {
-
-    switch (status) {
-        case "published":
-            return "Publicado";
-
-        case "draft":
-            return "Borrador";
-
-        case "archived":
-            return "Archivado";
-
-        default:
-            return "Desconocido";
-    }
-}
-
-/* MOSTRAR ALERTA */
-
-function showAlert(message, type = "danger") {
-
-    alertBox.textContent = message;
-    alertBox.className = `alert alert-${type}`;
-}
-
-function hideAlert() {
-
-    alertBox.textContent = "";
-    alertBox.className = "alert d-none";
-}
-
-/* CARGAR PUBLICACIONES */
-
-async function loadPosts() {
-
-    try {
-
-        tableBody.innerHTML = `
-            <tr>
-                <td colspan="5" class="loading-cell">
-                    Cargando publicaciones...
-                </td>
-            </tr>
-        `;
-
-        hideAlert();
-
-        const response = await getMyPosts();
-
-        posts = normalizePostsResponse(response);
-
-        currentPage = 1;
-
-        updateCounts();
-        renderPosts();
-
-    } catch (error) {
-
-        console.error("Error cargando publicaciones:", error);
-
-        tableBody.innerHTML = `
-            <tr>
-                <td colspan="5" class="empty-cell">
-                    No fue posible cargar las publicaciones.
-                </td>
-            </tr>
-        `;
-
-        showAlert(
-            error.message || "Error al cargar las publicaciones."
-        );
-
-    }
-}
-
-/* ACTUALIZAR CONTADORES */
-
-function updateCounts() {
-
-    const published = posts.filter(
-        post => normalizeStatus(post) === "published"
-    ).length;
-
-    const drafts = posts.filter(
-        post => normalizeStatus(post) === "draft"
-    ).length;
-
-    const archived = posts.filter(
-        post => normalizeStatus(post) === "archived"
-    ).length;
-
-    countAll.textContent = `(${posts.length})`;
-    countPublished.textContent = `(${published})`;
-    countDraft.textContent = `(${drafts})`;
-    countArchived.textContent = `(${archived})`;
-}
-
-/* OBTENER PUBLICACIONES FILTRADAS */
-
-function getFilteredPosts() {
-
-    return posts.filter(post => {
-
-        const status = normalizeStatus(post);
-        const title = getPostTitle(post).toLowerCase();
-
-        const matchesFilter =
-            currentFilter === "all" ||
-            status === currentFilter;
-
-        const matchesSearch =
-            title.includes(searchTerm.toLowerCase());
-
-        return matchesFilter && matchesSearch;
-
-    });
-}
-
-/* RENDERIZAR PUBLICACIONES */
-
-function renderPosts() {
-
-    const filteredPosts = getFilteredPosts();
-
-    const totalPages = Math.max(
-        1,
-        Math.ceil(filteredPosts.length / POSTS_PER_PAGE)
-    );
-
-    if (currentPage > totalPages) {
-        currentPage = totalPages;
-    }
-
-    const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-
-    const pagePosts = filteredPosts.slice(
-        startIndex,
-        startIndex + POSTS_PER_PAGE
-    );
-
-    if (pagePosts.length === 0) {
-
-        tableBody.innerHTML = `
-            <tr>
-                <td colspan="5" class="empty-cell">
-                    No se encontraron publicaciones.
-                </td>
-            </tr>
-        `;
-
-        paginationInfo.textContent = "Mostrando 0 publicaciones";
-
-        renderPagination(0);
-
-        return;
-    }
-
-    tableBody.innerHTML = pagePosts.map(post => {
-
-        const status = normalizeStatus(post);
-
-        return `
-            <tr>
-
-                <td class="post-title-cell">
-                    ${escapeHTML(getPostTitle(post))}
-                </td>
-
-                <td>
-                    <span class="post-status status-${status}">
-                        ${getStatusLabel(status)}
-                    </span>
-                </td>
-
-                <td class="post-category">
-                    ${escapeHTML(getPostCategory(post))}
-                </td>
-
-                <td class="post-date">
-                    ${escapeHTML(getPostDate(post))}
-                </td>
-
-                <td>
-                    ${renderActions(post, status)}
-                </td>
-
-            </tr>
-        `;
-
-    }).join("");
-
-    const from = startIndex + 1;
-    const to = Math.min(
-        startIndex + POSTS_PER_PAGE,
-        filteredPosts.length
-    );
-
-    paginationInfo.textContent =
-        `Mostrando ${from}–${to} de ${filteredPosts.length}`;
-
-    renderPagination(totalPages);
-}
-
-/* RENDERIZAR ACCIONES */
-
-function renderActions(post, status) {
-
-    const id = getPostId(post);
-
-    if (!id) {
-        return `<span class="text-muted">Sin acciones</span>`;
-    }
-
-    let actions = `
-        <div class="post-actions">
-
-            <a
-                href="new-post.html?id=${encodeURIComponent(id)}"
-                class="post-action"
-            >
-                Editar
-            </a>
-    `;
-
-    if (status === "published") {
-
-        actions += `
-            <button
-                type="button"
-                class="post-action"
-                data-action="archive"
-                data-id="${escapeHTML(String(id))}"
-            >
-                Archivar
-            </button>
-        `;
-
-    } else if (status === "draft") {
-
-        actions += `
-            <button
-                type="button"
-                class="post-action post-action-publish"
-                data-action="publish"
-                data-id="${escapeHTML(String(id))}"
-            >
-                Publicar
-            </button>
-        `;
-
-    } else if (status === "archived") {
-
-        actions += `
-            <button
-                type="button"
-                class="post-action post-action-restore"
-                data-action="restore"
-                data-id="${escapeHTML(String(id))}"
-            >
-                Restaurar
-            </button>
-        `;
-
-    }
-
-    actions += `
-            <button
-                type="button"
-                class="post-action post-action-danger"
-                data-action="delete"
-                data-id="${escapeHTML(String(id))}"
-            >
-                Eliminar
-            </button>
-
-        </div>
-    `;
-
-    return actions;
-}
-
-/* RENDERIZAR PAGINACIÓN */
-
-function renderPagination(totalPages) {
-
-    pagination.innerHTML = "";
-
-    if (totalPages <= 1) {
-        return;
-    }
-
-    pagination.appendChild(
-        createPageItem("← Anterior", currentPage - 1, currentPage === 1)
-    );
-
-    for (let page = 1; page <= totalPages; page++) {
-
-        pagination.appendChild(
-            createPageItem(
-                String(page),
-                page,
-                false,
-                page === currentPage
-            )
-        );
-
-    }
-
-    pagination.appendChild(
-        createPageItem(
-            "Siguiente →",
-            currentPage + 1,
-            currentPage === totalPages
-        )
-    );
-}
-
-function createPageItem(label, page, disabled, active = false) {
-
-    const li = document.createElement("li");
-
-    li.className = `page-item ${disabled ? "disabled" : ""} ${
-        active ? "active" : ""
-    }`;
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className = "page-link";
-    button.textContent = label;
-
-    if (disabled) {
-        button.disabled = true;
-    } else {
-        button.addEventListener("click", () => {
-
-            currentPage = page;
-            renderPosts();
-
-        });
-    }
-
-    li.appendChild(button);
-
-    return li;
-}
-
-/* MANEJAR ACCIONES DE PUBLICACIONES */
-
-async function handlePostAction(action, id) {
-
-    const post = posts.find(
-        item => String(getPostId(item)) === String(id)
-    );
-
-    if (!post) {
-        return;
-    }
-
-    const title = getPostTitle(post);
-
-    try {
-
-        hideAlert();
-
-        if (action === "delete") {
-
-            const confirmed = confirm(
-                `¿Estás seguro de eliminar la publicación "${title}"?`
-            );
-
-            if (!confirmed) {
-                return;
-            }
-
-            await deletePost(id);
-
-        } else if (action === "publish") {
-
-            const confirmed = confirm(
-                `¿Deseas publicar "${title}"?`
-            );
-
-            if (!confirmed) {
-                return;
-            }
-
-            await publishPost(id);
-
-        } else if (action === "archive") {
-
-            const confirmed = confirm(
-                `¿Deseas archivar "${title}"?`
-            );
-
-            if (!confirmed) {
-                return;
-            }
-
-            await archivePost(id);
-
-        } else if (action === "restore") {
-
-            const confirmed = confirm(
-                `¿Deseas restaurar "${title}"?`
-            );
-
-            if (!confirmed) {
-                return;
-            }
-
-            await restorePost(id);
-
-        }
-
-        await loadPosts();
-
-        showAlert(
-            "La operación se realizó correctamente.",
-            "success"
-        );
-
-    } catch (error) {
-
-        console.error("Error ejecutando acción:", error);
-
-        showAlert(
-            error.message || "No fue posible realizar la operación."
-        );
-
-    }
-}
-
-/* MANEJAR ACCIONES DE PUBLICACIONES */
-
-tableBody.addEventListener("click", async event => {
-
-    const button = event.target.closest("[data-action]");
-
-    if (!button) {
-        return;
-    }
-
-    const action = button.dataset.action;
-    const id = button.dataset.id;
-
-    await handlePostAction(action, id);
-
-});
-
-/* =========================================
-   FILTROS
-========================================= */
-
-filtersContainer.addEventListener("click", event => {
-
-    const button = event.target.closest("[data-filter]");
-
-    if (!button) {
-        return;
-    }
-
-    currentFilter = button.dataset.filter;
-    currentPage = 1;
-
-    filtersContainer.querySelectorAll(".filter-btn").forEach(btn => {
-        btn.classList.remove("active");
-    });
-
-    button.classList.add("active");
-
-    renderPosts();
-});
-
-/* =========================================
-   BUSCADOR
-========================================= */
-
-searchInput.addEventListener("input", event => {
-
-    searchTerm = event.target.value.trim();
-    currentPage = 1;
-
-    renderPosts();
-});
-
-/* =========================================
-   ESCAPAR HTML
-========================================= */
-
-function escapeHTML(value) {
-
-    return String(value ?? "")
+/* Escapar contenido HTML */
+function escaparHTML(valor) {
+    return String(valor ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
@@ -652,8 +68,570 @@ function escapeHTML(value) {
         .replaceAll("'", "&#039;");
 }
 
-/* =========================================
-   INICIALIZACIÓN
-========================================= */
+/* Normalizar valores de las pestañas */
+function normalizarFiltro(filtro) {
+    const equivalencias = {
+        all: "todos",
+        todos: "todos",
+        published: "publicado",
+        publicado: "publicado",
+        draft: "borrador",
+        borrador: "borrador",
+        archived: "archivado",
+        archivado: "archivado"
+    };
 
-loadPosts();
+    return equivalencias[filtro] || "todos";
+}
+
+/* Obtener propiedades de una publicación */
+function obtenerEstado(publicacion) {
+    return publicacion.estado || "borrador";
+}
+
+function obtenerTitulo(publicacion) {
+    return publicacion.titulo || "Sin título";
+}
+
+function obtenerCategoria(publicacion) {
+    return publicacion.categoria?.nombre || "Sin categoría";
+}
+
+/* Fecha según el estado */
+function obtenerFecha(publicacion) {
+    const fechaReferencia = publicacion.estado === "publicado"
+        ? publicacion.fechaPublicacion
+        : publicacion.actualizadoEn;
+
+    if (!fechaReferencia) return "—";
+
+    const fecha = new Date(fechaReferencia);
+
+    if (Number.isNaN(fecha.getTime())) return "—";
+
+    const hoy = new Date();
+
+    if (
+        fecha.getDate() === hoy.getDate() &&
+        fecha.getMonth() === hoy.getMonth() &&
+        fecha.getFullYear() === hoy.getFullYear()
+    ) {
+        return "Hoy";
+    }
+
+    return fecha.toLocaleDateString("es-HN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+/* Obtener texto del estado */
+function obtenerTextoEstado(estado) {
+    const estados = {
+        publicado: "Publicado",
+        borrador: "Borrador",
+        archivado: "Archivado"
+    };
+
+    return estados[estado] || "Desconocido";
+}
+
+/* Consultar contadores del backend */
+function actualizarContadores(estadisticas) {
+    const publicados = estadisticas.publicados ?? 0;
+    const borradores = estadisticas.borradores ?? 0;
+    const archivados = estadisticas.archivados ?? 0;
+
+    contadorTodas.textContent =
+        `(${publicados + borradores + archivados})`;
+
+    contadorPublicadas.textContent = `(${publicados})`;
+    contadorBorradores.textContent = `(${borradores})`;
+    contadorArchivadas.textContent = `(${archivados})`;
+}
+
+/* Cargar publicaciones según la pestaña y página */
+async function cargarPublicaciones() {
+    if (cargando) return;
+
+    cargando = true;
+
+    tablaPublicaciones.innerHTML = `
+        <tr>
+            <td colspan="5" class="loading-cell">
+                Cargando publicaciones...
+            </td>
+        </tr>
+    `;
+
+    paginacion.innerHTML = "";
+    informacionPaginacion.textContent = "";
+    ocultarAlerta();
+
+    try {
+        const estado = filtroActual === "todos"
+            ? ""
+            : filtroActual;
+
+        const [respuestaPublicaciones, respuestaEstadisticas] =
+            await Promise.all([
+                obtenerMisPublicaciones({
+                    estado,
+                    pagina: paginaActual,
+                    limite: PUBLICACIONES_POR_PAGINA
+                }),
+                obtenerEstadisticasAutor()
+            ]);
+
+        publicaciones = respuestaPublicaciones.data || [];
+        paginacionDatos = respuestaPublicaciones.paginacion || {
+            pagina: paginaActual,
+            limite: PUBLICACIONES_POR_PAGINA,
+            total: publicaciones.length,
+            totalPaginas: 1
+        };
+
+        actualizarContadores(respuestaEstadisticas.data || {});
+        mostrarPublicaciones();
+
+    } catch (error) {
+        console.error("Error cargando publicaciones:", error);
+
+        publicaciones = [];
+        paginacionDatos = null;
+
+        tablaPublicaciones.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-cell">
+                    No fue posible cargar las publicaciones.
+                </td>
+            </tr>
+        `;
+
+        informacionPaginacion.textContent = "";
+        paginacion.innerHTML = "";
+
+        mostrarAlerta(
+            error.message || "Error al cargar las publicaciones.",
+            "danger"
+        );
+
+    } finally {
+        cargando = false;
+    }
+}
+
+/* Aplicar búsqueda a los registros de la página actual */
+function obtenerPublicacionesFiltradas() {
+    if (!terminoBusqueda) return publicaciones;
+
+    return publicaciones.filter(publicacion =>
+        obtenerTitulo(publicacion)
+            .toLowerCase()
+            .includes(terminoBusqueda.toLowerCase())
+    );
+}
+
+/* Mostrar etiqueta de moderación cuando el backend la proporcione */
+function mostrarEstadoModeracion(publicacion) {
+    if (publicacion.ocultoPorAdmin !== true) {
+        return "";
+    }
+
+    return `
+        <span class="moderation-status">
+            Oculto por moderación
+        </span>
+    `;
+}
+
+/* Mostrar publicaciones */
+function mostrarPublicaciones() {
+    const publicacionesFiltradas = obtenerPublicacionesFiltradas();
+
+    if (publicacionesFiltradas.length === 0) {
+        const mensaje = terminoBusqueda
+            ? "No se encontraron publicaciones con ese título."
+            : mensajesVacios[filtroActual];
+
+        tablaPublicaciones.innerHTML = `
+            <tr>
+                <td colspan="5" class="empty-cell">
+                    <p>${escaparHTML(mensaje)}</p>
+                    <a href="new-post.html" class="btn btn-primary btn-sm">
+                        Nuevo artículo
+                    </a>
+                </td>
+            </tr>
+        `;
+
+        informacionPaginacion.textContent =
+            `Mostrando 0 de ${paginacionDatos?.total ?? 0}`;
+
+        mostrarPaginacion(paginacionDatos?.totalPaginas ?? 0);
+        return;
+    }
+
+    tablaPublicaciones.innerHTML = publicacionesFiltradas.map(publicacion => {
+        const estado = obtenerEstado(publicacion);
+
+        return `
+            <tr>
+                <td class="post-title-cell">
+                    ${escaparHTML(obtenerTitulo(publicacion))}
+                    ${mostrarEstadoModeracion(publicacion)}
+                </td>
+
+                <td>
+                    <span class="post-status status-${escaparHTML(estado)}">
+                        ${escaparHTML(obtenerTextoEstado(estado))}
+                    </span>
+                </td>
+
+                <td class="post-category">
+                    ${escaparHTML(obtenerCategoria(publicacion))}
+                </td>
+
+                <td class="post-date">
+                    ${escaparHTML(obtenerFecha(publicacion))}
+                </td>
+
+                <td>
+                    ${mostrarAcciones(publicacion, estado)}
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    const pagina = paginacionDatos?.pagina ?? paginaActual;
+    const limite = paginacionDatos?.limite ?? PUBLICACIONES_POR_PAGINA;
+    const total = paginacionDatos?.total ?? publicaciones.length;
+
+    const desde = (pagina - 1) * limite + 1;
+    const hasta = Math.min(
+        desde + publicaciones.length - 1,
+        total
+    );
+
+    informacionPaginacion.textContent =
+        `Mostrando ${desde}–${hasta} de ${total}`;
+
+    mostrarPaginacion(paginacionDatos?.totalPaginas ?? 1);
+}
+
+/* Mostrar acciones según el estado */
+function mostrarAcciones(publicacion, estado) {
+    const id = escaparHTML(publicacion.id);
+
+    let acciones = `<div class="post-actions">`;
+
+    // Los borradores pueden editarse, publicarse o archivarse.
+    if (estado === "borrador") {
+        acciones += `
+            <a
+                href="new-post.html?id=${encodeURIComponent(publicacion.id)}"
+                class="post-action"
+            >
+                Editar
+            </a>
+
+            <button
+                type="button"
+                class="post-action post-action-publish"
+                data-accion="publicar"
+                data-id="${id}"
+            >
+                Publicar
+            </button>
+
+            <button
+                type="button"
+                class="post-action post-action-danger"
+                data-accion="archivar"
+                data-id="${id}"
+            >
+                Archivar
+            </button>
+        `;
+    }
+
+    // Las publicaciones publicadas pueden editarse,
+    // despublicarse o archivarse.
+    if (estado === "publicado") {
+        acciones += `
+            <a
+                href="new-post.html?id=${encodeURIComponent(publicacion.id)}"
+                class="post-action"
+            >
+                Editar
+            </a>
+
+            <button
+                type="button"
+                class="post-action"
+                data-accion="despublicar"
+                data-id="${id}"
+            >
+                Despublicar
+            </button>
+
+            <button
+                type="button"
+                class="post-action post-action-danger"
+                data-accion="archivar"
+                data-id="${id}"
+            >
+                Archivar
+            </button>
+        `;
+    }
+
+    // Las publicaciones archivadas únicamente pueden
+    // restaurarse como borradores.
+    if (estado === "archivado") {
+        acciones += `
+            <button
+                type="button"
+                class="post-action post-action-restore"
+                data-accion="restaurar"
+                data-id="${id}"
+            >
+                Restaurar como borrador
+            </button>
+        `;
+    }
+
+    acciones += "</div>";
+
+    return acciones;
+}
+
+
+/* Mostrar paginación del servidor */
+function mostrarPaginacion(totalPaginas) {
+    paginacion.innerHTML = "";
+
+    if (totalPaginas <= 1) return;
+
+    const pagina = paginacionDatos?.pagina ?? paginaActual;
+
+    paginacion.appendChild(
+        crearElementoPagina("← Anterior", pagina - 1, pagina === 1)
+    );
+
+    for (let numero = 1; numero <= totalPaginas; numero++) {
+        paginacion.appendChild(
+            crearElementoPagina(
+                String(numero),
+                numero,
+                false,
+                numero === pagina
+            )
+        );
+    }
+
+    paginacion.appendChild(
+        crearElementoPagina(
+            "Siguiente →",
+            pagina + 1,
+            pagina === totalPaginas
+        )
+    );
+}
+
+/* Crear elemento de paginación */
+function crearElementoPagina(texto, pagina, deshabilitado, activo = false) {
+    const elemento = document.createElement("li");
+
+    elemento.className = `page-item ${deshabilitado ? "disabled" : ""} ${
+        activo ? "active" : ""
+    }`;
+
+    const boton = document.createElement("button");
+
+    boton.type = "button";
+    boton.className = "page-link";
+    boton.textContent = texto;
+    boton.disabled = deshabilitado;
+
+    if (!deshabilitado) {
+        boton.addEventListener("click", () => {
+            paginaActual = pagina;
+            cargarPublicaciones();
+        });
+    }
+
+    elemento.appendChild(boton);
+
+    return elemento;
+}
+
+/* Mostrar confirmación de archivado */
+function mostrarConfirmacionArchivo(publicacion) {
+    publicacionPendienteArchivar = publicacion;
+
+    mensajeArchivo.textContent =
+        `La publicación "${obtenerTitulo(publicacion)}" se archivará. Podrás restaurarla posteriormente.`;
+
+    modalArchivo.show();
+}
+
+/* Ejecutar acciones de publicación */
+async function ejecutarAccion(accion, id) {
+    const publicacion = publicaciones.find(
+        elemento => String(elemento.id) === String(id)
+    );
+
+    if (!publicacion || cargando) return;
+
+    const titulo = obtenerTitulo(publicacion);
+
+    let mensajeConfirmacion = "";
+    let operacion;
+
+    switch (accion) {
+        case "publicar":
+            mensajeConfirmacion = `¿Deseas publicar "${titulo}"?`;
+            operacion = () => cambiarEstadoPublicacion(id, true);
+            break;
+
+        case "despublicar":
+            mensajeConfirmacion = `¿Deseas despublicar "${titulo}"?`;
+            operacion = () => cambiarEstadoPublicacion(id, false);
+            break;
+
+        case "restaurar":
+            mensajeConfirmacion =
+                `¿Deseas restaurar "${titulo}" como borrador?`;
+
+            operacion = () => cambiarEstadoPublicacion(id, false);
+            break;
+
+        case "archivar":
+            mostrarConfirmacionArchivo(publicacion);
+            return;
+
+        default:
+            return;
+    }
+
+    if (!window.confirm(mensajeConfirmacion)) return;
+
+    try {
+        ocultarAlerta();
+
+        await operacion();
+
+        mostrarAlerta(
+            accion === "publicar"
+                ? "La publicación se publicó correctamente."
+                : accion === "despublicar"
+                    ? "La publicación se despublicó correctamente."
+                    : "La publicación se restauró como borrador.",
+            "success"
+        );
+
+        await cargarPublicaciones();
+
+    } catch (error) {
+        console.error("Error ejecutando operación:", error);
+
+        mostrarAlerta(
+            error.message || "No fue posible realizar la operación.",
+            "danger"
+        );
+    }
+}
+
+/* Escuchar acciones de la tabla */
+tablaPublicaciones.addEventListener("click", async evento => {
+    const boton = evento.target.closest("[data-accion]");
+
+    if (!boton) return;
+
+    await ejecutarAccion(
+        boton.dataset.accion,
+        boton.dataset.id
+    );
+});
+
+/* Confirmar archivado */
+botonConfirmarArchivo.addEventListener("click", async () => {
+    if (!publicacionPendienteArchivar || cargando) return;
+
+    const id = publicacionPendienteArchivar.id;
+
+    botonConfirmarArchivo.disabled = true;
+    botonConfirmarArchivo.textContent = "Archivando...";
+
+    try {
+        ocultarAlerta();
+
+        await archivarPublicacion(id);
+
+        modalArchivo.hide();
+        publicacionPendienteArchivar = null;
+
+        mostrarAlerta(
+            "La publicación se archivó correctamente.",
+            "success"
+        );
+
+        await cargarPublicaciones();
+
+    } catch (error) {
+        console.error("Error al archivar la publicación:", error);
+
+        mostrarAlerta(
+            error.message || "No se pudo archivar la publicación.",
+            "danger"
+        );
+
+    } finally {
+        botonConfirmarArchivo.disabled = false;
+        botonConfirmarArchivo.textContent = "Sí, archivar";
+    }
+});
+
+/* Limpiar publicación pendiente al cerrar el modal */
+modalArchivoElemento.addEventListener("hidden.bs.modal", () => {
+    publicacionPendienteArchivar = null;
+});
+
+/* Manejar pestañas */
+filtros.addEventListener("click", evento => {
+    const boton = evento.target.closest("[data-filter]");
+
+    if (!boton) return;
+
+    filtroActual = normalizarFiltro(boton.dataset.filter);
+    paginaActual = 1;
+    terminoBusqueda = "";
+    buscador.value = "";
+
+    filtros.querySelectorAll(".filter-btn").forEach(elemento => {
+        elemento.classList.remove("active");
+    });
+
+    boton.classList.add("active");
+
+    cargarPublicaciones();
+});
+
+/* Manejar búsqueda */
+buscador.addEventListener("input", evento => {
+    terminoBusqueda = evento.target.value.trim();
+    mostrarPublicaciones();
+});
+
+/* Inicializar pantalla */
+async function inicializarPublicaciones() {
+    const usuario = await requireAuth("autor");
+
+    if (!usuario) return;
+
+    await cargarPublicaciones();
+}
+
+inicializarPublicaciones();

@@ -1,6 +1,7 @@
+
 import { menuItems } from "../config/menu-config.js";
 
-export function renderSidebar(user) {
+export function renderSidebar(user, tieneBlog = true) {
 
     const sidebar = document.querySelector(".sidebar");
 
@@ -10,11 +11,17 @@ export function renderSidebar(user) {
 
     const role = user?.rol;
 
-    const filteredItems = menuItems.filter(item =>
-        item.roles.includes(role)
-    );
+    const filteredItems = menuItems.filter(item => {
 
-        sidebar.innerHTML = `
+        const tienePermiso = item.roles.includes(role);
+
+        const cumpleRequisitoBlog =
+            !item.requiereBlog || tieneBlog;
+
+        return tienePermiso && cumpleRequisitoBlog;
+    });
+
+    sidebar.innerHTML = `
         <div class="sidebar-brand">
             <span class="brand-dot"></span>
             <span>Blog de Expertos</span>
@@ -39,13 +46,11 @@ export function renderSidebar(user) {
             <i data-lucide="log-out" class="sidebar-icon"></i>
             <span>Cerrar sesión</span>
         </button>
-        `;
+    `;
 
     if (window.lucide) {
         window.lucide.createIcons();
     }
-
-    initializeSidebar();
 
     initializeSidebar();
 }
