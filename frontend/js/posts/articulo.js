@@ -14,8 +14,9 @@ import { montarLayout } from '../core/layout.js';
 import { RUTAS } from '../core/rutas.js';
 import { iniciarReacciones } from './reacciones.js';
 import { iniciarComentarios } from '../comments/comentarios.js';
+import { iniciarMasDelBlog } from './mas-del-blog.js';
 
-const NOMBRE_SITIO = 'Tintero';
+const NOMBRE_SITIO = 'Blog de Expertos';
 const lugar = document.getElementById('articulo');
 
 // ---------------------------------------------------------
@@ -40,6 +41,7 @@ async function cargarArticulo() {
     // 4. Interacciones: se piden aparte, con el id del artículo (CONTRATO §8.5)
     iniciarReacciones(document.getElementById('reacciones'), publicacion.id);
     iniciarComentarios(document.getElementById('comentarios'), publicacion.id);
+    iniciarMasDelBlog(document.getElementById('mas-del-blog'), publicacion);
   } catch (error) {
     // 404: no existe, o es un borrador / está archivado (el visitante no debe verlo)
     if (error && error.status === 404) mostrarNoEncontrado();

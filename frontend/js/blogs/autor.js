@@ -13,7 +13,7 @@ import { montarLayout } from '../core/layout.js';
 import { RUTAS } from '../core/rutas.js';
 import { POR_PAGINA, leer, leerPagina, escribir, pintarTarjetas, textoPublicaciones, subirA } from './listado.js';
 
-const NOMBRE_SITIO = 'Tintero';
+const NOMBRE_SITIO = 'Blog de Expertos';
 
 const cabecera = document.getElementById('cabecera');
 const seccionArticulos = document.getElementById('articulos');

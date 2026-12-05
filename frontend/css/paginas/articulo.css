@@ -192,3 +192,23 @@
   .esqueleto__bloque, .esqueleto__portada { animation: latir 1.4s ease-in-out infinite; }
   @keyframes latir { 50% { opacity: .55; } }
 }
+
+/* ---------- «Más de <blog>» («Más del blog» del Figma): franja blanca a todo el ancho ---------- */
+.mas-del-blog {
+  background: var(--neutral-surface);
+  padding: var(--space-32) 0 var(--space-48);
+}
+@media (min-width: 768px) {
+  .mas-del-blog { padding: var(--space-48) 0 var(--space-64); }
+}
+.mas-del-blog__titulo {
+  margin: 0 0 var(--space-24);
+  font: var(--heading-h2);                       /* celular: 24/32 */
+  font-variation-settings: var(--fraunces-variaciones);
+  color: var(--brand-ink-900);
+}
+@media (min-width: 768px) {
+  .mas-del-blog__titulo { font: var(--heading-h1); }   /* escritorio: 32/40 */
+}
+.mas-del-blog__titulo a { color: inherit; }
+.mas-del-blog__titulo a:hover { color: var(--brand-primary); }
