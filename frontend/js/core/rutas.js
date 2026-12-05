@@ -1,7 +1,8 @@
 // =========================================================
 // Direcciones de las páginas del sitio.
 // Si una página cambia de nombre, se cambia SOLO aquí.
-// Las de autor y admin son de I2: confirmar los nombres con él.
+// Las de autor y admin son páginas de I2 (frontend/pages/).
+// Estas direcciones sirven para las páginas de la RAÍZ (index.html, explorar.html…).
 // =========================================================
 
 export const RUTAS = {
@@ -14,7 +15,7 @@ export const RUTAS = {
   etiqueta: (texto) => `explorar.html?etiqueta=${encodeURIComponent(texto)}`,
   login: 'pages/login.html',        // I2 (frontend/pages/login.html)
   registro: 'pages/register.html',  // I2 (frontend/pages/register.html)
-  dashboard: 'dashboard.html',  // I2
-  editor: 'editor.html',        // I2
-  admin: 'admin.html',          // I2
+  dashboard: 'pages/author/dashboard.html',  // I2 (panel del autor: Resumen)
+  editor: 'pages/author/new-post.html',      // I2 (panel del autor: Nuevo artículo)
+  admin: 'pages/admin/admin.html',           // I2 (panel de administración)
 };
