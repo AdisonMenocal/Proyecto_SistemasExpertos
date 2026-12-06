@@ -1,102 +1,102 @@
 // Servicio de perfil de usuario · RF-03 · RNF-03
-// Aquí van las reglas. El controlador solo recibe la petición, llama a estas funciones y responde.
 
-const { User, Blog } = require('../models');
+const User = require('../models/User');
+const Blog = require('../models/Blog');
 const AppError = require('../utils/AppError');
 const { usuarioPublico } = require('./auth.service');
 const { PATRON_URL } = require('../models/comun');
 
-// ------------------------------------------------------------------ perfil público
-/**
- * GET /api/users/:username · RF-03
- * Perfil público · CONTRATO.md §4.2. NUNCA incluye correo, rol, estado ni hash (RNF-03).
- */
+// GET /api/users/:username · perfil público (nunca correo, rol, estado ni hash)
 const obtenerPerfilPublico = async (username) => {
-  // 1. Buscar por username en minúsculas (así lo guarda el modelo) y solo cuentas activas
-  const usuario = await User.findOne({
-    username: String(username).trim().toLowerCase(),
-    activo: true
-  });
+    //consulta a la base de datos: username en minúsculas y solo cuentas activas
+    const usuario = await User.findOne({ username: username.trim().toLowerCase(), activo: true });
 
-  if (!usuario) {
-    throw new AppError(404, 'NO_ENCONTRADO', 'Usuario no encontrado');
-  }
+    //si no existe, el controlador responde 404 (como en clase)
+    if (!usuario) {
+        return null;
+    }
 
-  // 2. Su blog (solo si está activo; si no tiene o está desactivado → null)
-  const blog = await Blog.findOne({ autor: usuario._id, activo: true }).select('nombre slug');
+    //su blog, solo si está activo
+    const blog = await Blog.findOne({ autor: usuario._id, activo: true }).select('nombre slug');
 
-  // 3. Solo los datos públicos, uno por uno (lista blanca)
-  return {
-    nombre: usuario.nombre,
-    username: usuario.username,
-    biografia: usuario.biografia,
-    avatar: usuario.avatar,
-    blog: blog ? { nombre: blog.nombre, slug: blog.slug } : null
-  };
+    let blogResumido = null;
+    if (blog) {
+        blogResumido = { nombre: blog.nombre, slug: blog.slug };
+    }
+
+    //solo los datos públicos
+    return {
+        nombre: usuario.nombre,
+        username: usuario.username,
+        biografia: usuario.biografia,
+        avatar: usuario.avatar,
+        blog: blogResumido
+    };
 };
 
-// ------------------------------------------------------------------ editar mi perfil
-/**
- * PUT /api/users/me · RF-03
- * Solo acepta nombre, biografia y avatar. Cualquier otro campo (rol, correo, activo, username,
- * password...) se ignora en silencio aunque venga en la petición.
- * @param {object} datos   req.body
- * @param {object} usuario req.usuario (lo deja verificarToken)
- */
-const actualizarMiPerfil = async (datos, usuario) => {
-  // 1. Destructurar SOLO los tres campos permitidos (lo demás ni se lee)
-  const { nombre, biografia, avatar } = datos || {};
+// PUT /api/users/me · solo acepta nombre, biografia y avatar (rol, correo, activo... se ignoran)
+const actualizarMiPerfil = async (datosPerfil, usuario) => {
+    //destructuracion de objetos: solo los tres campos permitidos
+    const { nombre, biografia, avatar } = datosPerfil || {};
 
-  // 2. Validar solo lo que vino (CONTRATO.md §5)
-  const campos = {};
+    //validaciones: solo de lo que vino
+    const campos = {};
 
-  if (nombre !== undefined) {
-    if (typeof nombre !== 'string' || nombre.trim() === '') {
-      campos.nombre = 'El nombre es obligatorio';
-    } else if (nombre.trim().length < 2 || nombre.trim().length > 60) {
-      campos.nombre = 'El nombre debe tener de 2 a 60 caracteres';
+    if (nombre !== undefined) {
+        if (typeof nombre !== 'string' || nombre.trim() === '') {
+            campos.nombre = 'El nombre es obligatorio';
+        } else if (nombre.trim().length < 2 || nombre.trim().length > 60) {
+            campos.nombre = 'El nombre debe tener de 2 a 60 caracteres';
+        }
     }
-  }
 
-  // biografía: máximo 300 caracteres (null = dejarla vacía)
-  if (biografia !== undefined && biografia !== null) {
-    if (typeof biografia !== 'string') {
-      campos.biografia = 'La biografía debe ser un texto';
-    } else if (biografia.trim().length > 300) {
-      campos.biografia = 'La biografía no puede pasar de 300 caracteres';
+    //biografía: máximo 300 caracteres (null = dejarla vacía)
+    if (biografia !== undefined && biografia !== null) {
+        if (typeof biografia !== 'string') {
+            campos.biografia = 'La biografía debe ser un texto';
+        } else if (biografia.trim().length > 300) {
+            campos.biografia = 'La biografía no puede pasar de 300 caracteres';
+        }
     }
-  }
 
-  // avatar: URL http(s) de máximo 500 caracteres ('' o null = sin avatar)
-  if (avatar !== undefined && avatar !== null && avatar !== '') {
-    if (typeof avatar !== 'string') {
-      campos.avatar = 'El avatar debe ser una URL';
-    } else if (avatar.trim().length > 500) {
-      campos.avatar = 'La URL del avatar no puede pasar de 500 caracteres';
-    } else if (!PATRON_URL.test(avatar.trim())) {
-      campos.avatar = 'La URL del avatar debe empezar con http:// o https://';
+    //avatar: URL http(s) de máximo 500 caracteres ('' o null = sin avatar)
+    if (avatar !== undefined && avatar !== null && avatar !== '') {
+        if (typeof avatar !== 'string') {
+            campos.avatar = 'El avatar debe ser una URL';
+        } else if (avatar.trim().length > 500) {
+            campos.avatar = 'La URL del avatar no puede pasar de 500 caracteres';
+        } else if (!PATRON_URL.test(avatar.trim())) {
+            campos.avatar = 'La URL del avatar debe empezar con http:// o https://';
+        }
     }
-  }
 
-  if (Object.keys(campos).length > 0) {
-    throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
-  }
+    if (Object.keys(campos).length > 0) {
+        throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
+    }
 
-  // 3. El usuario sale de la sesión (nunca del cuerpo)
-  const usuarioDb = await User.findById(usuario.id);
-  if (!usuarioDb || !usuarioDb.activo) {
-    throw new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión');
-  }
+    //consulta a la base de datos: el usuario sale de la sesión, nunca del body
+    const usuarioDb = await User.findById(usuario.id);
 
-  // 4. Aplicar solo lo que vino y guardar (save() vuelve a correr las validaciones del modelo)
-  if (nombre !== undefined) usuarioDb.nombre = nombre.trim();
-  if (biografia !== undefined) usuarioDb.biografia = biografia === null ? '' : biografia.trim();
-  if (avatar !== undefined) usuarioDb.avatar = avatar === null ? '' : avatar.trim();
+    if (!usuarioDb || !usuarioDb.activo) {
+        throw new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión');
+    }
 
-  await usuarioDb.save();
+    //aplicar solo lo que vino
+    if (nombre !== undefined) {
+        usuarioDb.nombre = nombre.trim();
+    }
+    if (biografia !== undefined) {
+        usuarioDb.biografia = biografia === null ? '' : biografia.trim();
+    }
+    if (avatar !== undefined) {
+        usuarioDb.avatar = avatar === null ? '' : avatar.trim();
+    }
 
-  // 5. Mis datos (CONTRATO.md §4.1), nunca el hash
-  return usuarioPublico(usuarioDb);
+    //save() vuelve a correr las validaciones del modelo
+    await usuarioDb.save();
+
+    //mis datos, nunca el hash
+    return usuarioPublico(usuarioDb);
 };
 
 module.exports = { obtenerPerfilPublico, actualizarMiPerfil };

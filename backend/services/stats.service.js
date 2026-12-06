@@ -1,47 +1,42 @@
-// Servicio de métricas · RF-06 · «Consultar métricas básicas» (autor y admin)
-// Aquí van las consultas. El controlador solo recibe la petición, llama a estas funciones y responde.
+// Servicio de métricas · RF-06 (dashboard del autor y panel del admin)
 
-const { User, Blog, Post, Comment, Reaction } = require('../models');
+const User = require('../models/User');
+const Blog = require('../models/Blog');
+const Post = require('../models/Post');
+const Comment = require('../models/Comment');
+const Reaction = require('../models/Reaction');
 
-/**
- * GET /api/me/stats · Estadísticas del autor (CONTRATO.md §4.10)
- * Sus artículos por estado + comentarios y «me gusta» que recibieron TODOS sus artículos.
- * @param {object} usuario req.usuario (el autor sale de la sesión)
- */
+// GET /api/me/stats · números del autor que inició sesión
 const obtenerMisEstadisticas = async (usuario) => {
-  const autor = usuario.id;
+    //el autor sale de la sesión, nunca del body
+    const autor = usuario.id;
 
-  // 1. Conteos por estado y los ids de todos sus artículos, todo a la vez
-  const [publicados, borradores, archivados, idsPublicaciones] = await Promise.all([
-    Post.countDocuments({ autor, estado: 'publicado' }),
-    Post.countDocuments({ autor, estado: 'borrador' }),
-    Post.countDocuments({ autor, estado: 'archivado' }),
-    Post.distinct('_id', { autor })
-  ]);
+    //conteo de mis publicaciones por estado
+    const publicados = await Post.countDocuments({ autor: autor, estado: 'publicado' });
+    const borradores = await Post.countDocuments({ autor: autor, estado: 'borrador' });
+    const archivados = await Post.countDocuments({ autor: autor, estado: 'archivado' });
 
-  // 2. Comentarios (visibles y ocultos) y «me gusta» recibidos en esos artículos
-  const [comentarios, meGusta] = await Promise.all([
-    Comment.countDocuments({ publicacion: { $in: idsPublicaciones } }),
-    Reaction.countDocuments({ publicacion: { $in: idsPublicaciones }, tipo: 'meGusta' })
-  ]);
+    //ids de todas mis publicaciones (solo el _id)
+    const misPublicaciones = await Post.find({ autor: autor }).select('_id');
+    const idsPublicaciones = misPublicaciones.map((publicacion) => publicacion._id);
 
-  return { publicados, borradores, archivados, comentarios, meGusta };
+    //comentarios (visibles y ocultos) y «me gusta» que recibieron mis publicaciones
+    const comentarios = await Comment.countDocuments({ publicacion: { $in: idsPublicaciones } });
+    const meGusta = await Reaction.countDocuments({ publicacion: { $in: idsPublicaciones }, tipo: 'meGusta' });
+
+    return { publicados, borradores, archivados, comentarios, meGusta };
 };
 
-/**
- * GET /api/admin/stats · Estadísticas generales (CONTRATO.md §4.10)
- * Los cinco conteos se ejecutan en paralelo para que responda rápido.
- */
+// GET /api/admin/stats · números generales de la plataforma
 const obtenerEstadisticasGenerales = async () => {
-  const [usuarios, blogs, publicaciones, publicacionesPublicadas, comentarios] = await Promise.all([
-    User.countDocuments(),
-    Blog.countDocuments(),
-    Post.countDocuments(),
-    Post.countDocuments({ estado: 'publicado' }),
-    Comment.countDocuments()
-  ]);
+    //consultas a la base de datos, una por línea
+    const usuarios = await User.countDocuments();
+    const blogs = await Blog.countDocuments();
+    const publicaciones = await Post.countDocuments();
+    const publicacionesPublicadas = await Post.countDocuments({ estado: 'publicado' });
+    const comentarios = await Comment.countDocuments();
 
-  return { usuarios, blogs, publicaciones, publicacionesPublicadas, comentarios };
+    return { usuarios, blogs, publicaciones, publicacionesPublicadas, comentarios };
 };
 
 module.exports = { obtenerMisEstadisticas, obtenerEstadisticasGenerales };

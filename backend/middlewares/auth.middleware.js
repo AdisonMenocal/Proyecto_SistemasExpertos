@@ -1,102 +1,109 @@
-// Middlewares de autenticación y roles · RF-18 · RN-06 · RN-17
+// Middlewares de autenticación y roles · RF-18 · RN-17
 // (misma idea que verificarApiKey de clase, pero con el token JWT)
 //
-// ┌──────────────────┬─────────────────────────────────────────────────────────────┐
-// │ verificarToken   │ Ruta PRIVADA. Sin token válido → 401.                        │
-// │ tokenOpcional    │ Ruta PÚBLICA que cambia un poco si hay sesión. Nunca corta.  │
-// │ permitirRoles()  │ Solo ciertos roles. Va DESPUÉS de verificarToken. Si no → 403│
-// └──────────────────┴─────────────────────────────────────────────────────────────┘
+//   verificarToken   → ruta PRIVADA: sin token válido → 401
+//   tokenOpcional    → ruta PÚBLICA que cambia si hay sesión: nunca responde 401
+//   permitirRoles()  → solo ciertos roles, va DESPUÉS de verificarToken: si no → 403
 //
-// Ejemplos:
-//   router.get('/me', verificarToken, controlador);
-//   router.get('/posts/:id/reactions', tokenOpcional, controlador);
-//   router.get('/admin/users', verificarToken, permitirRoles('admin'), controlador);
-//
-// Si hay sesión, dejan en la petición:  req.usuario = { id, rol, username }
-//
-// REGLA: en archivos de rutas montados en '/api', pongan el middleware EN CADA RUTA,
-// nunca con router.use(verificarToken), porque bloquearía las rutas públicas de los demás.
+// Si hay sesión dejan: req.usuario = { id, rol, username }
+// REGLA: en archivos de rutas montados en '/api', el middleware va EN CADA RUTA (nunca router.use).
+// Estos tres nombres los usan también las rutas de I4: no cambiarlos.
 
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const AppError = require('../utils/AppError');
 
-// Función de apoyo: lee el token y devuelve el usuario (o null si no hay token).
-// Lanza un error 401 si el token existe pero no sirve.
-const obtenerUsuarioDelToken = async (req) => {
-  // 1. Leer el encabezado:  Authorization: Bearer <token>
-  const encabezado = req.header('Authorization') || '';
-  const [tipo, token] = encabezado.split(' ');
-
-  if (tipo !== 'Bearer' || !token) {
-    return null; // no hay token
-  }
-
-  // 2. Verificar la firma y el vencimiento con el secreto del .env
-  let datos;
-  try {
-    datos = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (error) {
-    throw new AppError(401, 'NO_AUTENTICADO', 'Tu sesión venció o no es válida. Inicia sesión de nuevo');
-  }
-
-  // 3. El usuario debe seguir existiendo y estar activo (RN-17)
-  const usuario = await User.findById(datos.id);
-
-  if (!usuario || !usuario.activo) {
-    throw new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión');
-  }
-
-  return {
-    id: String(usuario._id),
-    rol: usuario.rol,
-    username: usuario.username
-  };
-};
-
-// ================= 1. Autenticación OBLIGATORIA =================
+// ruta privada: necesita "Authorization: Bearer <token>"
 const verificarToken = async (req, res, next) => {
-  try {
-    const usuario = await obtenerUsuarioDelToken(req);
+    try {
+        //leer el encabezado y separar "Bearer" del token
+        const encabezado = req.header('Authorization') || '';
+        const partes = encabezado.split(' ');
+        const tipo = partes[0];
+        const token = partes[1];
 
-    if (!usuario) {
-      return next(new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión'));
+        if (tipo !== 'Bearer' || !token) {
+            return res.status(401).json({
+                ok: false,
+                error: { codigo: 'NO_AUTENTICADO', mensaje: 'Debes iniciar sesión' }
+            });
+        }
+
+        //verificar la firma y el vencimiento con el secreto del .env
+        let datos;
+        try {
+            datos = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (error) {
+            return res.status(401).json({
+                ok: false,
+                error: { codigo: 'NO_AUTENTICADO', mensaje: 'Tu sesión venció o no es válida. Inicia sesión de nuevo' }
+            });
+        }
+
+        //consulta a la base de datos: el usuario debe existir y estar activo (RN-17)
+        const usuario = await User.findById(datos.id);
+
+        if (!usuario || !usuario.activo) {
+            return res.status(401).json({
+                ok: false,
+                error: { codigo: 'NO_AUTENTICADO', mensaje: 'Debes iniciar sesión' }
+            });
+        }
+
+        //el rol se lee de la base de datos, no del token
+        req.usuario = { id: String(usuario._id), rol: usuario.rol, username: usuario.username };
+        next();
+    } catch (error) {
+        // errores inesperados (por ejemplo, la base de datos): los traduce el manejador central
+        next(error);
     }
-
-    req.usuario = usuario;
-    next();
-  } catch (error) {
-    next(error);
-  }
 };
 
-// ================= 2. Autenticación OPCIONAL =================
-// Si hay un token válido, deja req.usuario. Si no hay token o no sirve,
-// sigue igual SIN usuario (req.usuario queda undefined). Nunca responde 401.
+// ruta pública: si hay un token válido deja req.usuario; si no, sigue como visitante
 const tokenOpcional = async (req, res, next) => {
-  try {
-    const usuario = await obtenerUsuarioDelToken(req);
-    if (usuario) req.usuario = usuario;
-  } catch (error) {
-    // token vencido o inválido: se trata como visitante
-  }
-  next();
-};
+    //leer el encabezado y separar "Bearer" del token
+    const encabezado = req.header('Authorization') || '';
+    const partes = encabezado.split(' ');
+    const tipo = partes[0];
+    const token = partes[1];
 
-// ================= 3. Roles =================
-// Recibe los roles permitidos:  permitirRoles('admin')  o  permitirRoles('autor', 'admin')
-const permitirRoles = (...roles) => {
-  return (req, res, next) => {
-    if (!req.usuario) {
-      return next(new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión'));
+    //sin token: visitante
+    if (tipo !== 'Bearer' || !token) {
+        return next();
     }
 
-    if (!roles.includes(req.usuario.rol)) {
-      return next(new AppError(403, 'SIN_PERMISO', 'No tienes permiso para hacer esto'));
+    try {
+        const datos = jwt.verify(token, process.env.JWT_SECRET);
+        const usuario = await User.findById(datos.id);
+
+        if (usuario && usuario.activo) {
+            req.usuario = { id: String(usuario._id), rol: usuario.rol, username: usuario.username };
+        }
+    } catch (error) {
+        //token vencido o inválido: se trata como visitante (nunca 401)
     }
 
     next();
-  };
+};
+
+// solo los roles permitidos: permitirRoles('admin') o permitirRoles('autor', 'admin')
+const permitirRoles = (...roles) => {
+    return (req, res, next) => {
+        if (!req.usuario) {
+            return res.status(401).json({
+                ok: false,
+                error: { codigo: 'NO_AUTENTICADO', mensaje: 'Debes iniciar sesión' }
+            });
+        }
+
+        if (!roles.includes(req.usuario.rol)) {
+            return res.status(403).json({
+                ok: false,
+                error: { codigo: 'SIN_PERMISO', mensaje: 'No tienes permiso para hacer esto' }
+            });
+        }
+
+        next();
+    };
 };
 
 module.exports = { verificarToken, tokenOpcional, permitirRoles };
