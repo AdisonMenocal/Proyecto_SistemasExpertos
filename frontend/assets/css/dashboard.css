@@ -114,6 +114,14 @@ img {
     color: var(--white);
 
     margin: 0 0 28px 4px;
+
+    text-decoration: none;   /* ahora es un enlace al inicio del sitio */
+}
+
+.sidebar-brand:hover,
+.sidebar-brand:focus-visible {
+    color: var(--white);
+    opacity: 0.85;
 }
 
 
@@ -200,6 +208,16 @@ img {
 .sidebar-nav a.active {
     background: var(--nav-active);
     color: var(--white);
+}
+
+
+/* «Ver el sitio»: separado de las opciones del panel */
+
+.sidebar-nav .sidebar-sitio {
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid #2b3054;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
 

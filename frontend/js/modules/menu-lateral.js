@@ -21,11 +21,13 @@ export function renderSidebar(user, tieneBlog = true) {
         return tienePermiso && cumpleRequisitoBlog;
     });
 
+    // El logo y «Ver el sitio» regresan a la parte pública con la sesión iniciada
+    // (las páginas del panel están en pages/author/, por eso "../../")
     sidebar.innerHTML = `
-        <div class="sidebar-brand">
+        <a class="sidebar-brand" href="../../index.html" title="Ir al inicio del sitio">
             <span class="brand-dot"></span>
             <span>Blog de Expertos</span>
-        </div>
+        </a>
 
         <button class="sidebar-toggle" data-menu-toggle
                 aria-expanded="false">
@@ -40,6 +42,11 @@ export function renderSidebar(user, tieneBlog = true) {
                     <span>${item.label}</span>
                 </a>
             `).join("")}
+
+            <a href="../../index.html" class="sidebar-sitio">
+                <i data-lucide="house" class="sidebar-icon"></i>
+                <span>Ver el sitio</span>
+            </a>
         </nav>
 
         <button class="sidebar-logout" data-logout>
