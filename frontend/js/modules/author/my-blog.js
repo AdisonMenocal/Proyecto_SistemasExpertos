@@ -194,8 +194,14 @@ function actualizarModoPantalla() {
         tituloPagina.textContent = "Crea tu blog";
     }
 
-    // La ruta de la página pública se conectará cuando esté definida.
-    verMiBlog.classList.add("d-none");
+    // «Ver mi blog» abre la página pública (blog.html en la raíz del frontend);
+    // solo se muestra cuando el blog ya existe
+    if (blogActual && blogActual.slug) {
+        verMiBlog.href = `../../blog.html?slug=${encodeURIComponent(blogActual.slug)}`;
+        verMiBlog.classList.remove("d-none");
+    } else {
+        verMiBlog.classList.add("d-none");
+    }
 }
 
 /* Cargar el blog del autor */
