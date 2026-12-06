@@ -26,4 +26,8 @@ router.get('/stats', statsController.obtenerEstadisticasGenerales);
 router.get('/blogs', adminController.listarBlogs);
 router.patch('/blogs/:id/status', adminController.cambiarEstadoBlog);
 
+// moderación de publicaciones (RN-18)
+router.get('/posts', adminController.listarPublicaciones);
+router.patch('/posts/:id/status', adminController.moderarPublicacion);   // solo cambia ocultoPorAdmin
+
 module.exports = router;
