@@ -5,6 +5,10 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const AppError = require('../utils/AppError');
 
+// hash de relleno: si el correo no existe se compara contra este, para que el login tarde lo mismo
+// que con una contraseña incorrecta (así nadie puede adivinar qué correos existen por el tiempo)
+const HASH_RELLENO = bcrypt.hashSync('relleno-para-igualar-tiempos', 10);
+
 // datos públicos del usuario (CONTRATO.md §4.1), nunca el passwordHash
 // (también los usan user.service.js y admin.service.js)
 const usuarioPublico = (usuario) => {
@@ -118,6 +122,7 @@ const iniciarSesion = async (datosLogin) => {
 
     //mismo mensaje si falla el correo o la contraseña (no se revela cuál)
     if (!usuario) {
+        await bcrypt.compare(String(password), HASH_RELLENO);   // mismo tiempo que una contraseña mala
         throw new AppError(401, 'NO_AUTENTICADO', 'Correo o contraseña incorrectos');
     }
 
