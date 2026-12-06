@@ -1,18 +1,12 @@
 // Rutas de reacciones «me gusta» · se montan en /api (ver app.js)
-// REGLA del equipo: el middleware de autenticación va EN CADA RUTA.
+// Como este archivo se monta en '/api', el middleware va EN CADA RUTA (regla del equipo)
 
 const express = require('express');
-
 const router = express.Router();
-
 const reactionController = require('../controllers/reaction.controller');
 const { verificarToken, tokenOpcional } = require('../middlewares/auth.middleware');
-const asyncHandler = require('../utils/asyncHandler');
 
-// Pública con sesión opcional: si hay token, dice si YO ya di «me gusta» (RF-16)
-router.get('/posts/:id/reactions', tokenOpcional, asyncHandler(reactionController.obtenerReacciones));
-
-// Privada: alterna el «me gusta» (RN-13, RN-14). Sin token → 401.
-router.post('/posts/:id/reactions', verificarToken, asyncHandler(reactionController.alternarMeGusta));
+router.get('/posts/:id/reactions', tokenOpcional, reactionController.obtenerReacciones);    // pública; con sesión dice si YO di me gusta (RF-16)
+router.post('/posts/:id/reactions', verificarToken, reactionController.alternarMeGusta);   // privada: alterna (RN-13, RN-14)
 
 module.exports = router;

@@ -1,66 +1,217 @@
-// Controlador de publicaciones
-// Solo recibe la petición, llama al servicio y responde con el formato de CONTRATO.md.
-// Los errores los atrapa asyncHandler (en la ruta) y los responde el manejador central.
+// Controlador de publicaciones: recibe la petición, llama al servicio y responde
 
 const postService = require('../services/post.service');
-const responder = require('../utils/respuesta');
 
-// POST /api/posts → 201 «Borrador guardado» (CONTRATO.md §8.5)
-const crearBorrador = async (req, res) => {
-  // req.usuario lo deja verificarToken: el autor y el blog salen de la sesión
-  const publicacion = await postService.crearBorrador(req.body, req.usuario);
-  return responder(res, 201, 'Borrador guardado', publicacion);
+// POST /api/posts
+const crearBorrador = async (req, res, next) => {
+    try {
+        const datosPublicacion = req.body;
+        const usuario = req.usuario;   // el autor y el blog salen de la sesión
+        const publicacion = await postService.crearBorrador(datosPublicacion, usuario);
+
+        res.status(201).json({
+            ok: true,
+            mensaje: 'Borrador guardado',
+            data: publicacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// PUT /api/posts/:id → 200 «Publicación actualizada» (CONTRATO.md §7.4)
-const editarPublicacion = async (req, res) => {
-  const publicacion = await postService.editarPublicacion(req.params.id, req.body, req.usuario);
-  return responder(res, 200, 'Publicación actualizada', publicacion);
+// PUT /api/posts/:id
+const editarPublicacion = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const datosPublicacion = req.body;
+        const usuario = req.usuario;
+        const publicacion = await postService.editarPublicacion(id, datosPublicacion, usuario);
+
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Publicación actualizada',
+            data: publicacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// GET /api/me/posts?estado=&pagina=&limite= → 200 lista + paginacion
-const listarMisPublicaciones = async (req, res) => {
-  const { publicaciones, paginacion } = await postService.listarMisPublicaciones(req.query, req.usuario);
-  return responder(res, 200, 'Consulta exitosa', publicaciones, paginacion);
+// GET /api/me/posts
+const listarMisPublicaciones = async (req, res, next) => {
+    try {
+        const consulta = req.query;   // ?estado=&pagina=&limite=
+        const usuario = req.usuario;
+        const resultado = await postService.listarMisPublicaciones(consulta, usuario);
+
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Consulta exitosa',
+            data: resultado.publicaciones,
+            paginacion: resultado.paginacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// GET /api/me/posts/:id → 200 publicación completa (para el editor)
-const obtenerMiPublicacion = async (req, res) => {
-  const publicacion = await postService.obtenerMiPublicacion(req.params.id, req.usuario);
-  return responder(res, 200, 'Consulta exitosa', publicacion);
+// GET /api/me/posts/:id (publicación completa para el editor)
+const obtenerMiPublicacion = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const usuario = req.usuario;
+        const publicacion = await postService.obtenerMiPublicacion(id, usuario);
+
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Consulta exitosa',
+            data: publicacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// PATCH /api/posts/:id/publish { publicar } → 200 «Publicación publicada» / «Publicación despublicada»
-const cambiarPublicacion = async (req, res) => {
-  const { publicacion, mensaje } = await postService.cambiarPublicacion(req.params.id, req.body, req.usuario);
-  return responder(res, 200, mensaje, publicacion);
+// PATCH /api/posts/:id/publish · { publicar: true | false }
+const cambiarPublicacion = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const datosPublicar = req.body;
+        const usuario = req.usuario;
+        const resultado = await postService.cambiarPublicacion(id, datosPublicar, usuario);
+
+        //el mensaje cambia: «Publicación publicada» o «Publicación despublicada»
+        res.status(200).json({
+            ok: true,
+            mensaje: resultado.mensaje,
+            data: resultado.publicacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// DELETE /api/posts/:id → 200 «Publicación archivada» (no se borra, RN-11)
-const archivarPublicacion = async (req, res) => {
-  const publicacion = await postService.archivarPublicacion(req.params.id, req.usuario);
-  return responder(res, 200, 'Publicación archivada', publicacion);
+// DELETE /api/posts/:id (archiva, no borra: RN-11)
+const archivarPublicacion = async (req, res, next) => {
+    try {
+        const id = req.params.id;
+        const usuario = req.usuario;
+        const publicacion = await postService.archivarPublicacion(id, usuario);
+
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Publicación archivada',
+            data: publicacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// GET /api/posts?buscar=&categoria=&etiqueta=&autor=&blog=&pagina=&limite= → 200 lista + paginacion
-const listarPublicaciones = async (req, res) => {
-  const { publicaciones, paginacion } = await postService.listarPublicaciones(req.query);
-  return responder(res, 200, 'Consulta exitosa', publicaciones, paginacion);
+// GET /api/posts (pública)
+const listarPublicaciones = async (req, res, next) => {
+    try {
+        const consulta = req.query;   // ?buscar=&categoria=&etiqueta=&autor=&blog=&pagina=&limite=
+        const resultado = await postService.listarPublicaciones(consulta);
+
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Consulta exitosa',
+            data: resultado.publicaciones,
+            paginacion: resultado.paginacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// GET /api/posts/:slug → 200 publicación completa (o 404 si no es pública)
-const obtenerPublicacionPublica = async (req, res) => {
-  const publicacion = await postService.obtenerPublicacionPublica(req.params.slug);
-  return responder(res, 200, 'Consulta exitosa', publicacion);
+// GET /api/posts/:slug (pública; si no es pública → 404)
+const obtenerPublicacionPublica = async (req, res, next) => {
+    try {
+        const slug = req.params.slug;
+        const publicacion = await postService.obtenerPublicacionPublica(slug);
+
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Consulta exitosa',
+            data: publicacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
 module.exports = {
-  crearBorrador,
-  editarPublicacion,
-  listarMisPublicaciones,
-  obtenerMiPublicacion,
-  cambiarPublicacion,
-  archivarPublicacion,
-  listarPublicaciones,
-  obtenerPublicacionPublica,
+    crearBorrador,
+    editarPublicacion,
+    listarMisPublicaciones,
+    obtenerMiPublicacion,
+    cambiarPublicacion,
+    archivarPublicacion,
+    listarPublicaciones,
+    obtenerPublicacionPublica
 };
