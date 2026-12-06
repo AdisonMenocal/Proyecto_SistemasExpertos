@@ -1,258 +1,263 @@
 // Servicio de blogs · RF-04, RF-05, RF-20 · RN-02, RN-03, RN-06
-// Aquí van las reglas. El controlador solo recibe la petición, llama a estas funciones y responde.
 
 const mongoose = require('mongoose');
-const { Blog } = require('../models');
+const Blog = require('../models/Blog');
 const AppError = require('../utils/AppError');
 const verificarPropiedad = require('../utils/verificarPropiedad');
 const { crearSlug, crearSlugUnico } = require('../utils/slug');
 const { PATRON_URL } = require('../models/comun');
 
-// Datos del dueño que se piden junto al blog. "activo" solo se usa para revisar,
-// no se envía al frontend (ver blogPublico).
+// datos del dueño que se piden junto al blog ("activo" solo se usa para revisar, no se envía)
+// (también lo usa admin.service.js)
 const POBLAR_AUTOR = { path: 'autor', select: 'nombre username avatar biografia activo' };
 
-// Blog · CONTRATO.md §4.4 (el autor trae biografía)
+// datos de un blog (CONTRATO.md §4.4); el autor trae biografía
+// (también lo usa admin.service.js)
 const blogPublico = (blog) => {
-  const autor = blog.autor;
-  return {
-    id: String(blog._id),
-    nombre: blog.nombre,
-    descripcion: blog.descripcion,
-    slug: blog.slug,
-    imagen: blog.imagen,
-    activo: blog.activo,
-    creadoEn: blog.creadoEn,
-    autor: autor
-      ? { nombre: autor.nombre, username: autor.username, avatar: autor.avatar, biografia: autor.biografia }
-      : null
-  };
-};
-
-// ------------------------------------------------------------------ ayudantes
-
-// Revisa nombre, descripción e imagen (CONTRATO.md §5). Devuelve { campo: 'error' } (vacío si todo está bien).
-// esNuevo = true → el nombre es obligatorio (al crear). Al editar solo se revisa lo que viene.
-const validarDatosBlog = ({ nombre, descripcion, imagen }, esNuevo) => {
-  const campos = {};
-
-  if (esNuevo || nombre !== undefined) {
-    if (typeof nombre !== 'string' || nombre.trim() === '') {
-      campos.nombre = 'El nombre del blog es obligatorio';
-    } else if (nombre.trim().length < 3 || nombre.trim().length > 60) {
-      campos.nombre = 'El nombre del blog debe tener de 3 a 60 caracteres';
+    let autor = null;
+    if (blog.autor) {
+        autor = {
+            nombre: blog.autor.nombre,
+            username: blog.autor.username,
+            avatar: blog.autor.avatar,
+            biografia: blog.autor.biografia
+        };
     }
-  }
 
-  // descripcion: texto de máximo 300 (null = dejarla vacía)
-  if (descripcion !== undefined && descripcion !== null) {
-    if (typeof descripcion !== 'string') {
-      campos.descripcion = 'La descripción debe ser un texto';
-    } else if (descripcion.trim().length > 300) {
-      campos.descripcion = 'La descripción no puede pasar de 300 caracteres';
+    return {
+        id: String(blog._id),
+        nombre: blog.nombre,
+        descripcion: blog.descripcion,
+        slug: blog.slug,
+        imagen: blog.imagen,
+        activo: blog.activo,
+        creadoEn: blog.creadoEn,
+        autor: autor
+    };
+};
+
+// revisa nombre, descripción e imagen (se usa igual al crear y al editar)
+// esNuevo = true → el nombre es obligatorio; al editar solo se revisa lo que viene
+const validarDatosBlog = (nombre, descripcion, imagen, esNuevo) => {
+    const campos = {};
+
+    if (esNuevo || nombre !== undefined) {
+        if (typeof nombre !== 'string' || nombre.trim() === '') {
+            campos.nombre = 'El nombre del blog es obligatorio';
+        } else if (nombre.trim().length < 3 || nombre.trim().length > 60) {
+            campos.nombre = 'El nombre del blog debe tener de 3 a 60 caracteres';
+        }
     }
-  }
 
-  // imagen: URL http(s) de máximo 500 caracteres (paso 5 de la ficha). '' o null = sin imagen
-  if (imagen !== undefined && imagen !== null && imagen !== '') {
-    if (typeof imagen !== 'string') {
-      campos.imagen = 'La imagen debe ser una URL';
-    } else if (imagen.trim().length > 500) {
-      campos.imagen = 'La URL de la imagen no puede pasar de 500 caracteres';
-    } else if (!PATRON_URL.test(imagen.trim())) {
-      campos.imagen = 'La URL de la imagen debe empezar con http:// o https://';
+    //descripción: máximo 300 (null = dejarla vacía)
+    if (descripcion !== undefined && descripcion !== null) {
+        if (typeof descripcion !== 'string') {
+            campos.descripcion = 'La descripción debe ser un texto';
+        } else if (descripcion.trim().length > 300) {
+            campos.descripcion = 'La descripción no puede pasar de 300 caracteres';
+        }
     }
-  }
 
-  return campos;
-};
-
-// Normaliza la dirección que propone el usuario: "Mi Blog Ñandú" → "mi-blog-nandu".
-// Devuelve { slug } o { error }.
-const leerSlug = (slug) => {
-  if (typeof slug !== 'string') {
-    return { error: 'La dirección debe ser un texto' };
-  }
-  const slugLimpio = crearSlug(slug);
-  if (slugLimpio.length < 3 || slugLimpio.length > 60) {
-    return { error: 'La dirección debe tener de 3 a 60 caracteres (letras, números y guiones)' };
-  }
-  return { slug: slugLimpio };
-};
-
-// Slug a partir del nombre si el usuario no propone uno (RN-03): codigo-con-ana, codigo-con-ana-2...
-// Se corta a 55 letras para que quepa el "-2", "-3"... sin pasar el máximo de 60 del modelo.
-const generarSlugDesdeNombre = (nombre) => {
-  let base = crearSlug(nombre).slice(0, 55);
-  if (base.length < 3) base = `blog-${base}`; // nombres como "C#" dan un slug muy corto
-  return crearSlugUnico(base, Blog);
-};
-
-// RN-03: ¿la dirección ya la usa OTRO blog? → 409
-const revisarSlugLibre = async (slug, excluirId) => {
-  const filtro = excluirId ? { slug, _id: { $ne: excluirId } } : { slug };
-  if (await Blog.exists(filtro)) {
-    throw new AppError(409, 'CONFLICTO', 'Esa dirección ya está en uso', { slug: 'Esa dirección ya está en uso' });
-  }
-};
-
-// Segunda barrera: si dos peticiones llegan al mismo tiempo, el índice único de MongoDB
-// responde con el código 11000. Aquí se traduce al mensaje del contrato.
-const traducirDuplicado = (error) => {
-  if (error && error.code === 11000 && error.keyPattern) {
-    if (error.keyPattern.autor) {
-      return new AppError(409, 'CONFLICTO', 'Ya tienes un blog');
+    //imagen: URL http(s) de máximo 500 caracteres ('' o null = sin imagen)
+    if (imagen !== undefined && imagen !== null && imagen !== '') {
+        if (typeof imagen !== 'string') {
+            campos.imagen = 'La imagen debe ser una URL';
+        } else if (imagen.trim().length > 500) {
+            campos.imagen = 'La URL de la imagen no puede pasar de 500 caracteres';
+        } else if (!PATRON_URL.test(imagen.trim())) {
+            campos.imagen = 'La URL de la imagen debe empezar con http:// o https://';
+        }
     }
-    if (error.keyPattern.slug) {
-      return new AppError(409, 'CONFLICTO', 'Esa dirección ya está en uso', { slug: 'Esa dirección ya está en uso' });
+
+    return campos;
+};
+
+// POST /api/blogs · { nombre, descripcion, imagen, slug } (RN-02, RN-03)
+const crearBlog = async (datosBlog, usuario) => {
+    //destructuracion de objetos
+    const { nombre, descripcion, imagen, slug } = datosBlog || {};
+
+    //RN-02: un blog por usuario (el dueño sale de la sesión)
+    const blogExistente = await Blog.findOne({ autor: usuario.id });
+
+    if (blogExistente) {
+        throw new AppError(409, 'CONFLICTO', 'Ya tienes un blog');
     }
-  }
-  return error;
+
+    //validaciones
+    const campos = validarDatosBlog(nombre, descripcion, imagen, true);
+
+    //si propone dirección, se normaliza: "Mi Blog Ñandú" → "mi-blog-nandu"
+    let slugPropuesto = null;
+    if (slug !== undefined && slug !== null && slug !== '') {
+        if (typeof slug !== 'string') {
+            campos.slug = 'La dirección debe ser un texto';
+        } else if (crearSlug(slug).length < 3 || crearSlug(slug).length > 60) {
+            campos.slug = 'La dirección debe tener de 3 a 60 caracteres (letras, números y guiones)';
+        } else {
+            slugPropuesto = crearSlug(slug);
+        }
+    }
+
+    if (Object.keys(campos).length > 0) {
+        throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
+    }
+
+    let slugFinal;
+    if (slugPropuesto) {
+        //RN-03: la dirección propuesta no puede estar en uso
+        const slugOcupado = await Blog.findOne({ slug: slugPropuesto });
+
+        if (slugOcupado) {
+            throw new AppError(409, 'CONFLICTO', 'Esa dirección ya está en uso', { slug: 'Esa dirección ya está en uso' });
+        }
+        slugFinal = slugPropuesto;
+    } else {
+        //sin dirección: se genera del nombre (blog-de-ana, blog-de-ana-2...)
+        //se corta a 55 letras para que quepa el "-2" sin pasar el máximo de 60
+        let base = crearSlug(nombre).slice(0, 55);
+        if (base.length < 3) {
+            base = `blog-${base}`;   // nombres como "C#" dan un slug muy corto
+        }
+        slugFinal = await crearSlugUnico(base, Blog);
+    }
+
+    let descripcionLimpia = '';
+    if (typeof descripcion === 'string') {
+        descripcionLimpia = descripcion.trim();
+    }
+
+    let imagenLimpia = '';
+    if (typeof imagen === 'string') {
+        imagenLimpia = imagen.trim();
+    }
+
+    //guardar: "autor" y "activo" nunca se toman del body
+    let blog;
+    try {
+        blog = await Blog.create({
+            autor: usuario.id,
+            nombre: nombre.trim(),
+            descripcion: descripcionLimpia,
+            imagen: imagenLimpia,
+            slug: slugFinal,
+            activo: true
+        });
+    } catch (error) {
+        //dos peticiones al mismo tiempo: el índice único responde 11000
+        if (error && error.code === 11000 && error.keyPattern && error.keyPattern.autor) {
+            throw new AppError(409, 'CONFLICTO', 'Ya tienes un blog');
+        }
+        if (error && error.code === 11000 && error.keyPattern && error.keyPattern.slug) {
+            throw new AppError(409, 'CONFLICTO', 'Esa dirección ya está en uso', { slug: 'Esa dirección ya está en uso' });
+        }
+        throw error;
+    }
+
+    await blog.populate(POBLAR_AUTOR);
+    return blogPublico(blog);
 };
 
-// ------------------------------------------------------------------ crear
-/**
- * POST /api/blogs · RF-04, RN-02, RN-03
- * @param {object} datos   req.body → { nombre, descripcion, imagen, slug }
- * @param {object} usuario req.usuario → el dueño SIEMPRE sale de la sesión
- */
-const crearBlog = async (datos, usuario) => {
-  const { nombre, descripcion, imagen, slug } = datos || {};
-
-  // 1. RN-02: un blog por usuario
-  const yaTieneBlog = await Blog.exists({ autor: usuario.id });
-  if (yaTieneBlog) {
-    throw new AppError(409, 'CONFLICTO', 'Ya tienes un blog');
-  }
-
-  // 2. Validar los datos
-  const campos = validarDatosBlog({ nombre, descripcion, imagen }, true);
-
-  let slugPropuesto = null;
-  if (slug !== undefined && slug !== null && slug !== '') {
-    const resultado = leerSlug(slug);
-    if (resultado.error) campos.slug = resultado.error;
-    else slugPropuesto = resultado.slug;
-  }
-
-  if (Object.keys(campos).length > 0) {
-    throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
-  }
-
-  // 3. RN-03: si el usuario propuso dirección y ya está en uso → 409.
-  //    Si no propuso, se genera a partir del nombre (sin chocar con otra).
-  let slugFinal;
-  if (slugPropuesto) {
-    await revisarSlugLibre(slugPropuesto);
-    slugFinal = slugPropuesto;
-  } else {
-    slugFinal = await generarSlugDesdeNombre(nombre);
-  }
-
-  // 4. Guardar. Solo se copian los campos permitidos; "autor" y "activo" no se toman del cuerpo.
-  let blog;
-  try {
-    blog = await Blog.create({
-      autor: usuario.id,
-      nombre: nombre.trim(),
-      descripcion: typeof descripcion === 'string' ? descripcion.trim() : '',
-      imagen: typeof imagen === 'string' ? imagen.trim() : '',
-      slug: slugFinal,
-      activo: true
-    });
-  } catch (error) {
-    throw traducirDuplicado(error);
-  }
-
-  await blog.populate(POBLAR_AUTOR);
-  return blogPublico(blog);
-};
-
-// ------------------------------------------------------------------ mi blog
-/**
- * GET /api/me/blog
- * Devuelve el blog del usuario o null si todavía no tiene (null NO es error: el frontend
- * lo usa para decidir si muestra «Crear blog» o «Editar blog»).
- */
+// GET /api/me/blog · mi blog, o null si todavía no tengo (null NO es error)
 const obtenerMiBlog = async (usuario) => {
-  const blog = await Blog.findOne({ autor: usuario.id }).populate(POBLAR_AUTOR);
-  return blog ? blogPublico(blog) : null;
+    //consulta a la base de datos
+    const blog = await Blog.findOne({ autor: usuario.id }).populate(POBLAR_AUTOR);
+
+    if (!blog) {
+        return null;
+    }
+
+    return blogPublico(blog);
 };
 
-// ------------------------------------------------------------------ editar
-/**
- * PUT /api/blogs/:id · RN-03, RN-06
- * Solo cambia nombre, descripcion, imagen y slug (los que vengan). Lo demás se ignora.
- */
-const editarBlog = async (id, datos, usuario) => {
-  // 1. Buscar el blog → 404 si no existe (o si el id no tiene formato válido)
-  const blog = mongoose.isValidObjectId(id) ? await Blog.findById(id) : null;
-  if (!blog) {
-    throw new AppError(404, 'NO_ENCONTRADO', 'Blog no encontrado');
-  }
+// PUT /api/blogs/:id · solo cambia nombre, descripcion, imagen y slug (los que vengan)
+const editarBlog = async (id, datosBlog, usuario) => {
+    //si el id no es válido o no existe, el controlador responde 404 (como en clase)
+    if (!mongoose.isValidObjectId(id)) {
+        return null;
+    }
 
-  // 2. RN-06: solo el dueño → 403 (antes de revisar el cuerpo, para no cambiar nada)
-  verificarPropiedad(blog.autor, usuario);
+    //consulta a la base de datos
+    const blog = await Blog.findById(id);
 
-  // 3. Validar solo lo que vino
-  const { nombre, descripcion, imagen, slug } = datos || {};
-  const campos = validarDatosBlog({ nombre, descripcion, imagen }, false);
+    if (!blog) {
+        return null;
+    }
 
-  // slug vacío o null = no se cambia (la dirección no se borra)
-  let slugNuevo = null;
-  if (slug !== undefined && slug !== null && slug !== '') {
-    const resultado = leerSlug(slug);
-    if (resultado.error) campos.slug = resultado.error;
-    else slugNuevo = resultado.slug;
-  }
+    //RN-06: solo el dueño → 403 (antes de revisar el body, para no cambiar nada)
+    verificarPropiedad(blog.autor, usuario);
 
-  if (Object.keys(campos).length > 0) {
-    throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
-  }
+    //destructuracion de objetos
+    const { nombre, descripcion, imagen, slug } = datosBlog || {};
 
-  // 4. Si cambia la dirección, que no la use otro blog (RN-03).
-  //    CONTRATO.md §11 punto 10: se permite editar el slug (pendiente de confirmar en el grupo).
-  if (slugNuevo && slugNuevo !== blog.slug) {
-    await revisarSlugLibre(slugNuevo, blog._id);
-    blog.slug = slugNuevo;
-  }
+    //validaciones: solo de lo que vino
+    const campos = validarDatosBlog(nombre, descripcion, imagen, false);
 
-  // 5. Aplicar los cambios (null en descripción o imagen = dejarlas vacías)
-  if (nombre !== undefined) blog.nombre = nombre.trim();
-  if (descripcion !== undefined) blog.descripcion = descripcion === null ? '' : descripcion.trim();
-  if (imagen !== undefined) blog.imagen = imagen === null ? '' : imagen.trim();
+    //slug vacío o null = no se cambia
+    let slugNuevo = null;
+    if (slug !== undefined && slug !== null && slug !== '') {
+        if (typeof slug !== 'string') {
+            campos.slug = 'La dirección debe ser un texto';
+        } else if (crearSlug(slug).length < 3 || crearSlug(slug).length > 60) {
+            campos.slug = 'La dirección debe tener de 3 a 60 caracteres (letras, números y guiones)';
+        } else {
+            slugNuevo = crearSlug(slug);
+        }
+    }
 
-  try {
-    await blog.save();
-  } catch (error) {
-    throw traducirDuplicado(error);
-  }
+    if (Object.keys(campos).length > 0) {
+        throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
+    }
 
-  await blog.populate(POBLAR_AUTOR);
-  return blogPublico(blog);
+    //RN-03: si cambia la dirección, que no la use OTRO blog
+    if (slugNuevo && slugNuevo !== blog.slug) {
+        const slugOcupado = await Blog.findOne({ slug: slugNuevo, _id: { $ne: blog._id } });
+
+        if (slugOcupado) {
+            throw new AppError(409, 'CONFLICTO', 'Esa dirección ya está en uso', { slug: 'Esa dirección ya está en uso' });
+        }
+        blog.slug = slugNuevo;
+    }
+
+    //aplicar los cambios (null en descripción o imagen = dejarlas vacías)
+    if (nombre !== undefined) {
+        blog.nombre = nombre.trim();
+    }
+    if (descripcion !== undefined) {
+        blog.descripcion = descripcion === null ? '' : descripcion.trim();
+    }
+    if (imagen !== undefined) {
+        blog.imagen = imagen === null ? '' : imagen.trim();
+    }
+
+    try {
+        await blog.save();
+    } catch (error) {
+        //dos peticiones al mismo tiempo: el índice único responde 11000
+        if (error && error.code === 11000 && error.keyPattern && error.keyPattern.autor) {
+            throw new AppError(409, 'CONFLICTO', 'Ya tienes un blog');
+        }
+        if (error && error.code === 11000 && error.keyPattern && error.keyPattern.slug) {
+            throw new AppError(409, 'CONFLICTO', 'Esa dirección ya está en uso', { slug: 'Esa dirección ya está en uso' });
+        }
+        throw error;
+    }
+
+    await blog.populate(POBLAR_AUTOR);
+    return blogPublico(blog);
 };
 
-// ------------------------------------------------------------------ blog público
-/**
- * GET /api/blogs/:slug · RF-05
- * Solo si el blog está activo y su dueño también. Si no → 404 (no se dice por qué).
- */
+// GET /api/blogs/:slug · solo si el blog y su dueño están activos
 const obtenerBlogPublico = async (slug) => {
-  const blog = await Blog.findOne({ slug: String(slug).trim().toLowerCase(), activo: true })
-    .populate(POBLAR_AUTOR);
+    //consulta a la base de datos
+    const blog = await Blog.findOne({ slug: slug.trim().toLowerCase(), activo: true }).populate(POBLAR_AUTOR);
 
-  if (!blog || !blog.autor || !blog.autor.activo) {
-    throw new AppError(404, 'NO_ENCONTRADO', 'Blog no encontrado');
-  }
+    //si no existe, está inactivo o su dueño está desactivado, el controlador responde 404
+    if (!blog || !blog.autor || !blog.autor.activo) {
+        return null;
+    }
 
-  return blogPublico(blog);
+    return blogPublico(blog);
 };
 
-module.exports = {
-  crearBlog,
-  obtenerMiBlog,
-  editarBlog,
-  obtenerBlogPublico,
-  blogPublico,
-  POBLAR_AUTOR
-};
+module.exports = { crearBlog, obtenerMiBlog, editarBlog, obtenerBlogPublico, blogPublico, POBLAR_AUTOR };

@@ -1,70 +1,120 @@
-// Controlador de administración (usuarios y blogs)
-// Solo recibe la petición, llama al servicio y responde.
-// Si algo falla, next(error) se lo pasa al manejador central de errores.
+// Controlador de administración (usuarios y blogs): recibe la petición, llama al servicio y responde
 
 const adminService = require('../services/admin.service');
 
-// GET /api/admin/users → 200 lista + paginacion
+// GET /api/admin/users
 const listarUsuarios = async (req, res, next) => {
-  try {
-    const { usuarios, paginacion } = await adminService.listarUsuarios(req.query);
+    try {
+        const consulta = req.query;
+        const resultado = await adminService.listarUsuarios(consulta);
 
-    res.status(200).json({
-      ok: true,
-      mensaje: 'Consulta exitosa',
-      data: usuarios,
-      paginacion
-    });
-  } catch (error) {
-    next(error);
-  }
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Consulta exitosa',
+            data: resultado.usuarios,
+            paginacion: resultado.paginacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// PATCH /api/admin/users/:id → 200 «Usuario actualizado»
+// PATCH /api/admin/users/:id
 const actualizarUsuario = async (req, res, next) => {
-  try {
-    // req.usuario es el admin: se usa para que no se modifique a sí mismo
-    const usuario = await adminService.actualizarUsuario(req.params.id, req.body, req.usuario);
+    try {
+        const id = req.params.id;
+        const datosUsuario = req.body;
+        const admin = req.usuario;   // el admin de la sesión: no puede modificarse a sí mismo
+        const usuario = await adminService.actualizarUsuario(id, datosUsuario, admin);
 
-    res.status(200).json({
-      ok: true,
-      mensaje: 'Usuario actualizado',
-      data: usuario
-    });
-  } catch (error) {
-    next(error);
-  }
+        if (!usuario) {
+            return res.status(404).json({
+                ok: false,
+                error: { codigo: 'NO_ENCONTRADO', mensaje: 'Usuario no encontrado' }
+            });
+        }
+
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Usuario actualizado',
+            data: usuario
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// GET /api/admin/blogs → 200 lista + paginacion
+// GET /api/admin/blogs
 const listarBlogs = async (req, res, next) => {
-  try {
-    const { blogs, paginacion } = await adminService.listarBlogs(req.query);
+    try {
+        const consulta = req.query;
+        const resultado = await adminService.listarBlogs(consulta);
 
-    res.status(200).json({
-      ok: true,
-      mensaje: 'Consulta exitosa',
-      data: blogs,
-      paginacion
-    });
-  } catch (error) {
-    next(error);
-  }
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Consulta exitosa',
+            data: resultado.blogs,
+            paginacion: resultado.paginacion
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
-// PATCH /api/admin/blogs/:id/status → 200 «Estado del blog actualizado»
+// PATCH /api/admin/blogs/:id/status
 const cambiarEstadoBlog = async (req, res, next) => {
-  try {
-    const blog = await adminService.cambiarEstadoBlog(req.params.id, req.body);
+    try {
+        const id = req.params.id;
+        const datosBlog = req.body;
+        const blog = await adminService.cambiarEstadoBlog(id, datosBlog);
 
-    res.status(200).json({
-      ok: true,
-      mensaje: 'Estado del blog actualizado',
-      data: blog
-    });
-  } catch (error) {
-    next(error);
-  }
+        if (!blog) {
+            return res.status(404).json({
+                ok: false,
+                error: { codigo: 'NO_ENCONTRADO', mensaje: 'Blog no encontrado' }
+            });
+        }
+
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Estado del blog actualizado',
+            data: blog
+        });
+    } catch (error) {
+        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
+        if (error.status) {
+            return res.status(error.status).json({
+                ok: false,
+                error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
+            });
+        }
+        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
+        next(error);
+    }
 };
 
 module.exports = { listarUsuarios, actualizarUsuario, listarBlogs, cambiarEstadoBlog };
