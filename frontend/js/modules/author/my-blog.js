@@ -192,6 +192,7 @@ function mostrarDatosBlog(blog) {
 /* Cambiar el modo de la pantalla */
 function actualizarModoPantalla() {
 
+
     if (blogActual) {
 
         tituloPagina.textContent = "Configura tu blog";

@@ -524,6 +524,15 @@ function mostrarAvisoSinBlog() {
     dashboardMain.appendChild(aviso);
 }
 
+// «Ver mi blog» lleva a la página pública del blog (blog.html está en la raíz del frontend)
+function conectarVerMiBlog(blog) {
+    const enlace = document.getElementById("verMiBlog");
+
+    if (!enlace || !blog || !blog.slug) return;
+
+    enlace.href = `../../blog.html?slug=${encodeURIComponent(blog.slug)}`;
+}
+
 // CONSULTA DEL BLOG
 
 async function cargarBlog() {
@@ -623,6 +632,8 @@ async function iniciarDashboard() {
         mostrarAvisoSinBlog();
         return;
     }
+
+    conectarVerMiBlog(blogResultado.value.data);
 
     // Mostrar estadísticas independientemente del resultado de borradores.
     if (statsResultado.status === "fulfilled") {
