@@ -33,3 +33,11 @@ export async function getRecentPosts() {
         headers: getAuthHeaders()
     });
 }
+
+/* Obtener los últimos comentarios recibidos */
+export async function getRecentComments() {
+    return await apiRequest("/me/comments?pagina=1&limite=3", {
+        method: "GET",
+        headers: getAuthHeaders()
+    });
+}

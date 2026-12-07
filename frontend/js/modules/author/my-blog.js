@@ -58,12 +58,15 @@ function generarSlug(nombre) {
         .replace(/^-+|-+$/g, "");
 }
 
-/* Actualizar la vista previa del slug */
+/* Actualizar vista previa de la dirección pública */
 function actualizarVistaSlug() {
+
     const slug = slugBlog.value.trim() || "tu-blog";
 
-    direccionPublica.textContent = `/blog/${slug}`;
-    previewSlug.textContent = `/blog/${slug}`;
+    const direccion = `/blog.html?slug=${encodeURIComponent(slug)}`;
+
+    direccionPublica.textContent = direccion;
+    previewSlug.textContent = direccion;
 }
 
 /* Actualizar vista previa del nombre */
@@ -188,14 +191,31 @@ function mostrarDatosBlog(blog) {
 
 /* Cambiar el modo de la pantalla */
 function actualizarModoPantalla() {
-    if (blogActual) {
-        tituloPagina.textContent = "Configura tu blog";
-    } else {
-        tituloPagina.textContent = "Crea tu blog";
-    }
 
-    // La ruta de la página pública se conectará cuando esté definida.
-    verMiBlog.classList.add("d-none");
+    if (blogActual) {
+
+        tituloPagina.textContent = "Configura tu blog";
+
+        // Mostrar enlace al blog público
+        if (blogActual.slug) {
+
+            verMiBlog.href =
+                `../../blog.html?slug=${encodeURIComponent(blogActual.slug)}`;
+
+            verMiBlog.classList.remove("d-none");
+
+        } else {
+
+            verMiBlog.classList.add("d-none");
+        }
+
+    } else {
+
+        tituloPagina.textContent = "Crea tu blog";
+
+        // Ocultar mientras no exista un blog
+        verMiBlog.classList.add("d-none");
+    }
 }
 
 /* Cargar el blog del autor */

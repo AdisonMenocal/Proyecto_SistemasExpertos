@@ -175,7 +175,8 @@ export class CommentsTable {
 
     // ACTUALIZAR CONTADORES
     async actualizarContadores() {
-        const [todos, visibles, ocultos] = await Promise.all([
+
+        const consultas = await Promise.allSettled([
             this.consultarComentarios({
                 pagina: 1,
                 limite: 1
@@ -194,9 +195,27 @@ export class CommentsTable {
             })
         ]);
 
-        this.countAll.textContent = todos.paginacion.total;
-        this.countVisible.textContent = visibles.paginacion.total;
-        this.countHidden.textContent = ocultos.paginacion.total;
+        const contadores = [
+            this.countAll,
+            this.countVisible,
+            this.countHidden
+        ];
+
+        consultas.forEach((resultado, index) => {
+
+            if (resultado.status === "fulfilled") {
+
+                const total = resultado.value.paginacion?.total ?? 0;
+
+                contadores[index].textContent = total;
+            } else {
+                console.error(
+                    "Error actualizando contador:",
+                    resultado.reason
+                );
+            }
+
+        });
     }
 
     // ---------------------------------------------
@@ -270,9 +289,9 @@ export class CommentsTable {
                 </td>
 
                 <td>
-                    <p class="comment-text">
-                        ${this.escaparHTML(comentario.texto)}
-                    </p>
+                    <p class="comment-text">${this.escaparHTML(
+                        String(comentario.texto ?? "").trim()
+                    )}</p>
                 </td>
 
                 <td>

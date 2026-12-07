@@ -233,13 +233,13 @@ body {
     text-decoration: none;
 }
 
-.profile-actions .btn-primary {
+.profile-actions .btn-primary  {
     background: var(--blue);
     border-color: var(--blue);
     color: var(--white);
 }
 
-.profile-actions .btn-primary:hover {
+.profile-actions .btn-primary:hover  {
     background: var(--blue-hover);
     border-color: var(--blue-hover);
 }
@@ -251,8 +251,8 @@ body {
 }
 
 .profile-actions .btn-outline-secondary:hover {
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--blue-hover);
+    color: var(--ink);  
 }
 
 .profile-actions .btn.disabled {

@@ -1,5 +1,5 @@
 import { requireAuth } from "../../session/auth-guard.js";
-import { CommentsTable } from "../../components/comments-table.js";
+import { CommentsTable } from "../../componets/comments-table.js";
 
 /* Inicializar pantalla de comentarios del autor */
 async function inicializarComentarios() {
@@ -10,6 +10,10 @@ async function inicializarComentarios() {
     new CommentsTable({
         rutaConsulta: "/me/comments",
         rutaModeracion: "/comments",
+
+        crearEnlaceArticulo: slug =>
+            `../../articulo.html?slug=${encodeURIComponent(slug)}`,
+
         limite: 20
     });
 }

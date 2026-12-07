@@ -133,7 +133,61 @@
 
     </div>
 
+
+    <!-- MODAL DE CONFIRMACIÓN DE ARCHIVADO -->
+    <div class="modal fade" id="confirmarArchivoModal" tabindex="-1"
+        aria-labelledby="confirmarArchivoTitulo" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header border-0">
+
+                    <h5 class="modal-title" id="confirmarArchivoTitulo">
+                        ¿Archivar esta publicación?
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <p class="mb-0" id="confirmarArchivoMensaje">
+                        La publicación se archivará y podrás restaurarla posteriormente.
+                    </p>
+
+                </div>
+
+                <div class="modal-footer border-0">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            id="confirmarArchivoBoton">
+                        Sí, archivar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script type="module" src="../../js/modules/panel-layout.js"></script>
     <script type="module" src="../../js/modules/author/posts.js"></script>
 

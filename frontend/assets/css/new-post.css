@@ -131,9 +131,11 @@
     color: #303650;
 }
 
-.btn-save:hover {
-    background: #f8f7f5;
-}
+/* .btn-save:hover {
+    border: 1px solid #4146d5;
+    background: #4146d5;
+    color: #fff;
+} */
 
 .btn-publish {
     border: 1px solid #4146d5;
@@ -603,7 +605,7 @@
     border-radius: var(--radius-sm);
 }
 
-.btn-preview {
+/* .btn-preview {
     color: var(--blue);
 }
 
@@ -631,7 +633,7 @@
 .btn-publish:hover {
     border-color: var(--blue-hover);
     background: var(--blue-hover);
-}
+} */
 
 /* =========================================
    TARJETAS DEL EDITOR

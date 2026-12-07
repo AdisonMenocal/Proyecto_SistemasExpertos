@@ -1,15 +1,13 @@
 
-/* =========================================
-   CONTENEDOR PRINCIPAL
-========================================= */
+/*
+   CONTENEDOR PRINCIPAL */
 
 .comments-main {
     padding: 30px 32px;
 }
 
-/* =========================================
-   ENCABEZADO
-========================================= */
+/*
+   ENCABEZADO */
 
 .comments-header {
     margin-bottom: 30px;
@@ -28,9 +26,8 @@
     margin: 0;
 }
 
-/* =========================================
-   FILTROS
-========================================= */
+/*
+   FILTROS */
 
 .comments-toolbar {
     display: flex;
@@ -76,9 +73,8 @@
     font-weight: 600;
 }
 
-/* =========================================
-   ALERTAS
-========================================= */
+/*
+   ALERTAS */
 
 #commentsAlert {
     margin-bottom: 14px;
@@ -86,9 +82,8 @@
     border-radius: 7px;
 }
 
-/* =========================================
-   CONTENEDOR DE LA TABLA
-========================================= */
+/*
+   CONTENEDOR DE LA TABLA */
 
 .comments-list-card {
     background: #fff;
@@ -104,33 +99,40 @@
 .comments-table {
     width: 100%;
     min-width: 950px;
+    table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
     margin: 0;
 }
 
+
 /* Encabezados */
 
 .comments-table thead th {
     padding: 15px 14px;
-    background: #f8f8fb;
-    color: #62677d;
-    font-size: 11px;
-    font-weight: 700;
+    background: var(--paper);
+    color: var(--muted);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.3px;
     white-space: nowrap;
-    border-bottom: 1px solid #e8e3df;
+    vertical-align: middle;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
 }
 
 /* Celdas */
 
 .comments-table tbody td {
-    padding: 16px 14px;
-    color: #303650;
-    font-size: 12px;
-    vertical-align: middle;
-    border-bottom: 1px solid #eeeae6;
+    padding: 18px 14px;
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+    vertical-align: middle !important;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
 }
 
 .comments-table tbody tr:last-child td {
@@ -141,15 +143,14 @@
     background: #fafaff;
 }
 
-/* =========================================
-   INFORMACIÓN DEL USUARIO
-========================================= */
+/*
+   INFORMACIÓN DEL USUARIO */
 
 .comment-user {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-width: 150px;
+    min-width: 0;
 }
 
 .comment-avatar {
@@ -173,30 +174,35 @@
 
 .comment-author-name {
     display: block;
-    color: #20264a;
-    font-size: 12px;
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.8125rem;
     font-weight: 600;
     overflow-wrap: anywhere;
 }
 
-/* =========================================
-   TEXTO DEL COMENTARIO
-========================================= */
+/*
+   TEXTO DEL COMENTARIO */
 
 .comment-text {
-    max-width: 300px;
-    min-width: 180px;
-    color: #303650;
-    font-size: 12px;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
     line-height: 1.6;
+
     margin: 0;
+
     overflow-wrap: anywhere;
+    word-break: normal;
     white-space: pre-wrap;
 }
 
-/* =========================================
-   ARTÍCULO
-========================================= */
+/*
+   ARTÍCULO */
 
 .comment-publication {
     display: inline-block;
@@ -214,9 +220,8 @@
     text-decoration: underline;
 }
 
-/* =========================================
-   FECHA
-========================================= */
+/*
+   FECHA */
 
 .comment-date {
     color: #85899b;
@@ -224,9 +229,8 @@
     white-space: nowrap;
 }
 
-/* =========================================
-   ESTADOS
-========================================= */
+/*
+   ESTADOS */
 
 .comment-status {
     display: inline-flex;
@@ -264,9 +268,8 @@
     background: #e45b4b;
 }
 
-/* =========================================
-   ACCIONES
-========================================= */
+/*
+   ACCIONES */
 
 .comment-action-btn {
     border: none;
@@ -289,9 +292,8 @@
     cursor: not-allowed;
 }
 
-/* =========================================
-   CARGA Y ESTADOS VACÍOS
-========================================= */
+/*
+   CARGA Y ESTADOS VACÍOS */
 
 .comments-loading,
 .comments-empty {
@@ -333,9 +335,8 @@
     text-align: center;
 }
 
-/* =========================================
-   PAGINACIÓN
-========================================= */
+/*
+   PAGINACIÓN */
 
 .comments-pagination {
     display: flex;
@@ -368,9 +369,8 @@
     background: #faf9f7;
 }
 
-/* =========================================
-   RESPONSIVE
-========================================= */
+/*
+   RESPONSIVE */
 
 @media (max-width: 992px) {
     .comments-main {
@@ -421,10 +421,9 @@
 }
 
 
-/* =========================================
+/*
    IDENTIDAD VISUAL DEL CMS
-   Sincronización con dashboard.css
-========================================= */
+   Sincronización con dashboard.css */
 
 .comments-main {
     background: var(--paper);
@@ -432,9 +431,8 @@
     font-family: Arial, Helvetica, sans-serif;
 }
 
-/* =========================================
-   ENCABEZADO
-========================================= */
+/*
+   ENCABEZADO */
 
 .comments-header h1 {
     color: var(--ink);
@@ -450,9 +448,8 @@
     font-size: 0.875rem;
 }
 
-/* =========================================
-   FILTROS
-========================================= */
+/*
+   FILTROS */
 
 .comments-filters {
     background: var(--white);
@@ -476,40 +473,118 @@
     font-weight: 600;
 }
 
-/* =========================================
-   ALERTAS
-========================================= */
+/*
+   ALERTAS */
 
 #commentsAlert {
     font-family: Arial, Helvetica, sans-serif;
     border-radius: var(--radius-sm);
 }
 
+
 /* =========================================
    TABLA DE COMENTARIOS
 ========================================= */
 
 .comments-list-card {
+    width: 100%;
     background: var(--white);
-    border-color: var(--line);
+    border: 1px solid var(--line);
     border-radius: var(--radius-md);
+    overflow: hidden;
 }
 
+.comments-list-card .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.comments-table {
+    width: 100%;
+    min-width: 1000px;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin: 0;
+}
+
+/* Anchos fijos de las columnas */
+
+.comments-table .col-comment-user {
+    width: 20%;
+}
+
+.comments-table .col-comment-text {
+    width: 28%;
+}
+
+.comments-table .col-comment-article {
+    width: 19%;
+}
+
+.comments-table .col-comment-date {
+    width: 12%;
+}
+
+.comments-table .col-comment-status {
+    width: 10%;
+}
+
+.comments-table .col-comment-action {
+    width: 11%;
+}
+
+/* Encabezados */
+
 .comments-table thead th {
+    padding: 15px 14px;
     background: var(--paper);
     color: var(--muted);
+
     font-family: Arial, Helvetica, sans-serif;
     font-size: 0.75rem;
     font-weight: 600;
-    border-bottom-color: var(--line);
+
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    text-align: left;
+
+    vertical-align: middle;
+    border-bottom: 1px solid var(--line);
 }
 
+/* Celdas */
+
 .comments-table tbody td {
+    padding: 20px 14px;
+
     color: var(--ink);
     font-family: Arial, Helvetica, sans-serif;
     font-size: 0.8125rem;
-    border-bottom-color: var(--line);
+
+    vertical-align: top !important;
+    text-align: left;
+
+    border-bottom: 1px solid var(--line);
 }
+
+/* Centrar únicamente estado y acción */
+
+.comments-table thead th:nth-child(5),
+.comments-table thead th:nth-child(6),
+.comments-table tbody td:nth-child(5),
+.comments-table tbody td:nth-child(6) {
+    text-align: center;
+}
+
+/* Última fila */
+
+.comments-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Hover */
 
 .comments-table tbody tr:hover {
     background: #faf9f7;
@@ -519,17 +594,44 @@
    INFORMACIÓN DEL USUARIO
 ========================================= */
 
+.comment-user {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
 .comment-avatar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
     background: #ffebe2;
     color: var(--orange);
-    font-family: Arial, Helvetica, sans-serif;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.comment-author-info {
+    min-width: 0;
 }
 
 .comment-author-name {
+    display: block;
+    margin: 0;
     color: var(--ink);
-    font-family: Arial, Helvetica, sans-serif;
+
     font-size: 0.8125rem;
     font-weight: 600;
+
+    overflow-wrap: anywhere;
+    line-height: 1.5;
 }
 
 /* =========================================
@@ -537,9 +639,22 @@
 ========================================= */
 
 .comment-text {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+
+    margin: 0;
+
     color: var(--ink);
     font-family: Arial, Helvetica, sans-serif;
     font-size: 0.8125rem;
+    line-height: 1.6;
+
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
 }
 
 /* =========================================
@@ -547,12 +662,20 @@
 ========================================= */
 
 .comment-publication {
+    display: inline-block;
+    max-width: 100%;
+
     color: var(--blue);
-    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+
+    text-decoration: none;
+    overflow-wrap: anywhere;
 }
 
 .comment-publication:hover {
     color: var(--blue-hover);
+    text-decoration: underline;
 }
 
 /* =========================================
@@ -560,8 +683,11 @@
 ========================================= */
 
 .comment-date {
+    display: inline-block;
     color: var(--muted);
-    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    line-height: 1.5;
 }
 
 /* =========================================
@@ -569,7 +695,25 @@
 ========================================= */
 
 .comment-status {
-    font-family: Arial, Helvetica, sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    padding: 5px 9px;
+    border-radius: 20px;
+
+    font-size: 0.6875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.comment-status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
 }
 
 .comment-status.visible {
@@ -577,9 +721,17 @@
     color: #3444a0;
 }
 
+.comment-status.visible::before {
+    background: #3789df;
+}
+
 .comment-status.hidden {
     background: #fde8e5;
     color: #a63227;
+}
+
+.comment-status.hidden::before {
+    background: #e45b4b;
 }
 
 /* =========================================
@@ -587,65 +739,35 @@
 ========================================= */
 
 .comment-action-btn {
+    border: none;
+    background: transparent;
+
     color: var(--blue);
-    font-family: Arial, Helvetica, sans-serif;
+
+    padding: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    white-space: nowrap;
+    cursor: pointer;
 }
 
 .comment-action-btn:hover {
     color: var(--blue-hover);
+    text-decoration: underline;
 }
 
-/* =========================================
-   CARGA Y ESTADOS VACÍOS
-========================================= */
-
-.comments-loading,
-.comments-empty {
-    color: var(--muted);
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.comments-empty strong {
-    color: var(--ink);
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.comments-empty p {
-    color: var(--muted);
-}
-
-/* =========================================
-   PAGINACIÓN
-========================================= */
-
-.pagination-info {
-    color: var(--muted);
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.comments-pagination .page-link {
-    color: var(--ink);
-    border-color: var(--line);
-    font-family: Arial, Helvetica, sans-serif;
-}
-
-.comments-pagination .page-item.active .page-link {
-    background: var(--nav);
-    border-color: var(--nav);
-    color: var(--white);
-}
-
-.comments-pagination .page-item.disabled .page-link {
-    color: #a3a6b2;
-    background: var(--paper);
+.comment-action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* =========================================
    RESPONSIVE
 ========================================= */
 
-@media (max-width: 768px) {
-    .comments-header h1 {
-        font-size: 1.65rem;
+@media (max-width: 992px) {
+    .comments-table {
+        min-width: 1000px;
     }
 }

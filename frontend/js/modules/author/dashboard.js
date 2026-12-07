@@ -4,7 +4,8 @@ import { requireAuth } from "../../session/auth-guard.js";
 import {
     getMyBlog,
     getDashboardStats,
-    getRecentPosts
+    getRecentPosts,
+    getRecentComments
 } from "../../services/dashboard-service.js";
 
 // Elementos del dashboard
@@ -19,13 +20,12 @@ const commentsCount = document.getElementById("commentsCount");
 const reactionsCount = document.getElementById("reactionsCount");
 
 const recentPostsBody = document.getElementById("recentPostsBody");
+const recentCommentsContainer = document.getElementById("recentCommentsContainer");
 
 // Estado del dashboard
 let blogDisponible = false;
 
-// --------------------------------------------------
 // UTILIDADES
-// --------------------------------------------------
 
 function crearElemento(etiqueta, clases = "", texto = "") {
     const elemento = document.createElement(etiqueta);
@@ -252,6 +252,190 @@ function mostrarPublicaciones(publicaciones) {
     });
 }
 
+
+
+// --------------------------------------------------
+// COMENTARIOS RECIENTES DEL DASHBOARD
+// --------------------------------------------------
+
+/* Obtener las iniciales del autor para el avatar */
+function obtenerIniciales(nombre) {
+    if (!nombre) return "?";
+
+    return nombre
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(palabra => palabra.charAt(0).toUpperCase())
+        .join("");
+}
+
+/* Mostrar estado de carga */
+function mostrarCargaComentarios() {
+    recentCommentsContainer.replaceChildren();
+
+    const placeholder = crearElemento(
+        "div",
+        "page-placeholder"
+    );
+
+    const mensaje = crearElemento(
+        "p",
+        "mb-0",
+        "Cargando comentarios recientes..."
+    );
+
+    placeholder.appendChild(mensaje);
+    recentCommentsContainer.appendChild(placeholder);
+}
+
+/* Mostrar cuando no existen comentarios */
+function mostrarComentariosVacios() {
+    recentCommentsContainer.replaceChildren();
+
+    const placeholder = crearElemento(
+        "div",
+        "page-placeholder"
+    );
+
+    const mensaje = crearElemento(
+        "p",
+        "mb-0",
+        "Todavía no has recibido comentarios en tus publicaciones."
+    );
+
+    placeholder.appendChild(mensaje);
+    recentCommentsContainer.appendChild(placeholder);
+}
+
+/* Mostrar errores al consultar comentarios */
+function mostrarErrorComentarios() {
+    recentCommentsContainer.replaceChildren();
+
+    const alerta = crearElemento(
+        "div",
+        "alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0"
+    );
+
+    const mensaje = crearElemento(
+        "span",
+        "",
+        "No se pudieron cargar los comentarios recientes."
+    );
+
+    const boton = crearElemento(
+        "button",
+        "btn btn-outline-danger btn-sm",
+        "Reintentar"
+    );
+
+    boton.type = "button";
+    boton.addEventListener("click", cargarComentarios);
+
+    alerta.append(mensaje, boton);
+    recentCommentsContainer.appendChild(alerta);
+}
+
+/* Construir y mostrar los comentarios */
+function mostrarComentarios(comentarios) {
+
+    recentCommentsContainer.replaceChildren();
+
+    // Validar si existen comentarios
+    if (!Array.isArray(comentarios) || comentarios.length === 0) {
+        mostrarComentariosVacios();
+        return;
+    }
+
+    const lista = crearElemento("div", "comment-list");
+
+    comentarios.forEach(comentario => {
+
+        const elemento = crearElemento("article", "comment");
+
+        // Avatar del usuario
+        const avatar = crearElemento(
+            "div",
+            "avatar",
+            obtenerIniciales(comentario.autor?.nombre)
+        );
+
+        // Contenedor de información
+        const contenido = crearElemento("div", "flex-grow-1");
+
+        // Información del autor
+        const metadatos = crearElemento("div", "comment-meta");
+
+        const autor = crearElemento(
+            "strong",
+            "",
+            comentario.autor?.nombre || "Usuario"
+        );
+
+        const fecha = crearElemento(
+            "span",
+            "",
+            ` · ${formatearFecha(comentario.creadoEn)}`
+        );
+
+        metadatos.append(autor, fecha);
+
+        // Texto del comentario
+        const texto = crearElemento(
+            "p",
+            "comment-text mb-1",
+            comentario.texto || "Sin contenido"
+        );
+
+        // Publicación donde se realizó el comentario
+        const publicacion = crearElemento(
+            "small",
+            "text-secondary",
+            `En: ${comentario.publicacion?.titulo || "Publicación sin título"}`
+        );
+
+        contenido.append(
+            metadatos,
+            texto,
+            publicacion
+        );
+
+        elemento.append(avatar, contenido);
+
+        lista.appendChild(elemento);
+    });
+
+    recentCommentsContainer.appendChild(lista);
+}
+
+/* Consultar comentarios recientes */
+async function cargarComentarios() {
+
+    mostrarCargaComentarios();
+
+    try {
+
+        const respuesta = await getRecentComments();
+
+        console.log(
+            "Comentarios recibidos:",
+            respuesta.data
+        );
+
+        mostrarComentarios(respuesta.data || []);
+
+    } catch (error) {
+
+        console.error(
+            "Error cargando comentarios recientes:",
+            error
+        );
+
+        mostrarErrorComentarios();
+    }
+}
+
+
 async function cargarPublicaciones() {
     mostrarCargando(postsStatus, "Cargando últimos borradores...");
 
@@ -395,15 +579,17 @@ async function iniciarDashboard() {
     contentSection.classList.remove("d-none");
     statsStatus.classList.remove("d-none");
     postsStatus.classList.remove("d-none");
+    mostrarCargaComentarios();
 
     // Consultar blog, estadísticas y borradores en paralelo.
     const resultados = await Promise.allSettled([
         getMyBlog(),
         getDashboardStats(),
-        getRecentPosts()
+        getRecentPosts(),
+        getRecentComments()
     ]);
 
-    const [blogResultado, statsResultado, postsResultado] = resultados;
+    const [blogResultado, statsResultado, postsResultado, commentsResultado] = resultados;
 
     // Si no se pudo consultar el blog, no mostrar datos parciales.
     if (blogResultado.status === "rejected") {
@@ -484,6 +670,37 @@ async function iniciarDashboard() {
             cargarPublicaciones
         );
     }
+
+
+    // Mostrar comentarios recientes
+    if (commentsResultado.status === "fulfilled") {
+
+        const comentarios = commentsResultado.value.data;
+
+        if (Array.isArray(comentarios)) {
+
+            mostrarComentarios(comentarios);
+
+        } else {
+
+            console.error(
+                "La respuesta de comentarios no tiene el formato esperado:",
+                commentsResultado.value
+            );
+
+            mostrarErrorComentarios();
+        }
+
+    } else {
+
+        console.error(
+            "Error cargando comentarios:",
+            commentsResultado.reason
+        );
+
+        mostrarErrorComentarios();
+    }
+
 }
 
 iniciarDashboard();

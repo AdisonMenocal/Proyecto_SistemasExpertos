@@ -152,7 +152,7 @@ function actualizarContadores(estadisticas) {
 }
 
 /* Cargar publicaciones según la pestaña y página */
-async function cargarPublicaciones() {
+async function cargarPublicaciones({ limpiarAlerta = true } = {}) {
     if (cargando) return;
 
     cargando = true;
@@ -167,7 +167,9 @@ async function cargarPublicaciones() {
 
     paginacion.innerHTML = "";
     informacionPaginacion.textContent = "";
-    ocultarAlerta();
+    if (limpiarAlerta) {
+        ocultarAlerta();
+    }
 
     try {
         const estado = filtroActual === "todos"
@@ -194,6 +196,7 @@ async function cargarPublicaciones() {
 
         actualizarContadores(respuestaEstadisticas.data || {});
         mostrarPublicaciones();
+        return true;
 
     } catch (error) {
         console.error("Error cargando publicaciones:", error);
@@ -216,6 +219,7 @@ async function cargarPublicaciones() {
             error.message || "Error al cargar las publicaciones.",
             "danger"
         );
+        return false;
 
     } finally {
         cargando = false;
@@ -331,7 +335,7 @@ function mostrarAcciones(publicacion, estado) {
         acciones += `
             <a
                 href="new-post.html?id=${encodeURIComponent(publicacion.id)}"
-                class="post-action"
+                class="post-action post-action-edit"
             >
                 Editar
             </a>
@@ -362,14 +366,29 @@ function mostrarAcciones(publicacion, estado) {
         acciones += `
             <a
                 href="new-post.html?id=${encodeURIComponent(publicacion.id)}"
-                class="post-action"
+                class="post-action post-action-edit"
             >
                 Editar
             </a>
 
+            ${
+                publicacion.ocultoPorAdmin !== true && publicacion.slug
+                    ? `
+                        <a
+                            href="../../articulo.html?slug=${encodeURIComponent(publicacion.slug)}"
+                            class="post-action post-action-view"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Ver
+                        </a>
+                    `
+                    : ""
+            }
+
             <button
                 type="button"
-                class="post-action"
+                class="post-action post-action-unpublish"
                 data-accion="despublicar"
                 data-id="${id}"
             >
@@ -523,16 +542,20 @@ async function ejecutarAccion(accion, id) {
 
         await operacion();
 
-        mostrarAlerta(
-            accion === "publicar"
-                ? "La publicación se publicó correctamente."
-                : accion === "despublicar"
-                    ? "La publicación se despublicó correctamente."
-                    : "La publicación se restauró como borrador.",
-            "success"
-        );
+        const recargaCorrecta = await cargarPublicaciones({
+            limpiarAlerta: false
+        });
 
-        await cargarPublicaciones();
+        if (recargaCorrecta) {
+            mostrarAlerta(
+                accion === "publicar"
+                    ? "La publicación se publicó correctamente."
+                    : accion === "despublicar"
+                        ? "La publicación se despublicó correctamente."
+                        : "La publicación se restauró como borrador.",
+                "success"
+            );
+        }
 
     } catch (error) {
         console.error("Error ejecutando operación:", error);
@@ -573,12 +596,16 @@ botonConfirmarArchivo.addEventListener("click", async () => {
         modalArchivo.hide();
         publicacionPendienteArchivar = null;
 
-        mostrarAlerta(
-            "La publicación se archivó correctamente.",
-            "success"
-        );
+        const recargaCorrecta = await cargarPublicaciones({
+            limpiarAlerta: false
+        });
 
-        await cargarPublicaciones();
+        if (recargaCorrecta) {
+            mostrarAlerta(
+                "La publicación se archivó correctamente.",
+                "success"
+            );
+        }
 
     } catch (error) {
         console.error("Error al archivar la publicación:", error);
