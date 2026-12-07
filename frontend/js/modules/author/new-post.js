@@ -55,6 +55,7 @@ const editorAlert = document.getElementById("editorAlert");
 const btnGuardarBorrador = document.getElementById("btnGuardarBorrador");
 const btnPublicar = document.getElementById("btnPublicar");
 const btnVistaPrevia = document.getElementById("btnVistaPrevia");
+const btnVerPublicado = document.getElementById("btnVerPublicado");
 
 /* Modal de vista previa */
 const modalVistaPreviaElemento = document.getElementById("modalVistaPrevia");
@@ -165,6 +166,26 @@ function actualizarEstadoVisual(estado) {
 
     btnPublicar.textContent =
         estado === "publicado" ? "Actualizar publicación" : "Publicar";
+
+    // Mostrar la acción correspondiente al estado de la publicación
+    const estaPublicado = estado === "publicado";
+    const slug = publicacionActual?.slug;
+
+    // La vista previa solo aparece cuando no está publicada
+    btnVistaPrevia.classList.toggle("d-none", estaPublicado);
+
+    // El enlace público solo aparece cuando está publicada y tiene slug
+    if (estaPublicado && slug) {
+
+        btnVerPublicado.href =
+            `../../articulo.html?slug=${encodeURIComponent(slug)}`;
+
+        btnVerPublicado.classList.remove("d-none");
+
+    } else {
+
+        btnVerPublicado.classList.add("d-none");
+    }
 }
 
 /* Mostrar slug devuelto por el servidor */

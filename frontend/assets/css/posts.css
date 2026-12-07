@@ -250,82 +250,136 @@
 }
 
 
-/* ACCIONES */
 
-.actions-heading {
-    text-align: center;
-}
-
-
-/* Contenedor de acciones */
+/* =========================================
+   ACCIONES DE PUBLICACIONES
+========================================= */
 
 .post-actions {
     display: flex;
     align-items: center;
     justify-content: center;
-
     flex-wrap: wrap;
-    gap: 8px;
-
+    gap: 7px;
     min-width: 190px;
 }
 
+/* ESTILO BASE */
 
-/* Botones de acción */
+.post-actions .post-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-.post-action {
-    border: none;
-    background: transparent;
+    padding: 7px 11px;
 
-    color: var(--blue);
-
-    font-size: 12px;
-    text-decoration: none;
-
-    padding: 5px 7px;
-
-    transition: var(--transition);
-}
-
-
-/* Hover */
-
-.post-action:hover {
-    color: var(--blue-hover);
-    text-decoration: underline;
-}
-
-
-/* Publicar */
-
-.post-action-publish {
-    color: var(--blue);
-}
-
-
-/* Restaurar */
-
-.post-action-restore {
-    color: var(--blue);
-}
-
-
-/* Eliminar */
-
-.post-action-danger {
-    background: var(--red);
-    color: var(--white);
-
+    border: 1px solid transparent;
     border-radius: 7px;
 
-    padding: 7px 12px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    box-shadow: none;
+
+    transition: all 0.2s ease;
 }
 
-.post-action-danger:hover {
-    background: #ad3026;
-    color: var(--white);
-    text-decoration: none;
+/* EDITAR - Azul institucional */
+
+.post-actions .post-action-edit {
+    background: #3945D8;
+    color: #ffffff;
+    border-color: #3945D8;
 }
+
+.post-actions .post-action-edit:hover {
+    background: #292FAE;
+    border-color: #292FAE;
+    color: #ffffff;
+}
+
+/* VER - Gris azulado */
+
+.post-actions .post-action-view {
+    background: #596579;
+    color: #ffffff;
+    border-color: #596579;
+}
+
+.post-actions .post-action-view:hover {
+    background: #414C5E;
+    border-color: #414C5E;
+    color: #ffffff;
+}
+
+/* PUBLICAR - Verde */
+
+.post-actions .post-action-publish {
+    background: #36845B;
+    color: #ffffff;
+    border-color: #36845B;
+}
+
+.post-actions .post-action-publish:hover {
+    background: #286844;
+    border-color: #286844;
+    color: #ffffff;
+}
+
+/* DESPUBLICAR - Ámbar */
+
+.post-actions .post-action-unpublish {
+    background: #B77925;
+    color: #ffffff;
+    border-color: #B77925;
+}
+
+.post-actions .post-action-unpublish:hover {
+    background: #945D19;
+    border-color: #945D19;
+    color: #ffffff;
+}
+
+/* ARCHIVAR - Terracota */
+
+.post-actions .post-action-danger {
+    background: #B9473D;
+    color: #ffffff;
+    border-color: #B9473D;
+}
+
+.post-actions .post-action-danger:hover {
+    background: #96372F;
+    border-color: #96372F;
+    color: #ffffff;
+}
+
+/* RESTAURAR - Verde petróleo */
+
+.post-actions .post-action-restore {
+    background: #557B70;
+    color: #ffffff;
+    border-color: #557B70;
+}
+
+.post-actions .post-action-restore:hover {
+    background: #3D6258;
+    border-color: #3D6258;
+    color: #ffffff;
+}
+
+/* ACCESIBILIDAD */
+
+.post-actions .post-action:focus-visible {
+    outline: 3px solid rgba(57, 69, 216, 0.25);
+    outline-offset: 3px;
+}
+
 
 
 /* ESTADO DE PUBLICACIÓN */

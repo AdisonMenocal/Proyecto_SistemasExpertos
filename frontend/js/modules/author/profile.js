@@ -112,11 +112,19 @@ avatarPreview.addEventListener("error", () => {
 
 function actualizarEnlacePerfilPublico(username) {
 
-    // La ruta HTML pública todavía no está definida.
-    enlacePerfilPublico.removeAttribute("href");
+    if (!username) {
+        enlacePerfilPublico.removeAttribute("href");
+        enlacePerfilPublico.classList.add("disabled");
+        enlacePerfilPublico.setAttribute("aria-disabled", "true");
+        return;
+    }
 
-    enlacePerfilPublico.classList.add("disabled");
-    enlacePerfilPublico.setAttribute("aria-disabled", "true");
+    const rutaPerfil = `../../autor.html?username=${encodeURIComponent(username)}`;
+
+    enlacePerfilPublico.href = rutaPerfil;
+
+    enlacePerfilPublico.classList.remove("disabled");
+    enlacePerfilPublico.removeAttribute("aria-disabled");
 }
 
 /* CARGAR PERFIL DESDE LA API */
