@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -7,16 +6,145 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Administración | Blog de Expertos</title>
+    <meta name="description" content="Panel de administración de Blog de Expertos.">
+
+    <!-- Tipografías originales -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..700,0..100,0..1&display=swap">
+
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400&display=swap">
 
     <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 
-    <!-- Estilos generales -->
+    <!-- Design System original -->
+    <link rel="stylesheet" href="../../css/tokens.css">
+    <link rel="stylesheet" href="../../css/estilos.css">
+
+    <!-- Estilos del panel -->
     <link rel="stylesheet" href="../../assets/css/dashboard.css">
+    <link rel="stylesheet" href="../../assets/css/admin.css">
 </head>
 
 <body>
+
+    <!-- NAVBAR PRINCIPAL -->
+    <header id="encabezado">
+
+        <nav class="navbar navbar-expand-xl navbar-tintero"
+             aria-label="Principal">
+
+            <div class="contenedor-ancho d-flex flex-wrap flex-xl-nowrap
+                        align-items-center justify-content-between">
+
+                <!-- LOGO -->
+                <a class="navbar-brand logo" href="../../index.html">
+
+                    <span class="logo__punto" aria-hidden="true"></span>
+
+                    <span class="logo__texto">
+                        Blog de Expertos
+                    </span>
+
+                </a>
+
+                <!-- MENÚ HAMBURGUESA -->
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#menu-principal"
+                        aria-controls="menu-principal"
+                        aria-expanded="false"
+                        aria-label="Abrir menú">
+
+                    <span class="hamburguesa" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+
+                </button>
+
+                <!-- CONTENIDO DE LA NAVBAR -->
+                <div class="collapse navbar-collapse"
+                     id="menu-principal">
+
+                    <!-- ENLACES -->
+                    <ul class="navbar-tintero__enlaces">
+
+                        <li>
+                            <a class="navbar-tintero__enlace"
+                               href="../../index.html">
+                                Inicio
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="navbar-tintero__enlace"
+                               href="../../explorar.html">
+                                Explorar
+                            </a>
+                        </li>
+
+                        <li>
+                            <a class="navbar-tintero__enlace"
+                               href="../../explorar.html#filtros">
+                                Categorías
+                            </a>
+                        </li>
+
+                    </ul>
+
+                    
+
+                    <!-- ACCIONES DEL ADMINISTRADOR -->
+                    <div class="navbar-tintero__acciones">
+
+                        <div class="navbar-grupo">
+
+                            <a href="../../pages/author/my-blog.html"
+                                class="boton boton--primario">
+                                Escribir
+                            </a>
+
+                            <!-- PERFIL -->
+                            <a class="navbar-tintero__perfil"
+                               href="#"
+                               data-perfil
+                               aria-label="Mi perfil">
+
+                                <span class="avatar">
+                                    AD
+                                </span>
+
+                            </a>
+
+                            <!-- CERRAR SESIÓN -->
+                            <button type="button"
+                                    class="boton boton--fantasma"
+                                    data-salir>
+                                Salir
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
 
     <main class="container-fluid px-4 py-4">
 
@@ -44,10 +172,8 @@
         </div>
 
 
-        <!-- ================================= -->
         <!-- TARJETAS DE RESUMEN -->
         <!-- SIEMPRE VISIBLES -->
-        <!-- ================================= -->
 
         <section class="stats-grid mb-4">
 
@@ -94,9 +220,7 @@
         </section>
 
 
-        <!-- ================================= -->
         <!-- CINCO PESTAÑAS DE ADMINISTRACIÓN -->
-        <!-- ================================= -->
 
         <ul class="nav nav-tabs mb-4"
             id="admin-tabs"
@@ -160,16 +284,14 @@
         </ul>
 
 
-        <!-- ================================= -->
         <!-- CONTENIDO DE LAS PESTAÑAS -->
-        <!-- ================================= -->
 
         <div class="tab-content" id="admin-tab-content">
 
 
-            <!-- ================================= -->
+
             <!-- USUARIOS -->
-            <!-- ================================= -->
+
 
             <section class="tab-pane fade show active"
                      id="section-users"
@@ -250,9 +372,9 @@
             </section>
 
 
-            <!-- ================================= -->
+
             <!-- BLOGS -->
-            <!-- ================================= -->
+
 
             <section class="tab-pane fade"
                      id="section-blogs"
@@ -317,9 +439,9 @@
             </section>
 
 
-            <!-- ================================= -->
+
             <!-- CATEGORÍAS -->
-            <!-- ================================= -->
+
 
             <section class="tab-pane fade"
                      id="section-categories"
@@ -381,9 +503,9 @@
             </section>
 
 
-            <!-- ================================= -->
+
             <!-- MODERACIÓN DE PUBLICACIONES -->
-            <!-- ================================= -->
+
 
             <section class="tab-pane fade"
                      id="section-moderation"
@@ -453,9 +575,9 @@
             </section>
 
 
-            <!-- ================================= -->
+
             <!-- COMENTARIOS -->
-            <!-- ================================= -->
+
 
             <section class="tab-pane fade"
                      id="section-comments"
@@ -528,10 +650,7 @@
 
     </main>
 
-
-    <!-- ================================= -->
     <!-- MODAL CREAR / EDITAR CATEGORÍA -->
-    <!-- ================================= -->
 
     <div class="modal fade"
          id="category-modal"
@@ -620,10 +739,7 @@
 
     </div>
 
-
-    <!-- ================================= -->
     <!-- MODAL DE CONFIRMACIÓN -->
-    <!-- ================================= -->
 
     <div class="modal fade"
          id="admin-confirm-modal"
@@ -679,10 +795,9 @@
     <!-- SCRIPTS -->
 
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
-    </script>
-
+    <script type="module" src="../../js/modules/admin/admin-navbar.js"></script>
     <script type="module" src="../../js/modules/admin/admin.js"></script>
 
 </body>
