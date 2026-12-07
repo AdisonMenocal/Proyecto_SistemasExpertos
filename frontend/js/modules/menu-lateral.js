@@ -13,7 +13,10 @@ export function renderSidebar(user, tieneBlog = true) {
 
     const filteredItems = menuItems.filter(item => {
 
-        const tienePermiso = item.roles.includes(role);
+        // El administrador también puede utilizar las opciones del autor.
+        const tienePermiso =
+            item.roles.includes(role) ||
+            (role === "admin" && item.roles.includes("autor"));
 
         const cumpleRequisitoBlog =
             !item.requiereBlog || tieneBlog;

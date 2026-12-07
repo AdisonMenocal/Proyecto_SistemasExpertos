@@ -56,28 +56,59 @@ document.querySelectorAll("[data-toggle-password]").forEach(button => {
   });
 });
 
+
 form.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (submitting) return;
-  clearMessage();
-  if (!validateForm()) {
-    form.querySelector(".is-invalid")?.focus();
-    return;
-  }
-  submitting = true;
-  setProcessing(true);
-  try {
-    const responseData = await loginUser({
-      correo: emailInput.value.trim().toLowerCase(),
-      password: passwordInput.value
-    });
-    const token = responseData.token ?? responseData.data?.token;
-    saveToken(token, responseData.data?.usuario);
-    // Ajustar si el dashboard tiene otra ruta.
-    window.location.href = "./author/dashboard.html";
-  } catch (error) {
-    showMessage(error.message || "No se pudo iniciar sesión.");
-    submitting = false;
-    setProcessing(false);
-  }
+    event.preventDefault();
+
+    if (submitting) return;
+
+    clearMessage();
+
+    if (!validateForm()) {
+        form.querySelector(".is-invalid")?.focus();
+        return;
+    }
+
+    submitting = true;
+    setProcessing(true);
+
+    try {
+        const responseData = await loginUser({
+            correo: emailInput.value.trim().toLowerCase(),
+            password: passwordInput.value
+        });
+
+        // Obtener los datos de autenticación.
+        const data = responseData.data ?? responseData;
+
+        const token = data.token;
+        const usuario = data.usuario;
+
+        if (!token || !usuario) {
+            throw new Error(
+                "La respuesta del servidor no contiene los datos de sesión."
+            );
+        }
+
+        // Guardar token y usuario.
+        saveToken(token, usuario);
+
+        // Redirigir según el rol.
+        if (usuario.rol === "admin") {
+            window.location.href = "./admin/admin.html";
+
+        } else if (usuario.rol === "autor") {
+            window.location.href = "./author/dashboard.html";
+
+        } else {
+            throw new Error("El usuario tiene un rol no reconocido.");
+        }
+
+    } catch (error) {
+        showMessage(error.message || "No se pudo iniciar sesión.");
+
+        submitting = false;
+        setProcessing(false);
+    }
 });
+
