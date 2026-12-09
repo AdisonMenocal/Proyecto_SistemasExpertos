@@ -8,9 +8,18 @@ const AppError = require('../utils/AppError');
 const verificarPropiedad = require('../utils/verificarPropiedad');
 const { leerPaginacion, crearPaginacion } = require('../utils/paginacion');
 const { buscarPublicacionPublica } = require('./post.service');
+const { crearRegexSinTildes, filtroNombreOUsername } = require('../utils/busqueda');
 
 const ESTADOS = ['visible', 'oculto'];
 const MAX_TEXTO = 1000;
+
+// lee un filtro de la dirección como texto; si llega repetido (?a=1&a=2 → lista) se ignora
+const textoDeFiltro = (valor) => {
+    if (typeof valor === 'string') {
+        return valor.trim();
+    }
+    return '';
+};
 
 // datos que se piden junto al comentario (solo los de CONTRATO.md §4.8)
 const POBLAR_AUTOR = { path: 'autor', select: 'nombre username avatar' };
@@ -212,18 +221,40 @@ const listarMisComentarios = async (consulta, usuario) => {
 };
 
 // GET /api/admin/comments · igual que /me/comments pero de TODOS los artículos (solo admin)
+// M12: además ?buscar= (texto del comentario), ?autor= (quien comentó) y ?publicacion= (título), sin tildes
 const listarComentariosAdmin = async (consulta) => {
-    let estadoPedido;
-    if (consulta) {
-        estadoPedido = consulta.estado;
-    }
-    const estado = leerEstado(estadoPedido);
+    //destructuracion de objetos
+    const { estado, buscar, autor, publicacion } = consulta || {};
 
     const filtro = {};
-    if (estado) {
-        filtro.estado = estado;
+    const estadoLeido = leerEstado(estado);
+    if (estadoLeido) {
+        filtro.estado = estadoLeido;
     }
 
+    //texto del comentario, sin importar mayúsculas ni tildes
+    const textoBuscar = textoDeFiltro(buscar);
+    if (textoBuscar) {
+        filtro.texto = crearRegexSinTildes(textoBuscar);
+    }
+
+    //quien comentó, por nombre o username, parcial (activos o no: el admin ve todo)
+    const filtroAutor = filtroNombreOUsername(textoDeFiltro(autor));
+    if (filtroAutor) {
+        //consulta a la base de datos
+        const autoresEncontrados = await User.distinct('_id', filtroAutor);
+        filtro.autor = { $in: autoresEncontrados };
+    }
+
+    //título de la publicación, parcial
+    const textoPublicacion = textoDeFiltro(publicacion);
+    if (textoPublicacion) {
+        //consulta a la base de datos
+        const publicacionesEncontradas = await Post.distinct('_id', { titulo: crearRegexSinTildes(textoPublicacion) });
+        filtro.publicacion = { $in: publicacionesEncontradas };
+    }
+
+    //sin coincidencias, $in: [] no encuentra nada → lista vacía (no es error)
     const resultado = await listarPaginado(filtro, consulta, true);
     return resultado;
 };

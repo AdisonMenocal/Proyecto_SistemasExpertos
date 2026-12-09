@@ -10,6 +10,7 @@ const verificarPropiedad = require('../utils/verificarPropiedad');
 const { crearSlug, crearSlugUnico } = require('../utils/slug');
 const { leerPaginacion, crearPaginacion } = require('../utils/paginacion');
 const { normalizarEtiquetas } = require('../models/comun');
+const { crearRegexSinTildes, filtroNombreOUsername } = require('../utils/busqueda');
 
 const MAX_ETIQUETAS = 8;
 const ESTADOS = ['borrador', 'publicado', 'archivado'];
@@ -241,9 +242,6 @@ const buscarPublicacionPublica = async (id) => {
     }
     return publicacion;
 };
-
-// seguridad: ?buscar=node.js busca el punto literal (no como comodín de la expresión regular)
-const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // lee un parámetro de la dirección como texto; si llega repetido (?a=1&a=2 → lista) se ignora
 const textoDeConsulta = (valor) => {
@@ -570,10 +568,22 @@ const listarPublicaciones = async (consulta) => {
     //RN-07, RN-08, RN-16, RN-18
     const filtro = await filtroPublico();
 
-    //búsqueda por título, sin importar mayúsculas
-    const textoBuscar = textoDeConsulta(buscar).slice(0, 100);
+    //M2 y M3: busca en el título O en el autor (nombre o username), sin importar mayúsculas ni tildes
+    const textoBuscar = textoDeConsulta(buscar);
     if (textoBuscar) {
-        filtro.titulo = { $regex: escaparRegex(textoBuscar), $options: 'i' };
+        const condiciones = [{ titulo: crearRegexSinTildes(textoBuscar) }];
+
+        //consulta a la base de datos: autores activos que coinciden con el texto
+        const filtroAutores = filtroNombreOUsername(textoBuscar);
+        if (filtroAutores) {
+            filtroAutores.activo = true;
+            const autoresQueCoinciden = await User.distinct('_id', filtroAutores);
+            if (autoresQueCoinciden.length > 0) {
+                condiciones.push({ autor: { $in: autoresQueCoinciden } });
+            }
+        }
+
+        filtro.$or = condiciones;
     }
 
     //RN-12: etiqueta normalizada igual que al guardar ("Node JS" → "node-js")
@@ -596,14 +606,16 @@ const listarPublicaciones = async (consulta) => {
         filtro.categoria = categoriaEncontrada._id;
     }
 
-    //autor por username (activo): reemplaza el $nin del filtro público sin riesgo
-    const textoAutor = textoDeConsulta(autor).toLowerCase();
-    if (textoAutor) {
-        const autorEncontrado = await User.findOne({ username: textoAutor, activo: true }).select('_id');
-        if (!autorEncontrado) {
+    //M3: autor por nombre o username, parcial, sin tildes y con o sin @ («ana» → todas las Anas)
+    //solo autores activos: reemplaza el $nin del filtro público sin riesgo
+    const filtroAutor = filtroNombreOUsername(textoDeConsulta(autor));
+    if (filtroAutor) {
+        filtroAutor.activo = true;
+        const autoresEncontrados = await User.distinct('_id', filtroAutor);
+        if (autoresEncontrados.length === 0) {
             return { publicaciones: [], paginacion: crearPaginacion(pagina, limite, 0) };
         }
-        filtro.autor = autorEncontrado._id;
+        filtro.autor = { $in: autoresEncontrados };
     }
 
     //blog por slug (activo): reemplaza el $nin del filtro público sin riesgo

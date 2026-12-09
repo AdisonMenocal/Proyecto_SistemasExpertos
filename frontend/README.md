@@ -1,291 +1,124 @@
-# Frontend — Tintero
+# Frontend — Blog de Expertos
 
-Sitio web en HTML, Bootstrap 5 y JavaScript (módulos), con el Design System del Figma
-«CMS Blogs Multiusuario – UI/UX (Tintero)».
+**Una sola página** (`index.html`) con secciones, en HTML, CSS, Bootstrap 5.3, Bootstrap Icons y JavaScript
+vanilla con el **estilo de clase**: scripts normales (sin módulos), `function`, `document.getElementById`,
+un `xxxBackend()` por ruta de la API y listas con plantillas en un `for...of`. El diseño sigue el Design System
+del Figma «CMS Blogs Multiusuario – UI/UX».
 
-## Cómo abrirlo: con Live Server
+## Cómo abrirlo
 
-Los scripts son **módulos de JavaScript** (`type="module"`) y leen los mocks con `fetch`.
-**No funcionan abriendo el archivo con doble clic** (`file://`): el navegador los bloquea por seguridad.
+1. Enciende el backend: `cd backend` → `npm run dev` (escucha en `http://localhost:3000`).
+2. En VS Code, con la extensión **Live Server**: clic derecho sobre `frontend/index.html` → **Open with Live Server**.
+3. Se abre algo como `http://127.0.0.1:5500/frontend/index.html#/`.
 
-1. En VS Code instala la extensión **Live Server** (de Ritwick Dey).
-2. Abre la carpeta del proyecto en VS Code.
-3. Clic derecho sobre `frontend/index.html` → **Open with Live Server**.
-4. Se abre en el navegador, algo como `http://127.0.0.1:5500/frontend/index.html`.
+La dirección de la API está en un solo lugar: `API_URL` de `js/config.js`.
+Con el backend apagado, cada lista muestra «No se pudo conectar con el servidor» y un botón «Reintentar».
 
-Otras páginas útiles:
-- `frontend/guia-componentes.html`: todos los componentes del Design System, con los grupos de la navbar para probar.
-- `frontend/plantilla.html`: la plantilla vacía para crear páginas nuevas.
+Cuentas para probar: las del seed (ver el `README.md` de la raíz, sección «Datos de prueba»).
 
-## Estructura
+## Direcciones (todo cambia con `#`, sin recargar)
 
-```
-frontend/
-├── index.html              Inicio
-├── explorar.html           Explorar: búsqueda y filtros (los filtros viven en la dirección)
-├── articulo.html           Detalle del artículo: articulo.html?slug=<slug>
-├── blog.html               Blog público: blog.html?slug=<slug> (pestañas por categoría y búsqueda en la dirección)
-├── autor.html              Perfil público del autor: autor.html?username=<username>
-├── plantilla.html          Plantilla vacía: cópiala para crear una página nueva
-├── guia-componentes.html   Muestra de todos los componentes
-├── css/
-│   ├── tokens.css          Variables del Design System (colores, tipografía, espaciado, radios)
-│   ├── estilos.css         Componentes + ajustes de Bootstrap
-│   └── paginas/            Estilos propios de cada página (inicio.css…)
-├── js/
-│   ├── core/               Scripts comunes
-│   │   ├── api.js          Cliente API único: pedir(), modo simulado, sesión y manejo del 401
-│   │   ├── ui.js           Estados de pantalla: mostrarCarga, mostrarVacio, mostrarError, mostrarAviso…
-│   │   ├── layout.js       Navbar (3 grupos) y footer: montarLayout(), mostrarGrupoNavbar()
-│   │   ├── componentes.js  tarjetaArticulo, tag, avatar, insigniaEstado, alerta
-│   │   ├── formularios.js  Errores en campos: marcarErrorCampo, mostrarErroresDeValidacion…
-│   │   ├── rutas.js        Direcciones de todas las páginas
-│   │   └── utils.js        escaparHTML, urlSegura, formatearFecha, iniciales, minutos de lectura
-│   ├── auth/               Login, registro, perfil
-│   ├── blogs/              Blog público y perfil del autor (blog.js, autor.js, listado.js compartido)
-│   ├── posts/              Inicio, explorar, detalle, editor (inicio.js, explorar.js, articulo.js, reacciones.js, mas-del-blog.js)
-│   ├── comments/           Comentarios del detalle (comentarios.js) y moderación
-│   └── admin/              Panel de administración
-├── img/                    Imágenes del sitio (favicon.svg)
-└── mocks/                  Respuestas falsas de la API (se borra el 5 de diciembre)
-```
+Los enlaces internos son `href="#/..."`. «Atrás» y «adelante» cambian de sección, F5 mantiene la sección y sus filtros,
+y nunca se abre otra pestaña. Las redirecciones del código (login correcto, sin permiso, cerrar sesión) usan
+`location.replace`, para que «atrás» no regrese a una pantalla que ya no aplica.
 
-## Crear una página nueva
+| Dirección | Sección (`id` en `index.html`) | Script | Acceso |
+|---|---|---|---|
+| `#/` | `seccion-inicio` | `secciones/inicio.js` | público |
+| `#/explorar?buscar=&categoria=&etiqueta=&autor=&pagina=` | `seccion-explorar` | `secciones/explorar.js` | público |
+| `#/articulo/<slug>` | `seccion-articulo` | `secciones/articulo.js` | público |
+| `#/blog/<slug>?categoria=&buscar=&pagina=` | `seccion-blog` | `secciones/blog.js` | público |
+| `#/autor/<username>?pagina=` | `seccion-autor` | `secciones/autor.js` | público |
+| `#/login?volver=<dirección>` · `#/registro` | `seccion-login` · `seccion-registro` | `secciones/login.js` · `registro.js` | solo **sin** sesión (con sesión → `#/panel`) |
+| `#/panel` · `/publicaciones` · `/editor` · `/editor/<id>` · `/comentarios` · `/mi-blog` · `/perfil` | `seccion-panel` → `panel-…` | `secciones/panel*.js` | **con** sesión |
+| `#/admin` · `/usuarios` · `/blogs` · `/categorias` · `/publicaciones` · `/comentarios` | `seccion-admin` → `admin-…` | `secciones/admin*.js` | sesión **y** rol `admin` |
+| cualquier otra | `seccion-no-encontrado` | — | — |
 
-1. Copia `plantilla.html` y cámbiale el nombre (por ejemplo `login.html`).
-2. Cambia el `<title>`.
-3. Pon tu contenido dentro de `<main id="contenido">`.
-4. Crea tu script en la carpeta de tu módulo (por ejemplo `js/auth/login.js`) y llama primero a `montarLayout()`:
-   ```js
-   import { montarLayout } from '../core/layout.js';
-   montarLayout('');   // 'inicio' | 'explorar' | 'categorias' marca el enlace activo
-   ```
-5. Cambia el `<script type="module">` del final por `<script type="module" src="js/auth/login.js"></script>`.
+Sin sesión, una dirección privada manda a `#/login` (la sección nunca se muestra). Un autor que entra a `#/admin`
+va a `#/panel` con el aviso «Sin permiso». Si el backend responde 401 con una sesión guardada, la sesión se cierra sola.
 
-## Design System
+## Archivos y orden de los scripts
 
-- **Variables** en `css/tokens.css`, con los mismos nombres que el Figma: `--brand-primary`, `--neutral-paper`,
-  `--status-danger`, `--space-16`, `--radius-md`… Tipografía como atajos: `font: var(--heading-h1);`
-- **Bootstrap** ya usa esos colores: `btn-primary`, `btn-danger`, `form-control`, enlaces y foco.
-- **Componentes** (clases en `css/estilos.css`):
+Los scripts son **normales** (`<script src>`, sin `type="module"`): todo lo que declaran es global, por eso
+**se cargan en este orden** al final de `index.html` y cada sección usa un prefijo propio en sus nombres
+(`explorarLista`, `blogBuscar`, `cargarAdminUsuarios`…). Dos `const` con el mismo nombre romperían la página.
 
-| Componente | Clases |
-|---|---|
-| Botón | `boton boton--primario` · `--secundario` · `--fantasma` · `--peligro` (estados hover, disabled y foco incluidos) |
-| Insignia de estado | `insignia insignia--borrador` · `--publicado` · `--archivado` · `--oculto` · `--visible` |
-| Alerta | `alerta alerta--exito` · `--error` · `--info` · `--advertencia` (flotante con `mostrarAviso()`) |
-| Campo | `campo` > `campo__etiqueta` + `campo__control` + `campo__ayuda`; con error: `campo--error` |
-| Tarjeta de artículo | `tarjetaArticulo(publicacion)` (ver abajo) |
-| Paginador | `paginador(paginacion)` + `activarPaginador(contenedor, recargar)` (ver abajo) |
-| Estados de una vista | `mostrarCarga()`, `mostrarVacio()`, `mostrarError()` (en `core/ui.js`) |
-| Tag, avatar | `tag(texto, href)`, `avatar(usuario, 'sm' \| 'md' \| 'lg')` |
-
-- **Íconos**: Lucide (los del Design System), con clases `icon-…`: `<i class="icon-search"></i>`.
-  Lista: https://lucide.dev/icons
-
-## Navbar: tres grupos de enlaces
-
-| Grupo | Enlaces |
-|---|---|
-| `visitante` | Ingresar · Crear cuenta |
-| `sesion` | Dashboard · Escribir · avatar · Salir |
-| `admin` | Administración |
-
-```js
-import { mostrarGrupoNavbar, actualizarNavbar } from '../core/layout.js';
-mostrarGrupoNavbar('admin', true);   // muestra u oculta un grupo
-actualizarNavbar();                  // los pone solos según la sesión guardada
-```
-
-## Cliente API
-
-Ninguna página llama a `fetch` por su cuenta: todo pasa por `js/core/api.js`.
-
-- **Dirección base**: `API_BASE` (un solo lugar).
-- **`pedir(ruta, { metodo, parametros, cuerpo })`**: agrega `Content-Type: application/json` cuando hay datos y
-  `Authorization: Bearer <token>` si hay sesión. Devuelve `{ ok, mensaje, data, paginacion }`.
-- **Errores**: siempre lanza un `ErrorApi` con `status` (código HTTP), `codigo` y `message`:
-  - Servidor apagado o sin internet → `status 0`, mensaje «No se pudo conectar con el servidor. Intenta de nuevo.»
-  - El servidor responde con error → el `mensaje` y el `codigo` del contrato (`VALIDACION`, `NO_AUTENTICADO`…), y `campos` si es 400.
-- **401**: `manejarNoAutenticado(error)` borra la sesión y manda al login. `exigirSesion()` hace lo mismo al entrar a una página privada sin token.
-- Ya hay funciones listas por recurso: `listarPublicaciones`, `obtenerPublicacion`, `listarCategorias`, `obtenerBlog`,
-  `obtenerPerfil`, `listarComentarios`, `comentar`, `obtenerReacciones`, `alternarMeGusta`. Para otras rutas usa `pedir()`.
-
-## Tarjeta de artículo y paginador
-
-Se usan en Inicio, Explorar, Blog público y Perfil de autor. Están en `js/core/componentes.js`
-y se ven funcionando en `guia-componentes.html`.
-
-### `tarjetaArticulo(publicacion)`
-
-Recibe un artículo del listado de la API (CONTRATO 4.6) y devuelve el HTML de la tarjeta:
-
-| Parte | De dónde sale |
-|---|---|
-| Portada | `portada`, con texto alternativo «Portada de «título»». Si no hay portada **o la imagen no carga**, queda el fondo de color `--brand-primary-soft` |
-| Categoría | `categoria.nombre` |
-| Título | `titulo`, enlazado a `articulo.html?slug=…` |
-| Resumen | `resumen` |
-| Autor | foto (`autor.avatar`, o sus iniciales) y `autor.nombre`, enlazados a `autor.html?username=…` |
-| Fecha | `fechaPublicacion` en español: «10 nov 2026» (en celular, «10 nov») |
-
-Todo el texto pasa por `escaparHTML()`: un título como `<b>Hola</b>` se ve tal cual, como texto.
-
-```js
-import { tarjetaArticulo } from '../core/componentes.js';
-
-lista.innerHTML = `<div class="row g-4">${data
-  .map((p) => `<div class="col-12 col-md-6 col-lg-4">${tarjetaArticulo(p)}</div>`)
-  .join('')}</div>`;
-```
-
-### `paginador(paginacion)` y `activarPaginador(contenedor, recargar)`
-
-`paginador()` recibe el objeto `paginacion` que manda la API (`{ pagina, totalPaginas }`) y dibuja
-**← Anterior · números · Siguiente →**. «Anterior» va deshabilitado en la página 1 y «Siguiente» en la última.
-Con una sola página no dibuja nada.
-
-`activarPaginador()` se llama **una vez** al iniciar la página. Al hacer clic en una página cambia **solo**
-`?pagina=` en la dirección (los demás filtros se quedan) y llama a tu función para recargar el listado.
-
-```js
-import { paginador, activarPaginador } from '../core/componentes.js';
-
-const zonaPaginacion = document.getElementById('paginacion');
-activarPaginador(zonaPaginacion, () => cargar());     // 1. una sola vez
-
-async function cargar() {
-  const pagina = Number(new URLSearchParams(location.search).get('pagina')) || 1;
-  const { data, paginacion } = await listarPublicaciones({ blog: slug, pagina });
-  // ... pintar las tarjetas ...
-  zonaPaginacion.innerHTML = paginador(paginacion);   // 2. cada vez que llegan datos
-}
-
-window.addEventListener('popstate', cargar);          // 3. botón Atrás del navegador
-```
-
-## «Me gusta» y comentarios en el detalle
-
-Cuando el artículo carga, `articulo.js` llama a `iniciarReacciones()` (`js/posts/reacciones.js`) y a
-`iniciarComentarios()` (`js/comments/comentarios.js`) con el `id` de la publicación.
-
-| Parte | Sin sesión | Con sesión |
+| Orden | Archivo | Qué tiene |
 |---|---|---|
-| Botón «♥ Me gusta · N» | Se ve el total; al hacer clic va al login (`?volver=` a este artículo) | Alterna y se repinta con lo que responde la API; se deshabilita mientras espera |
-| Formulario | «Inicia sesión para comentar» + botón al login | Campo con contador `0 / 1000`; al publicar se deshabilita, se limpia, sale un aviso y la lista se recarga |
-| Lista | Nombre, fecha («hace 2 h», «ayer»…) y texto **escapado**. Vacía: «Sé el primero en comentar». Error: «Reintentar». Más de 20: «Ver más comentarios» | Igual, y en **tus** comentarios aparece «Eliminar» con confirmación |
+| 1 | `bootstrap.bundle.min.js` (CDN) | modales, menú del navbar |
+| 2 | `js/config.js` | `API_URL`, claves de la sesión, tamaños de página |
+| 3 | `js/utilidades.js` | `escaparHTML`, `urlSegura`, `formatearFecha`, `quitarTildes`, `minutosDeLectura`, `armarConsulta`, `leerParametro` |
+| 4 | `js/sesion.js` | `guardarSesion`, `obtenerToken`, `obtenerUsuario`, `haySesion`, `esAdmin`, `cerrarSesion` |
+| 5 | `js/api.js` | `peticionBackend()` + **un `xxxBackend()` por ruta** de `docs/CONTRATO.md` |
+| 6 | `js/modales.js` | `mostrarMensaje(titulo, texto, tipo)`, `mostrarError(titulo, error)`, `confirmarAccion(texto, alAceptar, textoBoton, peligro)` |
+| 7 | `js/componentes.js` | `tarjetaPublicacion`, `avatarHTML`, `insigniaEstado`, `pintarPaginacion`, `estadoCargando/Vacio/Error`, errores de `campos` |
+| 8 | `js/navegacion.js` | `leerRuta`, `resolverRuta`, `navegar`, `pintarNavbar`, protección de secciones |
+| 9 | `js/secciones/*.js` | una por pantalla (público, login/registro, panel, admin) + `panel.js` y `admin.js` con lo común |
+| 10 | `js/app.js` | `iniciarApp()`: refresca el usuario con `GET /auth/me`, pinta el navbar y muestra la sección de la dirección |
 
-Al final del detalle, `iniciarMasDelBlog()` (`js/posts/mas-del-blog.js`) muestra **«Más de <blog>»**:
-hasta 3 publicaciones del mismo blog (`GET /posts?blog=<slug>&limite=4`, sin repetir la actual).
-Si el blog no tiene otras o la petición falla, la sección no aparece.
+CSS: `css/tokens.css` (variables del Figma) → `css/estilos.css` (componentes) → `css/secciones/*.css`
+(`inicio`, `explorar`, `articulo`, `perfil` para blog y autor, `autenticacion`, `panel` para panel y administración).
+Nada de estilos en línea.
 
-Si la sesión venció (401), se manda al login. Los botones «Útil» y «Me encanta» del Figma
-quedaron fuera del alcance (CONTRATO §11, punto 9).
-
-## Patrón que siguen TODAS las páginas
-
-**Carga → pedir datos → vacío o pintar → error con Reintentar.** La página de ejemplo es `js/posts/inicio.js`.
+## Cómo se escribe una sección (estilo de clase)
 
 ```js
-import { listarPublicaciones, manejarNoAutenticado } from '../core/api.js';
-import { mostrarCarga, mostrarVacio, mostrarError, mostrarAviso, escaparHTML, formatearFecha } from '../core/ui.js';
+// js/secciones/mi-seccion.js
+const miLista = document.getElementById("miLista");
 
-const lista = document.getElementById('lista');
-
-async function cargar() {
-  mostrarCarga(lista, 'Cargando publicaciones…');                 // 1. carga
-  try {
-    const { data } = await listarPublicaciones({ pagina: 1 });   // 2. pedir datos
-    if (data.length === 0) {                                     // 3. vacío
-      mostrarVacio(lista, 'Aún no hay publicaciones.');
-      return;
+// la llama navegar() al entrar a la dirección: (argumento de la dirección, parámetros ?x=)
+async function cargarMiSeccion(argumento, parametros) {
+    miLista.innerHTML = estadoCargando("Cargando…");             // 1. carga
+    try {
+        const respuesta = await obtenerPublicacionesBackend({ pagina: 1 });   // 2. pedir
+        if (respuesta.data.length === 0) {                       // 3. vacío
+            miLista.innerHTML = estadoVacio("Aún no hay nada.");
+            return;
+        }
+        let html = "";                                           // 4. pintar
+        for (const publicacion of respuesta.data) {
+            html += `<li>${escaparHTML(publicacion.titulo)}
+                         <button onclick="hacerAlgo('${escaparHTML(publicacion.id)}')"><i class="bi bi-pencil"></i></button></li>`;
+        }
+        miLista.innerHTML = html;
+    } catch (error) {
+        miLista.innerHTML = estadoError(error.message, "navegar()");   // 5. error con «Reintentar»
     }
-    // 4. pintar (¡siempre con escaparHTML!)
-    lista.innerHTML = data.map((p) =>
-      `<li>${escaparHTML(p.titulo)} · ${formatearFecha(p.fechaPublicacion)}</li>`).join('');
-  } catch (error) {
-    if (manejarNoAutenticado(error)) return;                     // 401 → al login (páginas privadas)
-    mostrarError(lista, error, cargar);                          // 5. error + «Reintentar» vuelve a llamar a cargar()
-  }
-}
-
-cargar();
-```
-
-Para acciones (guardar, publicar, comentar…) usa el aviso flotante:
-
-```js
-try {
-  await comentar(idPublicacion, texto);
-  mostrarAviso('exito', 'Comentario publicado');
-} catch (error) {
-  if (error.campos) mostrarErroresDeValidacion(formulario, error.campos);   // de core/formularios.js
-  else mostrarAviso('error', error.message);
 }
 ```
 
-| Función (`core/ui.js`) | Para qué |
+Para agregarla: su `<section id="seccion-…" class="seccion d-none">` en `index.html`, su dirección en
+`resolverRuta()` de `js/navegacion.js` (con `cargar: "cargarMiSeccion"`) y su `<script>` antes de `app.js`.
+
+### Reglas
+
+- **Seguridad:** todo texto escrito por usuarios pasa por `escaparHTML()` (o `textContent`); las URL de imágenes por
+  `urlSegura()`; el contenido de un artículo se inserta siempre como texto. El token solo viaja en `Authorization: Bearer`.
+- **Nada de `alert()`, `confirm()` ni `prompt()`:** éxitos y errores de acciones → `mostrarMensaje()`;
+  confirmaciones (archivar, desactivar, cerrar sesión) → `confirmarAccion()`. Los errores de validación van debajo de
+  cada campo (`mostrarErroresDeCampos(prefijo, error.campos)`, con ids `<prefijo>-<campo>` y `<prefijo>-<campo>-error`).
+- **Prohibido:** `import`/`export`, clases, `?.`, `??`, spread `...`, `Promise.all`, `URLSearchParams`,
+  `target="_blank"` dentro del sitio y `window.open`.
+- **Filtros en la dirección:** cambiar un filtro escribe `location.hash` (vuelve a la página 1); `navegar()` llama otra vez
+  a la sección. `soloCambiaronLosFiltros()` dice si fue solo eso (para no volver a pedir lo que ya está pintado).
+- **Íconos:** Bootstrap Icons, `<i class="bi bi-pencil" aria-hidden="true"></i>` (lista en <https://icons.getbootstrap.com>).
+  Los botones de solo ícono llevan `title` y `aria-label`.
+
+## Design System (clases de `css/estilos.css`)
+
+| Componente | Clases o función |
 |---|---|
-| `mostrarCarga(contenedor, mensaje)` | Indicador de carga |
-| `mostrarVacio(contenedor, mensaje, accion?)` | Estado vacío; `accion = { texto, href }` agrega un botón |
-| `mostrarError(contenedor, error, alReintentar)` | Error con botón «Reintentar» que vuelve a ejecutar la carga |
-| `mostrarAviso(tipo, mensaje)` | Aviso flotante: `'exito'`, `'error'`, `'info'`, `'advertencia'` |
-| `formatearFecha(iso)` | `'2026-11-10T15:30:00.000Z'` → `'10 nov 2026'` |
-| `escaparHTML(texto)` | Escapa lo que escriben los usuarios antes de meterlo en la página |
-| `mensajeDeError(error)` | Texto claro para cualquier error |
+| Botón | `boton boton--primario` · `--secundario` · `--fantasma` · `--peligro` · `--bloque` |
+| Botón de ícono (tablas) | `boton-icono` · `--exito` · `--peligro` |
+| Insignia de estado | `insignia insignia--borrador` · `--publicado` · `--archivado` · `--oculto` · `--visible` · `insigniaEstado(estado)` |
+| Campo de formulario | `campo` > `campo__etiqueta` + `campo__control` + `campo__ayuda` + `campo__error` (en rojo con `aria-invalid="true"`) |
+| Tarjeta de artículo | `tarjetaPublicacion(publicacion)`: toda la tarjeta abre el artículo y el autor abre su perfil |
+| Paginador | `pintarPaginacion(contenedor, paginacion, "nombreDeLaFuncion")` |
+| Estados de una lista | `estadoCargando()`, `estadoVacio(mensaje, { texto, enlace })`, `estadoError(mensaje, "reintentar()")` |
+| Tag y avatar | `tagHTML(texto, enlace)`, `avatarHTML(persona, "sm" \| "md" \| "lg" \| "xl")` |
 
-## Reglas para todas las páginas
+## Sesión
 
-- Pedir datos **solo** con las funciones de `js/core/api.js`. Ninguna página llama a `fetch` directo.
-- Todo texto escrito por usuarios pasa por `escaparHTML()`; las URL de imágenes, por `urlSegura()`.
-- Cada bloque con datos sigue el patrón de arriba: carga, vacío, éxito y error con «Reintentar».
-- Las direcciones de las páginas están en `js/core/rutas.js`.
-
-## Probar los estados sin backend (modo simulado)
-
-Pon `USAR_MOCKS = true` en `js/core/api.js` (y vuelve a `false` al terminar).
-
-| Dirección | Qué pasa |
-|---|---|
-| `index.html?simular=carga` | La carga tarda 10 segundos |
-| `index.html?simular=vacio` | Los listados llegan vacíos |
-| `index.html?simular=error` | Todo responde error 500 |
-| `index.html?simular=401` | Todo responde 401 (sesión vencida) |
-
-En modo simulado, `GET /posts` **sí filtra y pagina** (buscar, categoria, etiqueta, autor, blog, pagina, limite)
-con las reglas del contrato (7.4), para poder probar Explorar. Ejemplo:
-`explorar.html?categoria=programacion&etiqueta=nodejs` → solo los 2 artículos que cumplen las dos condiciones.
-
-`GET /posts/:slug` también responde según el slug: el artículo de Node.js trae su contenido completo,
-los demás de `posts.json` usan su resumen como contenido y un slug que no existe responde **404**.
-Prueba: `articulo.html?slug=no-existe` → «Artículo no encontrado».
-
-`GET /blogs/:slug` y `GET /users/:username` igual: `codigo-con-ana` / `ana_lopez` traen los datos completos
-de `blogs-detalle.json` / `users-perfil.json`; los otros blogs y autores de `posts.json` responden con sus
-datos básicos (sin descripción ni biografía) y uno que no existe responde **404**.
-Pruebas: `blog.html?slug=datos-sin-miedo`, `autor.html?username=diego_andino`,
-`blog.html?slug=no-existe` → «Blog no encontrado», `autor.html?username=nadie` → «Autor no encontrado».
-Un blog con `activo: false` también se muestra como «Blog no encontrado».
-
-Para probar **el servidor apagado**: pon `USAR_MOCKS = false` y no arranques el backend.
-La página muestra «No se pudo conectar con el servidor. Intenta de nuevo.» con el botón «Reintentar».
-
-## Conectado al backend real
-
-Las páginas públicas ya leen la API real: en `js/core/api.js`, `USAR_MOCKS = false` y
-`API_BASE = 'http://localhost:3000/api'`. Para verlas con datos:
-
-1. En `backend`: `npm run dev` (puerto 3000, el del `.env`).
-2. Abre el sitio con Live Server.
-
-Si la base está vacía, el seed la llena (`npm run seed`), pero **primero la vacía**: si tu `.env`
-apunta a la base compartida, avisa en el grupo o usa `npm run seed -- --db blogsexpertos_pruebas`.
-
-Con el servidor apagado, cada página muestra «No se pudo conectar con el servidor» y «Reintentar»;
-al encenderlo, «Reintentar» carga los datos sin recargar la página.
-
-## Sesión (para quien haga el login)
-
-El login debe guardar el `token` y el `usuario` que devuelve `POST /api/auth/login` en `localStorage`, con las claves
-`tintero_token` y `tintero_usuario` (constantes `CLAVE_TOKEN` y `CLAVE_USUARIO` de `js/core/api.js`).
-Después llama a `actualizarNavbar()` o recarga la página.
+Se guarda en `localStorage` con las claves `tintero_token` y `tintero_usuario` (`js/sesion.js`). Al arrancar,
+`iniciarApp()` pide `GET /auth/me` para tener la foto, el nombre y el rol al día. Al editar el perfil se llama a
+`actualizarUsuarioGuardado()` y `pintarNavbar()`, así la foto nueva se ve sin cerrar sesión.

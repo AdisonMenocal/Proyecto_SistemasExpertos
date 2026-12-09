@@ -195,7 +195,7 @@ a { text-decoration: none; }
 }
 /* La navbar completa solo cabe desde 1200 px (con sesión de admin y un logo largo).
    Por debajo se usa el menú hamburguesa: así nunca se sale de la pantalla.
-   Este 1200 debe coincidir con «navbar-expand-xl» en js/core/layout.js. */
+   Este 1200 debe coincidir con «navbar-expand-xl» del navbar en index.html. */
 @media (min-width: 1200px) {
   .navbar-tintero { min-height: 72px; padding: 0; }
   .navbar-tintero .navbar-collapse { gap: var(--space-32); align-items: center; min-width: 0; }
@@ -231,6 +231,8 @@ a { text-decoration: none; }
 }
 .navbar-grupo { display: flex; align-items: center; gap: var(--space-12); }
 .navbar-grupo[hidden] { display: none !important; }
+/* hidden siempre gana, aunque la clase ponga display: flex (botones, enlaces del menú) */
+[hidden] { display: none !important; }
 
 /* Botón hamburguesa: tres barras de 20 × 2 px (como el Figma) */
 .navbar-tintero .navbar-toggler {
@@ -323,8 +325,8 @@ a { text-decoration: none; }
   gap: 6px;
   cursor: pointer;
 }
-.tag--quitable .icon-x { font-size: 14px; line-height: 1; color: var(--neutral-muted); }
-.tag--quitable:hover .icon-x { color: var(--brand-ink-900); }
+.tag--quitable .bi-x { font-size: 14px; line-height: 1; color: var(--neutral-muted); }
+.tag--quitable:hover .bi-x { color: var(--brand-ink-900); }
 
 /* =========================================================
    Paginator
@@ -507,7 +509,13 @@ select.campo__control {
   border-radius: var(--radius-lg);
   box-shadow: var(--elevation-card);
   overflow: hidden;
+  position: relative;              /* M5: el stretched-link del título cubre toda la tarjeta */
+  cursor: pointer;
+  transition: box-shadow .2s ease, transform .2s ease;
 }
+.tarjeta-articulo:hover { box-shadow: 0 8px 24px 0 rgba(27, 31, 59, 0.14); transform: translateY(-2px); }
+.tarjeta-articulo:hover .tarjeta-articulo__titulo a { color: var(--brand-primary); }
+@media (prefers-reduced-motion: reduce) { .tarjeta-articulo, .tarjeta-articulo:hover { transition: none; transform: none; } }
 .tarjeta-articulo__portada {
   display: block;
   height: 200px;
@@ -527,7 +535,7 @@ select.campo__control {
 .tarjeta-articulo__titulo a:hover { color: var(--brand-primary); }
 .tarjeta-articulo__resumen { margin: 0; font: var(--body-s); color: var(--neutral-muted); }
 .autor-linea { display: flex; align-items: center; gap: 10px; }
-.autor-linea__enlace { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.autor-linea__enlace { display: inline-flex; align-items: center; gap: 10px; min-width: 0; position: relative; z-index: 2; }   /* M5: queda encima del stretched-link */
 .autor-linea__nombre { font: var(--label-m); color: var(--brand-ink-900); }
 .autor-linea__enlace:hover .autor-linea__nombre { color: var(--brand-primary); }
 .autor-linea__fecha { font: var(--caption); color: var(--neutral-muted); }
@@ -605,3 +613,33 @@ select.campo__control {
   /* El logo grande (Fraunces) empieza en 1200 px; en tablet se mantiene Inter con punto */
   .footer-tintero .logo__punto { width: 12px; height: 12px; }
 }
+
+/* =========================================================
+   Modales compartidos (M8): reemplazan alert() y confirm()
+   ========================================================= */
+.modal-tintero .modal-content {
+  border: 1px solid var(--neutral-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-card);
+}
+.modal-tintero .modal-header,
+.modal-tintero .modal-footer { border: 0; }
+.modal-tintero .modal-title { font: var(--heading-h3); color: var(--brand-ink-900); display: flex; align-items: center; gap: var(--space-8); }
+.modal-tintero .modal-body { font: var(--body-m); color: var(--neutral-muted); padding-top: 0; }
+.modal-tintero__icono { font-size: 22px; line-height: 1; }
+
+/* =========================================================
+   Pantalla «No encontrado»
+   ========================================================= */
+.no-encontrado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding-block: var(--space-64);
+  text-align: center;
+}
+.no-encontrado__codigo { font: var(--display-xl); font-variation-settings: var(--fraunces-variaciones); color: var(--brand-accent); }
+
+/* Caja escondida para copiar al portapapeles cuando el navegador no deja usar navigator.clipboard (M4) */
+.copiar-respaldo { position: fixed; top: 0; left: -9999px; opacity: 0; }

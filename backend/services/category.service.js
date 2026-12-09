@@ -61,7 +61,10 @@ const listarCategoriasAdmin = async () => {
     for (const categoria of categorias) {
         const totalPublicaciones = await Post.countDocuments({ categoria: categoria._id });
 
-        resultado.push({ ...categoriaPublica(categoria), totalPublicaciones: totalPublicaciones });
+        //la categoría del contrato (§4.5) + su total, al final (mismo orden de llaves que antes)
+        const categoriaConTotal = categoriaPublica(categoria);
+        categoriaConTotal.totalPublicaciones = totalPublicaciones;
+        resultado.push(categoriaConTotal);
     }
 
     return resultado;

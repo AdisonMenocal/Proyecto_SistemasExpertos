@@ -29,9 +29,19 @@ Plataforma web donde cada usuario registrado tiene un blog, escribe publicacione
 
 ```
 ├── backend/    API REST (Express): rutas → controladores → servicios → modelos
-├── frontend/   Sitio web (HTML, CSS, Bootstrap, JS) y cliente API
-└── docs/       Documentación (contrato de la API, manual, pruebas)
+├── frontend/   Sitio web: UNA sola página (index.html) con secciones y direcciones #/
+│   ├── index.html       todas las secciones, el navbar, el footer y los modales
+│   ├── css/             tokens.css + estilos.css (Design System) + secciones/*.css
+│   ├── js/              config · utilidades · sesion · api (un xxxBackend() por ruta) · modales ·
+│   │                    componentes · navegacion · app  (scripts normales, sin módulos)
+│   │   └── secciones/   una por pantalla: público, login/registro, panel del autor y administración
+│   └── img/favicon.svg
+└── docs/       Documentación (contrato de la API, colecciones de Postman, análisis)
 ```
+
+**Abrir el sitio:** con el backend encendido (`cd backend` → `npm run dev`), clic derecho en `frontend/index.html` →
+**Open with Live Server**. Las direcciones son del tipo `index.html#/explorar` o `index.html#/panel/editor`.
+El mapa completo de direcciones y cómo se escribe una sección está en [`frontend/README.md`](frontend/README.md).
 
 ---
 
