@@ -1,6 +1,8 @@
-/* =========================================================
-   Página Explorar — «Explorar (desktop 1440)» del Figma
-   ========================================================= */
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Estilos de la página Explorar: cabecera, buscador y filtros.
+ */
 
 .explorar-cabecera {
   display: flex;
@@ -16,8 +18,6 @@
   .explorar-cabecera h1 { font: var(--heading-h1); font-variation-settings: var(--fraunces-variaciones); }
 }
 
-/* ---------- Filtros ----------
-   Escritorio: buscar 380 · categoría 220 · etiqueta 200 · autor 180 · botón (como el Figma) */
 .filtros {
   display: grid;
   grid-template-columns: 1fr;
@@ -30,8 +30,6 @@
   .filtros .campo--buscar { grid-column: 1 / -1; }
 }
 @media (min-width: 992px) {
-  /* Anchos del Figma (380 · 220 · 200 · 180) como MÁXIMO: a 1440 px quedan exactos
-     y en pantallas más angostas se achican en lugar de salirse de la pantalla */
   .filtros { grid-template-columns: minmax(0, 380px) minmax(0, 220px) minmax(0, 200px) minmax(0, 180px) auto; }
   .filtros .campo--buscar { grid-column: auto; }
 }
@@ -43,7 +41,6 @@
   .filtros__acciones { grid-column: 1 / -1; }
 }
 
-/* ---------- «6 resultados para [tag] [tag]» ---------- */
 .resumen {
   display: flex;
   flex-wrap: wrap;
@@ -53,7 +50,6 @@
 }
 .resumen__chips { display: flex; flex-wrap: wrap; gap: 10px; }
 
-/* ---------- Resultados y paginador ---------- */
 .resultados {
   padding-bottom: var(--space-48);
   scroll-margin-top: var(--space-16);

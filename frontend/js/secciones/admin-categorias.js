@@ -1,5 +1,9 @@
-// Administración (I2) · Categorías · RN-12, RN-19 · #/admin/categorias?buscar=&activo=
-// GET /admin/categories no tiene paginación ni filtros: se filtra en el navegador (texto sin tildes y activa/inactiva)
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Administración · Categorías (#/admin/categorias): listado filtrado en el
+ * navegador, crear, editar y activar/desactivar.
+ */
 
 const adminCategoriasTabla = document.getElementById("adminCategoriasTabla");
 const adminCategoriasInfo = document.getElementById("adminCategoriasInfo");
@@ -13,14 +17,13 @@ const categoriaBoton = document.getElementById("categoriaBoton");
 const RUTA_ADMIN_CATEGORIAS = "#/admin/categorias";
 const CAMPOS_ADMIN_CATEGORIAS = ["buscar", "activo"];
 
-let adminCategorias = [];             // todas, como vienen del backend
-let categoriaEnEdicion = null;        // null = nueva
+let adminCategorias = [];
+let categoriaEnEdicion = null;
 
 async function cargarAdminCategorias(argumento, parametros) {
     const filtros = leerFiltrosAdmin(parametros, CAMPOS_ADMIN_CATEGORIAS);
     llenarFiltrosAdmin("adminCategorias", CAMPOS_ADMIN_CATEGORIAS, filtros);
 
-    //si solo cambió un filtro, no se vuelve a pedir la lista
     if (soloCambiaronLosFiltros() && adminCategorias.length > 0) {
         pintarCategoriasAdmin(filtros);
         return;
@@ -104,13 +107,11 @@ function programarFiltrosAdminCategorias() {
     programarFiltrosAdmin(RUTA_ADMIN_CATEGORIAS, "adminCategorias", CAMPOS_ADMIN_CATEGORIAS);
 }
 
-// vuelve a pedir la lista sin cambiar los filtros (después de crear, editar o desactivar)
 async function recargarCategoriasAdmin() {
     adminCategorias = [];
     await cargarAdminCategorias(null, leerRuta().parametros);
 }
 
-// id vacío → nueva; si no, editar esa categoría
 function abrirModalCategoria(id) {
     formCategoria.reset();
     limpiarErroresDeCampos(formCategoria);
@@ -166,14 +167,11 @@ async function guardarCategoria(evento) {
             await crearCategoriaBackend(datos);
         }
         bootstrap.Modal.getOrCreateInstance(modalCategoria).hide();
-        //el mensaje sale cuando el modal de la categoría ya se cerró
         modalCategoria.addEventListener("hidden.bs.modal", function () {
             mostrarMensaje(titulo, `«${datos.nombre}» ya se puede usar en las publicaciones.`, "exito");
         }, { once: true });
         recargarCategoriasAdmin();
     } catch (error) {
-        //409: el mensaje dice más que campos (p. ej. «…pero está desactivada. Puedes reactivarla»)
-        //400 con campos: cada error bajo su caja · se quedan en el formulario
         if (error.status === 409) {
             mostrarErroresDeCampos("categoria", { nombre: error.message });
         } else if (error.campos) {
@@ -185,7 +183,6 @@ async function guardarCategoria(evento) {
     categoriaBoton.disabled = false;
 }
 
-// RN-19: desactivar no borra (los artículos que la usan la conservan)
 function pedirDesactivarCategoria(id) {
     confirmarAccion("¿Desactivar esta categoría? Ya no se podrá elegir en nuevas publicaciones; las que la usan la conservan.", function () {
         desactivarCategoria(id);

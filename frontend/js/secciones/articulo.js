@@ -1,6 +1,9 @@
-// Sección Artículo (I1): detalle, «me gusta» (RF-16, RN-13), comentarios (RF-15, RN-14, RN-15) y «Más del blog»
-// #/articulo/<slug>
-// SEGURIDAD: el contenido del artículo se inserta como texto (textContent), nunca como HTML (XSS)
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Sección Artículo (#/articulo/<slug>): detalle, «me gusta», comentarios
+ * y «Más del blog». El contenido se inserta como texto (XSS).
+ */
 
 const articuloContenido = document.getElementById("articuloContenido");
 const articuloReacciones = document.getElementById("articuloReacciones");
@@ -12,15 +15,14 @@ const comentariosLista = document.getElementById("comentariosLista");
 const comentariosMas = document.getElementById("comentariosMas");
 const articuloMasDelBlog = document.getElementById("articuloMasDelBlog");
 
-const MAX_CARACTERES_COMENTARIO = 1000;   // CONTRATO.md §5
+const MAX_CARACTERES_COMENTARIO = 1000;
 const CUANTAS_MAS_DEL_BLOG = 3;
 
-let articuloActual = null;            // la publicación que se está leyendo
-let reaccionesActuales = null;        // { totalMeGusta, meGusta }
+let articuloActual = null;
+let reaccionesActuales = null;
 let comentariosPaginaCargada = 0;
 let comentariosTotalPaginas = 1;
 
-// dirección del login que regresa a este artículo después de entrar
 function direccionLoginConVolver() {
     return `#/login${armarConsulta({ volver: location.hash })}`;
 }
@@ -31,7 +33,6 @@ async function cargarArticulo(slug) {
     articuloComentarios.hidden = true;
     articuloMasDelBlog.hidden = true;
 
-    //1. carga (esqueleto)
     articuloContenido.innerHTML = `
         <div class="esqueleto" aria-hidden="true">
             <span class="esqueleto__bloque esqueleto__bloque--categoria"></span>
@@ -44,17 +45,14 @@ async function cargarArticulo(slug) {
         <p class="solo-lectores" role="status">Cargando artículo…</p>`;
 
     try {
-        //2. pedir
         const respuesta = await obtenerPublicacionBackend(slug);
         articuloActual = respuesta.data;
 
-        //3. pintar y, aparte, las interacciones (usan el id, CONTRATO.md §8.4)
         pintarArticulo(articuloActual);
         cargarReacciones();
         iniciarComentarios();
         cargarMasDelBlog();
     } catch (error) {
-        //404: no existe, o es borrador / archivado / oculto (RN-08: el visitante no debe verlo)
         if (error.status === 404) {
             document.title = `Artículo no encontrado · ${NOMBRE_SITIO}`;
             articuloContenido.innerHTML = estadoVacio("Artículo no encontrado", { texto: "Volver al inicio", enlace: "#/" });
@@ -71,7 +69,6 @@ function pintarArticulo(publicacion) {
     }
     const enlaceAutor = `#/autor/${encodeURIComponent(autor.username || "")}`;
 
-    //migas de pan: Inicio / blog / categoría
     let migas = `<li><a href="#/">Inicio</a></li>`;
     if (publicacion.blog) {
         migas += `<li><a href="#/blog/${encodeURIComponent(publicacion.blog.slug)}">${escaparHTML(publicacion.blog.nombre)}</a></li>`;
@@ -120,22 +117,19 @@ function pintarArticulo(publicacion) {
             ${etiquetas}
         </article>`;
 
-    //contenido SIEMPRE como texto: cada línea en blanco separa un párrafo
     const zonaTexto = document.getElementById("articuloTexto");
     const parrafos = String(publicacion.contenido || "").split(/\r?\n\s*\r?\n/);
     for (const parrafo of parrafos) {
         const texto = parrafo.trim();
         if (texto !== "") {
             const elemento = document.createElement("p");
-            elemento.textContent = texto;   // ← nunca innerHTML
+            elemento.textContent = texto;
             zonaTexto.append(elemento);
         }
     }
 
     document.title = `${publicacion.titulo} · ${NOMBRE_SITIO}`;
 }
-
-// ================== «ME GUSTA» ==================
 
 async function cargarReacciones() {
     articuloReacciones.hidden = false;
@@ -179,7 +173,6 @@ function pintarReacciones(ocupado) {
         </button>`;
 }
 
-// sin sesión → al login (y regresa aquí); con sesión → alterna (RN-13) y repinta con lo que dice el servidor
 async function darMeGusta() {
     if (!haySesion()) {
         location.hash = direccionLoginConVolver();
@@ -201,14 +194,11 @@ async function darMeGusta() {
     }
 }
 
-// la sesión venció en una sección pública: no se cambia de pantalla, solo se avisa y se repinta
 function avisarSesionTerminadaEnArticulo() {
     pintarCajaComentario();
     cargarComentarios();
     mostrarMensaje("Tu sesión terminó", "Inicia sesión de nuevo para comentar o dar «me gusta».", "info");
 }
-
-// ================== COMENTARIOS ==================
 
 function iniciarComentarios() {
     articuloComentarios.hidden = false;
@@ -216,7 +206,6 @@ function iniciarComentarios() {
     cargarComentarios();
 }
 
-// formulario (con sesión) o invitación a iniciar sesión (RN-14)
 function pintarCajaComentario() {
     if (!haySesion()) {
         comentariosCaja.classList.add("comentarios__caja--invitacion");
@@ -268,7 +257,6 @@ async function publicarComentario(evento) {
         return;
     }
 
-    //deshabilitar mientras se envía
     campo.disabled = true;
     boton.disabled = true;
     boton.textContent = "Publicando…";
@@ -277,7 +265,7 @@ async function publicarComentario(evento) {
         campo.value = "";
         contarCaracteresComentario();
         mostrarMensaje("Comentario publicado", "Tu comentario ya es visible para los lectores.", "exito");
-        cargarComentarios();   // aparece arriba (el más reciente primero)
+        cargarComentarios();
     } catch (error) {
         if (error.status === 400 && error.campos) {
             mostrarErroresDeCampos("comentario", error.campos);
@@ -293,7 +281,6 @@ async function publicarComentario(evento) {
     boton.textContent = "Publicar comentario";
 }
 
-// página 1 al cargar; «Ver más comentarios» agrega las siguientes
 async function cargarComentarios() {
     comentariosLista.innerHTML = estadoCargando("Cargando comentarios…");
     comentariosMas.innerHTML = "";
@@ -332,7 +319,6 @@ async function verMasComentarios() {
 
         let html = "";
         for (const comentario of respuesta.data) {
-            //si alguien comentó mientras tanto, la página corre: no repetir los que ya están
             if (!document.querySelector(`[data-comentario-id="${comentario.id}"]`)) {
                 html += htmlComentario(comentario);
             }
@@ -354,7 +340,6 @@ function pintarVerMasComentarios() {
     }
 }
 
-// un comentario: TODO lo que escribió el usuario pasa por escaparHTML; quien lo escribió ve «Eliminar» (RN-15)
 function htmlComentario(comentario) {
     let autor = {};
     if (comentario.autor) {
@@ -390,7 +375,6 @@ function htmlComentario(comentario) {
         </li>`;
 }
 
-// M8: confirmación con el modal (nada de confirm())
 function pedirEliminarComentario(id) {
     confirmarAccion("¿Eliminar este comentario? No se puede deshacer.", function () {
         eliminarMiComentario(id);
@@ -403,7 +387,6 @@ async function eliminarMiComentario(id) {
         mostrarMensaje("Comentario eliminado", "Tu comentario ya no aparece en el artículo.", "exito");
         cargarComentarios();
     } catch (error) {
-        //ya no existía: solo se actualiza la lista
         if (error.status === 404) {
             cargarComentarios();
         } else if (error.status === 401) {
@@ -414,7 +397,6 @@ async function eliminarMiComentario(id) {
     }
 }
 
-// '2026-11-12T22:30:00Z' → 'ahora', 'hace 5 min', 'hace 2 h', 'ayer', 'hace 3 días' o '12 nov 2026'
 function fechaRelativa(fechaISO) {
     const fecha = new Date(fechaISO);
     if (isNaN(fecha.getTime())) {
@@ -441,9 +423,6 @@ function fechaRelativa(fechaISO) {
     return formatearFecha(fechaISO);
 }
 
-// ================== «MÁS DE <BLOG>» ==================
-
-// hasta 3 publicaciones del mismo blog, sin repetir la actual; si falla o no hay, la sección no se muestra
 async function cargarMasDelBlog() {
     const blog = articuloActual.blog;
     if (!blog) {
@@ -471,6 +450,5 @@ async function cargarMasDelBlog() {
             </div>`;
         articuloMasDelBlog.hidden = false;
     } catch (error) {
-        //silencioso a propósito: sin esta sección el artículo se sigue leyendo bien
     }
 }

@@ -1,8 +1,12 @@
-// Controlador de categorías (lista pública y CRUD del admin): recibe la petición, llama al servicio y responde
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Controlador de categorías: listado público y CRUD del administrador
+ * (crear, editar y desactivar).
+ */
 
 const categoryService = require('../services/category.service');
 
-// GET /api/categories
 const listarCategoriasActivas = async (req, res, next) => {
     try {
         const categorias = await categoryService.listarCategoriasActivas();
@@ -13,19 +17,16 @@ const listarCategoriasActivas = async (req, res, next) => {
             data: categorias
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// GET /api/admin/categories
 const listarCategoriasAdmin = async (req, res, next) => {
     try {
         const categorias = await categoryService.listarCategoriasAdmin();
@@ -36,19 +37,16 @@ const listarCategoriasAdmin = async (req, res, next) => {
             data: categorias
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// POST /api/admin/categories
 const crearCategoria = async (req, res, next) => {
     try {
         const datosCategoria = req.body;
@@ -60,19 +58,16 @@ const crearCategoria = async (req, res, next) => {
             data: categoria
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// PUT /api/admin/categories/:id
 const editarCategoria = async (req, res, next) => {
     try {
         const id = req.params.id;
@@ -92,19 +87,16 @@ const editarCategoria = async (req, res, next) => {
             data: categoria
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// DELETE /api/admin/categories/:id
 const desactivarCategoria = async (req, res, next) => {
     try {
         const id = req.params.id;
@@ -123,14 +115,12 @@ const desactivarCategoria = async (req, res, next) => {
             data: categoria
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };

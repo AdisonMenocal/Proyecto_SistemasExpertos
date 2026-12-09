@@ -1,7 +1,10 @@
-// Piezas de HTML que se repiten (Design System de Figma). Todas escapan el texto de usuarios.
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Piezas de HTML reutilizables: avatar, etiqueta, insignia de estado,
+ * tarjeta de artículo, paginador, estados cargando/vacío/error y errores de campos.
+ */
 
-// avatar: foto si hay URL; si no (o si la foto no carga) quedan las iniciales
-// tamano: 'sm' (28) | 'md' (40) | 'lg' (48) | 'xl' (80/120)
 function avatarHTML(persona, tamano) {
     let clase = "avatar";
     if (tamano === "sm" || tamano === "lg" || tamano === "xl") {
@@ -21,7 +24,6 @@ function avatarHTML(persona, tamano) {
     return `<span class="${clase}" aria-hidden="true">${escaparHTML(obtenerIniciales(nombre))}${imagen}</span>`;
 }
 
-// etiqueta o categoría clicable
 function tagHTML(texto, enlace) {
     return `<a class="tag" href="${escaparHTML(enlace)}">${escaparHTML(texto)}</a>`;
 }
@@ -34,7 +36,6 @@ const TEXTOS_ESTADO = {
     visible: "Visible"
 };
 
-// insignia de estado: borrador | publicado | archivado | oculto | visible
 function insigniaEstado(estado) {
     if (TEXTOS_ESTADO[estado]) {
         return `<span class="insignia insignia--${estado}">${TEXTOS_ESTADO[estado]}</span>`;
@@ -42,7 +43,6 @@ function insigniaEstado(estado) {
     return `<span class="insignia">${escaparHTML(estado)}</span>`;
 }
 
-// «10 nov 2026»; en celular queda «10 nov» (como el Figma móvil)
 function fechaCorta(fechaISO) {
     const partes = formatearFecha(fechaISO).split(" ");
     if (partes.length !== 3) {
@@ -51,8 +51,6 @@ function fechaCorta(fechaISO) {
     return `${partes[0]} ${partes[1]}<span class="d-none d-md-inline"> ${partes[2]}</span>`;
 }
 
-// tarjeta de artículo (Publicación de listado, CONTRATO.md §4.6)
-// M5: toda la tarjeta es clicable (stretched-link en el título); el enlace del autor queda encima
 function tarjetaPublicacion(publicacion) {
     let portada = "";
     const urlPortada = urlSegura(publicacion.portada);
@@ -100,7 +98,6 @@ function tarjetaPublicacion(publicacion) {
         </article>`;
 }
 
-// estados de cada lista (RF-19): cargando, vacío y error
 function estadoCargando(mensaje) {
     return `
         <div class="estado-ui estado-ui--carga" role="status" aria-busy="true">
@@ -109,7 +106,6 @@ function estadoCargando(mensaje) {
         </div>`;
 }
 
-// accion (opcional): { texto, enlace } → botón para crear lo que falta
 function estadoVacio(mensaje, accion) {
     let boton = "";
     if (accion) {
@@ -123,7 +119,6 @@ function estadoVacio(mensaje, accion) {
         </div>`;
 }
 
-// funcionReintentar (opcional): texto con la llamada, p. ej. "cargarExplorar()"
 function estadoError(mensaje, funcionReintentar) {
     let boton = "";
     if (funcionReintentar) {
@@ -137,8 +132,6 @@ function estadoError(mensaje, funcionReintentar) {
         </div>`;
 }
 
-// paginador «← Anterior · 1 2 3 · Siguiente →» dentro del contenedor
-// nombreFuncion: la que recibe el número de página, p. ej. "irAPaginaExplorar"
 function pintarPaginacion(contenedor, paginacion, nombreFuncion) {
     if (!paginacion || paginacion.totalPaginas <= 1) {
         contenedor.innerHTML = "";
@@ -148,7 +141,6 @@ function pintarPaginacion(contenedor, paginacion, nombreFuncion) {
     const pagina = paginacion.pagina;
     const totalPaginas = paginacion.totalPaginas;
 
-    //números a mostrar: primera, última y las vecinas de la actual (1 … 4 5 6 … 12)
     const numeros = [];
     for (let numero = 1; numero <= totalPaginas; numero++) {
         if (numero === 1 || numero === totalPaginas || Math.abs(numero - pagina) <= 1) {
@@ -187,8 +179,6 @@ function pintarPaginacion(contenedor, paginacion, nombreFuncion) {
         </nav>`;
 }
 
-// errores de validación del contrato (campos) debajo de cada caja del formulario
-// prefijo: el de los id de la sección, p. ej. "login" → login-correo / login-correo-error
 function mostrarErroresDeCampos(prefijo, campos) {
     if (!campos) {
         return;
@@ -205,7 +195,6 @@ function mostrarErroresDeCampos(prefijo, campos) {
     }
 }
 
-// borra los errores de un formulario (cajas en rojo y textos .campo__error)
 function limpiarErroresDeCampos(formulario) {
     const controles = formulario.querySelectorAll("[aria-invalid]");
     for (const control of controles) {

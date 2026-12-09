@@ -1,6 +1,9 @@
-// Sección Blog público (I1) · RF-05 · #/blog/<slug>?categoria=&buscar=&pagina=
-// 1. pide el blog → cabecera (si no existe o está inactivo → «Blog no encontrado»)
-// 2. pide sus artículos (filtro blog=<slug>) → tarjetas + paginador
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Sección Blog público (#/blog/<slug>): cabecera del blog y sus artículos
+ * con filtro por categoría, búsqueda y paginación.
+ */
 
 const blogCabecera = document.getElementById("blogCabecera");
 const blogBarra = document.getElementById("blogBarra");
@@ -12,16 +15,15 @@ const blogPaginacion = document.getElementById("blogPaginacion");
 const modalCompartir = document.getElementById("modalCompartir");
 const modalCompartirEnlace = document.getElementById("modalCompartirEnlace");
 
-const BLOG_ESPERA_AL_ESCRIBIR = 400;   // ms
+const BLOG_ESPERA_AL_ESCRIBIR = 400;
 
-let blogActual = null;          // el blog cuya cabecera ya está pintada
+let blogActual = null;
 let blogPeticionActual = 0;
 let blogTemporizador = null;
 let blogSubirAlCargar = false;
 
 const MESES_LARGOS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
-// '2026-03-02T…' → 'marzo 2026'
 function mesYAnio(fechaISO) {
     const fecha = new Date(fechaISO);
     if (isNaN(fecha.getTime())) {
@@ -30,7 +32,6 @@ function mesYAnio(fechaISO) {
     return `${MESES_LARGOS[fecha.getMonth()]} ${fecha.getFullYear()}`;
 }
 
-// 1 → '1 publicación'; 3 → '3 publicaciones'
 function textoPublicaciones(total) {
     if (total === 1) {
         return "1 publicación";
@@ -38,7 +39,6 @@ function textoPublicaciones(total) {
     return `${total} publicaciones`;
 }
 
-// esqueleto de la cabecera (blog y autor)
 function htmlEsqueletoPerfil(conPortada, mensaje) {
     let portada = "";
     let clase = "perfil-cabecera perfil-cabecera--sin-portada contenedor";
@@ -59,7 +59,6 @@ function htmlEsqueletoPerfil(conPortada, mensaje) {
         <p class="solo-lectores" role="status">${mensaje}</p>`;
 }
 
-// la llama navegar(): si el blog ya está pintado, solo cambian los filtros
 function cargarBlog(slug, parametros) {
     if (soloCambiaronLosFiltros() && blogActual && blogActual.slug === slug) {
         sincronizarFiltrosBlog(parametros);
@@ -77,7 +76,6 @@ async function cargarBlogCabecera(slug, parametros) {
 
     try {
         const respuesta = await obtenerBlogBackend(slug);
-        //inactivo = no encontrado
         if (!respuesta.data || respuesta.data.activo === false) {
             mostrarBlogNoEncontrado();
             return;
@@ -159,17 +157,15 @@ function pintarCabeceraBlog() {
     document.title = `${blogActual.nombre} · ${NOMBRE_SITIO}`;
 }
 
-// pestañas por categoría y total (una petición sin filtros, hasta 30 artículos)
 async function cargarBlogResumen(parametros) {
     try {
         const respuesta = await obtenerPublicacionesBackend({ blog: blogActual.slug, limite: 30 });
         const total = respuesta.paginacion.total;
         document.getElementById("blogTotal").textContent = ` · ${textoPublicaciones(total)}`;
         if (total === 0) {
-            return;   // sin artículos no hay nada que filtrar
+            return;
         }
 
-        //categorías que usa este blog (de sus primeros 30 artículos)
         const categorias = {};
         for (const publicacion of respuesta.data) {
             if (publicacion.categoria) {
@@ -193,7 +189,6 @@ async function cargarBlogResumen(parametros) {
         sincronizarFiltrosBlog(leerRuta().parametros);
         blogBarra.hidden = false;
     } catch (error) {
-        //sin resumen se puede seguir viendo la lista; solo no aparecen las pestañas
     }
 }
 
@@ -222,7 +217,6 @@ async function cargarBlogArticulos(parametros) {
     blogPaginacion.innerHTML = "";
 
     try {
-        //M2: la búsqueda no distingue tildes (lo hace el backend, CONTRATO.md §7.4)
         const respuesta = await obtenerPublicacionesBackend({ blog: blogActual.slug, categoria: categoria, buscar: buscar, pagina: pagina, limite: LIMITE_POR_PAGINA });
         if (numero !== blogPeticionActual) {
             return;
@@ -230,7 +224,6 @@ async function cargarBlogArticulos(parametros) {
         const publicaciones = respuesta.data;
         const paginacion = respuesta.paginacion;
 
-        //?pagina=9 que no existe → la última
         if (publicaciones.length === 0 && paginacion.total > 0 && pagina > paginacion.totalPaginas) {
             location.replace(direccionBlog({ categoria: categoria, buscar: buscar, pagina: paginacion.totalPaginas }));
             return;
@@ -264,7 +257,6 @@ async function cargarBlogArticulos(parametros) {
     }
 }
 
-// #/blog/<slug>?categoria=&buscar=&pagina=
 function direccionBlog(filtros) {
     let pagina = "";
     if (filtros.pagina > 1) {
@@ -273,7 +265,6 @@ function direccionBlog(filtros) {
     return `#/blog/${encodeURIComponent(blogActual.slug)}${armarConsulta({ categoria: filtros.categoria, buscar: filtros.buscar, pagina: pagina })}`;
 }
 
-// al cambiar un filtro se vuelve a la página 1
 function filtrarBlogPorCategoria(categoria) {
     const parametros = leerRuta().parametros;
     location.hash = direccionBlog({ categoria: categoria, buscar: parametros.buscar });
@@ -301,30 +292,23 @@ function irAPaginaBlog(pagina) {
     location.hash = direccionBlog({ categoria: parametros.categoria, buscar: parametros.buscar, pagina: pagina });
 }
 
-// ================== M4: COMPARTIR BLOG ==================
-// copia el enlace de la página única: …/index.html#/blog/<slug>
-
 async function compartirBlog() {
     const enlace = `${location.origin}${location.pathname}#/blog/${encodeURIComponent(blogActual.slug)}`;
 
-    //1. portapapeles del navegador (necesita localhost o https)
     if (navigator.clipboard && window.isSecureContext) {
         try {
             await navigator.clipboard.writeText(enlace);
             mostrarMensaje("Enlace copiado", "Ya puedes pegar el enlace del blog donde quieras.", "exito");
             return;
         } catch (error) {
-            //el navegador no dio permiso: se prueba el respaldo
         }
     }
 
-    //2. respaldo: caja escondida + select() + copiar
     if (copiarConRespaldo(enlace)) {
         mostrarMensaje("Enlace copiado", "Ya puedes pegar el enlace del blog donde quieras.", "exito");
         return;
     }
 
-    //3. si nada funcionó: el enlace en un modal, seleccionado para copiarlo a mano
     modalCompartirEnlace.value = enlace;
     bootstrap.Modal.getOrCreateInstance(modalCompartir).show();
 }
@@ -346,7 +330,6 @@ function copiarConRespaldo(texto) {
     return copiado;
 }
 
-// al abrirse el modal, el enlace queda seleccionado (Ctrl+C y listo)
 modalCompartir.addEventListener("shown.bs.modal", function () {
     modalCompartirEnlace.focus();
     modalCompartirEnlace.select();

@@ -1,5 +1,9 @@
-// Sección Iniciar sesión (I2) · RF-02, RN-17 · #/login?volver=<dirección>
-// M9: correo con formato válido y contraseña obligatoria de 8 a 72 (sin exigir la complejidad: las cuentas viejas siguen entrando)
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Sección Iniciar sesión (#/login): valida el formulario, guarda la sesión
+ * y regresa a la dirección pedida, al panel o a la administración.
+ */
 
 const formLogin = document.getElementById("formLogin");
 const loginCorreo = document.getElementById("login-correo");
@@ -9,9 +13,8 @@ const loginBoton = document.getElementById("loginBoton");
 
 const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-let loginVolver = "";   // a dónde regresar después de entrar (p. ej. el artículo donde quería comentar)
+let loginVolver = "";
 
-// la llama navegar() al entrar a #/login
 function cargarLogin(argumento, parametros) {
     formLogin.reset();
     limpiarErroresDeCampos(formLogin);
@@ -20,7 +23,6 @@ function cargarLogin(argumento, parametros) {
     loginBoton.textContent = "Ingresar";
     reiniciarBotonesMostrar(formLogin);
 
-    //solo direcciones internas (#/…): nada de enviar a otro sitio
     loginVolver = "";
     const volver = parametros.volver || "";
     if (volver.startsWith("#/") && !volver.startsWith("#/login") && !volver.startsWith("#/registro")) {
@@ -28,7 +30,6 @@ function cargarLogin(argumento, parametros) {
     }
 }
 
-// errores del formulario antes de llamar al backend → { campo: mensaje }
 function validarLogin(correo, password) {
     const campos = {};
     if (!PATRON_CORREO.test(correo)) {
@@ -57,7 +58,6 @@ async function iniciarSesion(evento) {
         return;
     }
 
-    //deshabilitar mientras espera (evita doble envío)
     loginBoton.disabled = true;
     loginBoton.textContent = "Ingresando…";
     try {
@@ -66,7 +66,6 @@ async function iniciarSesion(evento) {
         reiniciarAvisoDeSesion();
         pintarNavbar();
 
-        //replace: «atrás» no regresa al login
         if (loginVolver) {
             location.replace(loginVolver);
         } else if (respuesta.data.usuario.rol === "admin") {
@@ -78,7 +77,6 @@ async function iniciarSesion(evento) {
         if (error.status === 400 && error.campos) {
             mostrarErroresDeCampos("login", error.campos);
         } else {
-            //401 «Correo o contraseña incorrectos» · 403 «Tu cuenta está desactivada» (RN-17) · sin conexión
             loginMensaje.innerHTML = `<div class="alerta alerta--error" role="alert"><p class="alerta__mensaje">${escaparHTML(error.message)}</p></div>`;
         }
         loginBoton.disabled = false;
@@ -86,7 +84,6 @@ async function iniciarSesion(evento) {
     }
 }
 
-// al escribir en un campo se le quita el error
 function limpiarErrorAlEscribir(control) {
     control.removeAttribute("aria-invalid");
     const textoError = document.getElementById(`${control.id}-error`);
@@ -95,7 +92,6 @@ function limpiarErrorAlEscribir(control) {
     }
 }
 
-// botón «Mostrar / Ocultar» de una contraseña (login y registro)
 function alternarVisibilidadPassword(idCampo, boton) {
     const campo = document.getElementById(idCampo);
     if (campo.type === "password") {
@@ -109,7 +105,6 @@ function alternarVisibilidadPassword(idCampo, boton) {
     }
 }
 
-// al volver a entrar, las contraseñas quedan ocultas otra vez
 function reiniciarBotonesMostrar(formulario) {
     const botones = formulario.querySelectorAll(".auth__mostrar");
     for (const boton of botones) {

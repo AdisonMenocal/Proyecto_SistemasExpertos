@@ -1,8 +1,10 @@
-// Datos de demostración para el seed (npm run seed).
-// Solo datos: la lógica está en seed.js. Las imágenes son URL (picsum y pravatar), como pide el alcance.
-// Los usernames coinciden con los de frontend/mocks para que las pantallas se vean igual al integrar.
+/*
+ * Integrante: I4 · Johnny Alexander Alvarenga Ortez
+ *
+ * Datos de demostración del seed: usuarios (admin, autores, lectores y uno
+ * desactivado), categorías, blogs, artículos, comentarios y «me gusta».
+ */
 
-// Contraseñas conocidas para la demo (se guardan con hash bcrypt, igual que el registro real)
 const CLAVE_ADMIN = 'Admin12345';
 const CLAVE_USUARIOS = 'Clave12345';
 
@@ -14,7 +16,6 @@ const ADMIN = {
   avatar: 'https://i.pravatar.cc/150?img=68',
 };
 
-// 3 autores, cada uno con su blog y 5 artículos (3 publicados, 1 borrador, 1 archivado)
 const AUTORES = [
   {
     nombre: 'Ana López',
@@ -249,8 +250,6 @@ Al final, haz preguntas sobre el equipo. Una entrevista también es tu oportunid
   },
 ];
 
-// Lectores: comentan y reaccionan, pero no tienen blog.
-// Marco está DESACTIVADO para poder demostrar RN-16 y RN-17 (no inicia sesión y su comentario no se ve).
 const LECTORES = [
   { nombre: 'Diego Andino', username: 'diego_andino', correo: 'diego@blogsexpertos.hn', avatar: 'https://i.pravatar.cc/150?img=33', activo: true },
   { nombre: 'Marco Pineda', username: 'marco_pineda', correo: 'marco@blogsexpertos.hn', avatar: 'https://i.pravatar.cc/150?img=60', activo: false },
@@ -264,7 +263,6 @@ const CATEGORIAS = [
   { nombre: 'Carrera profesional', descripcion: 'Entrevistas, portafolio y crecimiento.' },
 ];
 
-// Comentarios en artículos publicados. "articulo" es el título; "oculto" = moderado por el autor del artículo.
 const COMENTARIOS = [
   { articulo: 'Cómo empezar con Node.js sin perderte en el intento', autor: 'luis_mejia', texto: '¡Muy claro! Me sirvió para mi primera API.' },
   { articulo: 'Cómo empezar con Node.js sin perderte en el intento', autor: 'sofia_reyes', texto: '¿Recomiendas instalar Node con nvm o con el instalador normal?' },
@@ -280,11 +278,9 @@ const COMENTARIOS = [
   { articulo: 'MongoDB para quienes vienen de SQL', autor: 'luis_mejia', texto: 'Muy buena explicación para el proyecto de la clase.' },
   { articulo: 'Índices: por qué tu consulta tarda tanto', autor: 'diego_andino', texto: 'Lo del índice único para los me gusta es genial.' },
   { articulo: 'Cómo preparar tu primera entrevista técnica', autor: 'luis_mejia', texto: 'Pensar en voz alta: el mejor consejo.' },
-  // RN-16: comentario de un usuario desactivado → no aparece en el listado público
   { articulo: 'Índices: por qué tu consulta tarda tanto', autor: 'marco_pineda', texto: 'Comentario de una cuenta que luego fue desactivada.' },
 ];
 
-// «Me gusta»: quién reacciona a qué artículo (nunca repetido: índice único)
 const REACCIONES = {
   'Cómo empezar con Node.js sin perderte en el intento': ['luis_mejia', 'sofia_reyes', 'diego_andino', 'admin'],
   'Middleware en Express: guía práctica': ['sofia_reyes', 'diego_andino'],

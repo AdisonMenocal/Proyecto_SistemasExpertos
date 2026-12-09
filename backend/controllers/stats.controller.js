@@ -1,8 +1,12 @@
-// Controlador de métricas: recibe la petición, llama al servicio y responde
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Controlador de métricas: resumen del autor (/api/me/stats) y
+ * métricas generales del administrador (/api/admin/stats).
+ */
 
 const statsService = require('../services/stats.service');
 
-// GET /api/me/stats
 const obtenerMisEstadisticas = async (req, res, next) => {
     try {
         const usuario = req.usuario;
@@ -14,19 +18,16 @@ const obtenerMisEstadisticas = async (req, res, next) => {
             data: estadisticas
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// GET /api/admin/stats
 const obtenerEstadisticasGenerales = async (req, res, next) => {
     try {
         const estadisticas = await statsService.obtenerEstadisticasGenerales();
@@ -37,14 +38,12 @@ const obtenerEstadisticasGenerales = async (req, res, next) => {
             data: estadisticas
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };

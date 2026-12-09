@@ -1,6 +1,9 @@
-// Rutas de administración · se montan en /api/admin (ver app.js)
-// Todas son SOLO para el admin. Como se monta en '/api/admin' (no en '/api'),
-// aquí sí se protege el archivo completo: sin token → 401 · token de autor → 403
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Rutas del administrador montadas en /api/admin: categorías, usuarios,
+ * métricas, blogs y moderación de publicaciones (todas solo para admin).
+ */
 
 const express = require('express');
 const router = express.Router();
@@ -11,23 +14,19 @@ const { verificarToken, permitirRoles } = require('../middlewares/auth.middlewar
 
 router.use(verificarToken, permitirRoles('admin'));
 
-// categorías (RN-12, RN-19)
 router.get('/categories', categoryController.listarCategoriasAdmin);
 router.post('/categories', categoryController.crearCategoria);
 router.put('/categories/:id', categoryController.editarCategoria);
-router.delete('/categories/:id', categoryController.desactivarCategoria);   // solo pone activo: false
+router.delete('/categories/:id', categoryController.desactivarCategoria);
 
-// usuarios (RN-16, RN-17)
 router.get('/users', adminController.listarUsuarios);
 router.patch('/users/:id', adminController.actualizarUsuario);
 
-// métricas generales y blogs
 router.get('/stats', statsController.obtenerEstadisticasGenerales);
 router.get('/blogs', adminController.listarBlogs);
 router.patch('/blogs/:id/status', adminController.cambiarEstadoBlog);
 
-// moderación de publicaciones (RN-18)
 router.get('/posts', adminController.listarPublicaciones);
-router.patch('/posts/:id/status', adminController.moderarPublicacion);   // solo cambia ocultoPorAdmin
+router.patch('/posts/:id/status', adminController.moderarPublicacion);
 
 module.exports = router;

@@ -1,4 +1,9 @@
-// Colección "users" · RF-01, RF-03 · RN-01, RN-16, RN-17
+/*
+ * Integrante: I4 · Johnny Alexander Alvarenga Ortez
+ *
+ * Esquema de la colección "users": nombre, username, correo, hash de la
+ * contraseña (oculto), rol, biografía, avatar y estado activo.
+ */
 
 const mongoose = require('mongoose');
 const { FECHAS, FORMATO_JSON, campoUrl } = require('./comun');
@@ -26,9 +31,6 @@ const userSchema = new mongoose.Schema(
             lowercase: true,
             match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'El correo no tiene un formato válido'],
         },
-        // Hash de bcrypt. select: false → NO sale en las consultas normales.
-        // Para el login: User.findOne({ correo }).select('+passwordHash')
-        // La regla «mínimo 8 caracteres» se revisa en el servicio sobre la contraseña, antes del hash.
         passwordHash: {
             type: String,
             required: [true, 'La contraseña es obligatoria'],
@@ -46,12 +48,11 @@ const userSchema = new mongoose.Schema(
             maxlength: [300, 'La biografía no puede pasar de 300 caracteres'],
         },
         avatar: campoUrl('avatar'),
-        activo: { type: Boolean, default: true }, // false = cuenta desactivada (RN-16, RN-17)
+        activo: { type: Boolean, default: true },
     },
     { timestamps: FECHAS, toJSON: FORMATO_JSON, toObject: FORMATO_JSON }
 );
 
-// Índices únicos (RN-01). Un duplicado llega como error 11000 → 409 CONFLICTO (errorHandler)
 userSchema.index({ correo: 1 }, { unique: true });
 userSchema.index({ username: 1 }, { unique: true });
 

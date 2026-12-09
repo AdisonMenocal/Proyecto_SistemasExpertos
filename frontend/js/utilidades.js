@@ -1,6 +1,10 @@
-// Utilidades de texto y fechas (sin dependencias)
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Utilidades de texto y fechas: escapar HTML (XSS), URL seguras, fechas,
+ * quitar tildes, iniciales, minutos de lectura y parámetros de consulta.
+ */
 
-// RNF del análisis (XSS): todo texto escrito por usuarios pasa por aquí antes de ir a innerHTML
 function escaparHTML(texto) {
     if (texto === undefined || texto === null) {
         return "";
@@ -13,7 +17,6 @@ function escaparHTML(texto) {
         .replace(/'/g, "&#39;");
 }
 
-// solo deja pasar URLs http:// o https:// (así nadie cuela un "javascript:..." como imagen)
 function urlSegura(url) {
     if (url === undefined || url === null) {
         return "";
@@ -27,7 +30,6 @@ function urlSegura(url) {
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
-// "2026-11-10T15:30:00.000Z" → "10 nov 2026"
 function formatearFecha(fechaISO) {
     if (!fechaISO) {
         return "";
@@ -39,7 +41,6 @@ function formatearFecha(fechaISO) {
     return `${fecha.getDate()} ${MESES[fecha.getMonth()]} ${fecha.getFullYear()}`;
 }
 
-// M2: "Programación" → "programacion" (para comparar sin tildes ni mayúsculas)
 function quitarTildes(texto) {
     if (texto === undefined || texto === null) {
         return "";
@@ -47,7 +48,6 @@ function quitarTildes(texto) {
     return String(texto).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
-// "Ana López" → "AL"
 function obtenerIniciales(nombre) {
     const partes = String(nombre || "").trim().split(/\s+/);
     if (partes[0] === "") {
@@ -60,7 +60,6 @@ function obtenerIniciales(nombre) {
     return iniciales.toUpperCase();
 }
 
-// minutos de lectura a ≈200 palabras por minuto (CONTRATO.md §11, punto 7)
 function minutosDeLectura(contenido) {
     const texto = String(contenido || "").trim();
     if (texto === "") {
@@ -70,7 +69,6 @@ function minutosDeLectura(contenido) {
     return Math.max(1, Math.round(palabras / 200));
 }
 
-// arma "?clave=valor&..." con los valores que sí traen algo (sin URLSearchParams, como en clase)
 function armarConsulta(filtros) {
     let consulta = "";
     if (!filtros) {
@@ -91,7 +89,6 @@ function armarConsulta(filtros) {
     return consulta;
 }
 
-// lee un parámetro de la dirección actual: "#/explorar?buscar=node" → leerParametro("buscar") = "node"
 function leerParametro(nombre) {
     const ruta = leerRuta();
     if (ruta.parametros[nombre] === undefined) {

@@ -1,6 +1,9 @@
-// Rutas de métricas del autor · se montan en /api (ver app.js)
-// Las del admin (/api/admin/stats) están en admin.routes.js
-// Como este archivo se monta en '/api', verificarToken va EN CADA RUTA (regla del equipo)
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Ruta de métricas del autor (GET /api/me/stats).
+ * Las métricas del administrador están en admin.routes.js.
+ */
 
 const express = require('express');
 const router = express.Router();

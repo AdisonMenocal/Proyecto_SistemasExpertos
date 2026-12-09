@@ -1,4 +1,10 @@
-// Navegación de la página única (M11): direcciones con # (§4.3), secciones, protección y navbar
+/*
+ * Integrantes: I1 · Otoniel Francisco Calero Osejo (rutas y navbar del sitio)
+ *              I2 · Luis Ariel Gonzales Lizardo (protección de páginas privadas y menú lateral)
+ *
+ * Navegación de la página única con direcciones #: muestra la sección,
+ * protege las privadas, pinta el navbar y maneja el menú lateral.
+ */
 
 const navbarSitio = document.getElementById("navbarSitio");
 const footerSitio = document.getElementById("footerSitio");
@@ -11,14 +17,11 @@ const navbarPerfil = document.getElementById("navbarPerfil");
 const buscadorNavbar = document.getElementById("buscadorNavbar");
 const menuPanelAdmin = document.getElementById("menuPanelAdmin");
 
-// evita avisar dos veces si varias peticiones responden 401 a la vez
 let avisoSesionVencidaMostrado = false;
 
-// sección mostrada (sección + subsección + argumento): si solo cambian los filtros, no se sube al inicio
 let pantallaActual = "";
 let pantallaAnterior = "";
 
-// subsecciones del panel del autor: #/panel/<parte>
 const SUBSECCIONES_PANEL = {
     "": { id: "panel-dashboard", titulo: "Resumen", cargar: "cargarPanelDashboard" },
     "publicaciones": { id: "panel-publicaciones", titulo: "Mis publicaciones", cargar: "cargarPanelPublicaciones" },
@@ -28,7 +31,6 @@ const SUBSECCIONES_PANEL = {
     "perfil": { id: "panel-perfil", titulo: "Perfil", cargar: "cargarPanelPerfil" }
 };
 
-// subsecciones de la administración: #/admin/<parte>
 const SUBSECCIONES_ADMIN = {
     "": { id: "admin-resumen", titulo: "Administración", cargar: "cargarAdminResumen" },
     "usuarios": { id: "admin-usuarios", titulo: "Usuarios · Administración", cargar: "cargarAdminUsuarios" },
@@ -46,7 +48,6 @@ function decodificar(texto) {
     }
 }
 
-// "#/articulo/mi-slug?x=1" → { partes: ['articulo', 'mi-slug'], parametros: { x: '1' } }
 function leerRuta() {
     let camino = location.hash.slice(1);
     let consulta = "";
@@ -79,8 +80,6 @@ function leerRuta() {
     return { partes: partes, parametros: parametros };
 }
 
-// qué sección corresponde a las partes de la dirección
-// acceso: 'publico' | 'invitado' (solo sin sesión) | 'sesion' | 'admin'
 function resolverRuta(partes) {
     const destino = { seccion: "seccion-no-encontrado", subseccion: null, titulo: "No encontrado", acceso: "publico", cargar: null, argumento: null };
     const primera = partes[0];
@@ -133,7 +132,6 @@ function resolverRuta(partes) {
         return destino;
     }
 
-    //panel: #/panel, #/panel/<parte>, y #/panel/editor/<id>
     if (primera === "panel") {
         let parte = "";
         if (partes.length > 1) {
@@ -148,13 +146,12 @@ function resolverRuta(partes) {
             destino.acceso = "sesion";
             destino.cargar = sub.cargar;
             if (partes.length === 3) {
-                destino.argumento = partes[2];   // id de la publicación que se edita
+                destino.argumento = partes[2];
             }
         }
         return destino;
     }
 
-    //administración: #/admin, #/admin/<parte>
     if (primera === "admin") {
         let parte = "";
         if (partes.length > 1) {
@@ -174,8 +171,6 @@ function resolverRuta(partes) {
     return destino;
 }
 
-// redirección del código: replace (no deja la pantalla anterior en el historial)
-// si ya estamos en esa dirección, igual se vuelve a pintar
 function irA(direccion) {
     if (location.hash === direccion) {
         navegar();
@@ -200,7 +195,6 @@ function mostrarSubseccion(idSeccion, idSubseccion) {
     document.getElementById(idSubseccion).classList.remove("d-none");
 }
 
-// marca el enlace activo del navbar o del menú lateral (data-subseccion / data-seccion)
 function marcarEnlacesActivos(idSeccion, idSubseccion) {
     const enlaces = document.querySelectorAll("[data-seccion], [data-subseccion]");
     for (const enlace of enlaces) {
@@ -215,7 +209,6 @@ function marcarEnlacesActivos(idSeccion, idSubseccion) {
     }
 }
 
-// en celular, el menú del navbar y los menús laterales se cierran al navegar
 function cerrarMenusMoviles() {
     const menu = bootstrap.Collapse.getInstance(menuPrincipal);
     if (menu) {
@@ -228,22 +221,18 @@ function cerrarMenusMoviles() {
     }
 }
 
-// se llama en cada cambio de dirección (hashchange) y al arrancar
 function navegar() {
     const ruta = leerRuta();
     const destino = resolverRuta(ruta.partes);
 
-    //login y registro: con sesión no tienen sentido → al panel
     if (destino.acceso === "invitado" && haySesion()) {
         location.replace("#/panel");
         return;
     }
-    //secciones privadas sin sesión → login (la sección nunca se muestra)
     if ((destino.acceso === "sesion" || destino.acceso === "admin") && !haySesion()) {
         location.replace("#/login");
         return;
     }
-    //administración sin rol admin → a su panel
     if (destino.acceso === "admin" && !esAdmin()) {
         location.replace("#/panel");
         mostrarMensaje("Sin permiso", "Solo un administrador puede entrar a la administración.", "error");
@@ -255,7 +244,6 @@ function navegar() {
         mostrarSubseccion(destino.seccion, destino.subseccion);
     }
 
-    //pantalla nueva → arriba; mismos filtros cambiados (buscar, página…) → se queda donde está
     const pantalla = `${destino.seccion}|${destino.subseccion}|${destino.argumento}`;
     if (pantalla !== pantallaActual) {
         window.scrollTo(0, 0);
@@ -263,8 +251,6 @@ function navegar() {
     pantallaAnterior = pantallaActual;
     pantallaActual = pantalla;
 
-    //el panel y la administración tienen su propio menú lateral, y login/registro su panel de marca:
-    //sin navbar ni footer del sitio
     const pantallaCompleta = destino.seccion === "seccion-panel" || destino.seccion === "seccion-admin"
         || destino.seccion === "seccion-login" || destino.seccion === "seccion-registro";
     navbarSitio.classList.toggle("d-none", pantallaCompleta);
@@ -274,19 +260,15 @@ function navegar() {
     marcarEnlacesActivos(destino.seccion, destino.subseccion);
     cerrarMenusMoviles();
 
-    //cada sección carga lo suyo (las funciones viven en js/secciones/*.js)
     if (destino.cargar && typeof window[destino.cargar] === "function") {
         window[destino.cargar](destino.argumento, ruta.parametros);
     }
 }
 
-// true si la dirección cambió solo en sus filtros (?buscar=, ?pagina=…) sin salir de la pantalla
-// las secciones lo usan para no volver a pedir lo que ya está pintado (cabecera del blog, categorías…)
 function soloCambiaronLosFiltros() {
     return pantallaAnterior === pantallaActual;
 }
 
-// navbar según la sesión: visitante · sesión · admin (el admin ve «Administración» en vez de «Dashboard»)
 function pintarNavbar() {
     const usuario = obtenerUsuario();
     const conSesion = usuario !== null && haySesion();
@@ -301,7 +283,6 @@ function pintarNavbar() {
     navbarDashboard.hidden = admin;
     menuPanelAdmin.hidden = !admin;
 
-    //M10: la foto siempre es la del usuario guardado (se refresca al editar el perfil y al arrancar)
     if (conSesion) {
         navbarPerfil.href = `#/autor/${encodeURIComponent(usuario.username)}`;
         navbarPerfil.title = usuario.nombre;
@@ -312,14 +293,12 @@ function pintarNavbar() {
     }
 }
 
-// buscador del navbar (M3: busca por título o por autor) → Explorar
 function buscarDesdeNavbar(evento) {
     evento.preventDefault();
     const texto = buscadorNavbar.value.trim();
     location.hash = `#/explorar${armarConsulta({ buscar: texto })}`;
 }
 
-// botón «Salir» del navbar y «Cerrar sesión» de los menús laterales (con confirmación, M8)
 function cerrarSesionUsuario() {
     confirmarAccion("¿Quieres cerrar sesión?", function () {
         cerrarSesion();
@@ -328,7 +307,6 @@ function cerrarSesionUsuario() {
     }, "Cerrar sesión");
 }
 
-// el backend respondió 401 con un token guardado: la sesión venció o la cuenta se desactivó
 function sesionVencida() {
     cerrarSesion();
     pintarNavbar();
@@ -343,19 +321,16 @@ function sesionVencida() {
     }
 }
 
-// al iniciar sesión de nuevo se puede volver a avisar
 function reiniciarAvisoDeSesion() {
     avisoSesionVencidaMostrado = false;
 }
 
-// botón «Menú» de los menús laterales en celular
 function alternarMenuLateral(idMenu) {
     const menu = document.getElementById(idMenu);
     const abierto = menu.classList.toggle("abierto");
     menu.querySelector(".menu-lateral__alternar").setAttribute("aria-expanded", String(abierto));
 }
 
-// enlace «Saltar al contenido» (accesibilidad): no cambia la dirección, solo mueve el foco
 function saltarAlContenido(evento) {
     evento.preventDefault();
     document.getElementById("contenido").focus();

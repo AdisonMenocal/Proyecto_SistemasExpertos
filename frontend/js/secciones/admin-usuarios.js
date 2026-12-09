@@ -1,5 +1,9 @@
-// Administración (I2) · Usuarios · RF-17 · RN-16, RN-17 · #/admin/usuarios?buscar=&rol=&activo=&pagina=
-// M12: buscar (nombre, username o correo, sin tildes), rol y activo
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Administración · Usuarios (#/admin/usuarios): búsqueda, filtros por rol
+ * y estado, activar/desactivar y cambiar rol.
+ */
 
 const adminUsuariosTabla = document.getElementById("adminUsuariosTabla");
 const adminUsuariosInfo = document.getElementById("adminUsuariosInfo");
@@ -56,7 +60,6 @@ function filaUsuarioAdmin(usuario) {
         rol = `<span class="insignia insignia--borrador">Admin</span>`;
     }
 
-    //la propia cuenta no se puede modificar (para no quedarse sin acceso)
     let acciones = `<span class="panel-tabla__secundario">Tu cuenta</span>`;
     if (!yo || yo.id !== usuario.id) {
         let botonRol = `<button type="button" class="boton-icono" title="Hacer administrador" aria-label="Hacer administrador a ${nombre}" onclick="pedirCambiarRolUsuario('${id}', 'admin')"><i class="bi bi-shield-plus" aria-hidden="true"></i></button>`;
@@ -98,7 +101,6 @@ function irAPaginaAdminUsuarios(pagina) {
     irAPaginaAdmin(RUTA_ADMIN_USUARIOS, CAMPOS_ADMIN_USUARIOS, pagina);
 }
 
-// M8: desactivar pide confirmación (RN-16: también se desactiva su blog; RN-17: ya no puede entrar)
 function pedirDesactivarUsuario(id) {
     confirmarAccion("¿Desactivar esta cuenta? No podrá iniciar sesión y su blog y su contenido dejarán de verse (no se borra nada).", function () {
         cambiarActivoUsuario(id, false);

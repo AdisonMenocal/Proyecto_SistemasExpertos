@@ -1,7 +1,9 @@
-/* =========================================================
-   Panel del autor y Administración: menú lateral + contenido
-   (sale de assets/css/dashboard.css de I2, con las variables del Design System)
-   ========================================================= */
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Estilos del panel del autor y de la administración: menú lateral,
+ * tarjetas de resumen, tablas, editor y formularios.
+ */
 
 .panel-layout {
     display: flex;
@@ -15,7 +17,6 @@
     padding: 30px 32px;
 }
 
-/* ---------- Menú lateral ---------- */
 .menu-lateral {
     width: 230px;
     flex: 0 0 230px;
@@ -80,7 +81,6 @@
 
 .menu-lateral__enlaces a.activo { background: var(--brand-ink-700); color: var(--neutral-surface); }
 
-/* «Ver el sitio» separado de las opciones del panel */
 .menu-lateral__enlaces .menu-lateral__sitio {
     margin-top: 10px;
     padding-top: 14px;
@@ -90,7 +90,6 @@
 
 .menu-lateral__salir { width: 100%; margin-top: auto; }
 
-/* ---------- Encabezado de cada pantalla del panel ---------- */
 .panel-encabezado {
     display: flex;
     align-items: flex-start;
@@ -107,7 +106,6 @@
 .panel-encabezado__subtitulo { margin: 0; font: var(--body-s); color: var(--neutral-muted); }
 .panel-encabezado__acciones { display: flex; flex-wrap: wrap; gap: 10px; }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
     .menu-lateral { width: 210px; flex-basis: 210px; }
     .panel-contenido { padding: var(--space-24); }
@@ -125,7 +123,6 @@
     .menu-lateral__marca { margin: 0; }
     .menu-lateral__alternar { display: flex; margin-top: var(--space-12); }
 
-    /* en celular el menú se abre con el botón «Menú» */
     .menu-lateral__enlaces,
     .menu-lateral__salir { display: none; }
     .menu-lateral.abierto .menu-lateral__enlaces,
@@ -142,11 +139,6 @@
     .panel-contenido { padding: 16px 12px; }
 }
 
-/* =========================================================
-   Contenido de las pantallas del panel (paso 8)
-   ========================================================= */
-
-/* ---------- Tarjeta blanca ---------- */
 .panel-tarjeta {
     padding: 18px;
     background: var(--neutral-surface);
@@ -163,7 +155,6 @@
 .panel-tarjeta__titulo { margin: 0; font: var(--heading-h3); color: var(--brand-ink-900); }
 .panel-tarjeta__enlace { font: var(--label-m); }
 
-/* ---------- Estadísticas (con el borde animado de I2) ---------- */
 .panel-estadisticas {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -214,7 +205,6 @@
     gap: 18px;
 }
 
-/* ---------- Tablas ---------- */
 .panel-tabla { margin: 0; font: var(--body-s); }
 .panel-tabla th {
     font: var(--label-s);
@@ -234,7 +224,6 @@
 .panel-tabla__acciones { display: flex; justify-content: flex-end; gap: var(--space-4); white-space: nowrap; }
 .panel-tabla .estado-ui { border: 0; padding: var(--space-24) 0; }
 
-/* M7: botones de ícono (ver, editar, publicar, despublicar, archivar) */
 .boton-icono {
     display: inline-flex;
     align-items: center;
@@ -255,7 +244,6 @@
 .boton-icono--peligro:hover { background: var(--status-danger-soft); color: var(--status-danger); border-color: var(--status-danger-soft); }
 .boton-icono:disabled { opacity: .45; pointer-events: none; }
 
-/* ---------- Barra de filtros (pestañas con contador) + buscador ---------- */
 .panel-barra {
     display: flex;
     flex-wrap: wrap;
@@ -288,7 +276,6 @@
     color: var(--neutral-muted);
 }
 
-/* ---------- Comentarios recientes del Resumen ---------- */
 .panel-comentarios { margin: 0; padding: 0; list-style: none; }
 .panel-comentario { display: flex; gap: var(--space-12); padding: var(--space-12) 0; border-bottom: 1px solid var(--neutral-border); }
 .panel-comentario:last-child { border-bottom: 0; }
@@ -297,13 +284,11 @@
 .panel-comentario__meta strong { font: var(--label-s); color: var(--brand-ink-900); }
 .panel-comentario__texto { margin: var(--space-4) 0 0; font: var(--body-s); color: var(--brand-ink-900); overflow-wrap: anywhere; }
 
-/* ---------- Formularios del panel (editor, mi blog, perfil) ---------- */
 .panel-formulario { display: flex; flex-direction: column; gap: 18px; }
 .panel-contador { margin: 0; font: var(--caption); color: var(--neutral-muted); text-align: right; }
 .panel-contador--limite { color: var(--status-danger); }
 .campo__control[readonly] { background: var(--neutral-paper); color: var(--neutral-muted); }
 
-/* editor: contenido a la izquierda, ajustes a la derecha */
 .editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
 .editor-contenido { min-height: 360px; font: var(--body-article); }
 .editor-pie { display: flex; justify-content: space-between; gap: var(--space-12); font: var(--caption); color: var(--neutral-muted); }
@@ -314,7 +299,6 @@
 .editor-etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
 .editor-etiquetas .tag { pointer-events: none; }
 
-/* vistas previas de imágenes (portada, blog, avatar) */
 .vista-imagen {
     position: relative;
     display: flex;
@@ -332,7 +316,6 @@
 .vista-imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .vista-imagen--avatar { width: 160px; height: 160px; margin-inline: auto; border-radius: 50%; }
 
-/* mi blog: tarjeta de vista previa */
 .mi-blog-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
 .mi-blog-previa { overflow: hidden; padding: 0; }
 .mi-blog-previa .vista-imagen { height: 120px; border: 0; border-radius: 0; }
@@ -342,11 +325,9 @@
 .mi-blog-direccion { margin: 0; font: var(--caption); color: var(--neutral-muted); overflow-wrap: anywhere; }
 .mi-blog-direccion strong { color: var(--brand-primary); font-weight: 500; }
 
-/* perfil: foto a la izquierda, datos a la derecha */
 .perfil-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
 .panel-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 
-/* vista previa de una publicación (modal) */
 .vista-previa__portada { height: 240px; margin-bottom: var(--space-16); border-radius: var(--radius-md); background: var(--brand-primary-soft); overflow: hidden; }
 .vista-previa__portada img { width: 100%; height: 100%; object-fit: cover; }
 .vista-previa__titulo { margin: var(--space-4) 0 var(--space-8); font: var(--heading-h1); font-variation-settings: var(--fraunces-variaciones); color: var(--brand-ink-900); overflow-wrap: anywhere; }
@@ -366,7 +347,6 @@
     .panel-estadistica { padding: 14px; }
 }
 
-/* ---------- Administración (paso 9) ---------- */
 .panel-estadisticas--cinco { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .panel-estadistica--enlace { display: block; color: inherit; transition: transform .2s ease; }
 .panel-estadistica--enlace:hover { color: inherit; transform: translateY(-2px); }

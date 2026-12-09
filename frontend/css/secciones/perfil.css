@@ -1,10 +1,10 @@
-/* =========================================================
-   Páginas «Blog público» y «Perfil del autor»
-   «Blog público — Código con Ana (desktop 1440)» del Figma.
-   El perfil del autor no tiene diseño propio: usa la misma cabecera.
-   ========================================================= */
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Estilos del blog público y del perfil del autor: portada, cabecera
+ * y listado de artículos.
+ */
 
-/* ---------- Portada del blog: 220 px (120 en celular); fondo de color si no hay ---------- */
 .perfil-portada {
   height: 120px;
   background: var(--brand-primary-soft);
@@ -15,7 +15,6 @@
 }
 .perfil-portada img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ---------- Cabecera: logo 120 · nombre, descripción y datos · autor y compartir ---------- */
 .perfil-cabecera-borde { border-bottom: 1px solid var(--neutral-border); }
 .perfil-cabecera {
   display: flex;
@@ -44,20 +43,19 @@
 }
 .perfil-cabecera__nombre {
   margin: 0;
-  font: var(--heading-h1);                       /* celular: 32/40 */
+  font: var(--heading-h1);
   font-variation-settings: var(--fraunces-variaciones);
   color: var(--brand-ink-900);
   overflow-wrap: anywhere;
 }
 @media (min-width: 768px) {
-  .perfil-cabecera__nombre { font: var(--display-l); }   /* escritorio: 40/48 */
+  .perfil-cabecera__nombre { font: var(--display-l); }
 }
 .perfil-cabecera__descripcion { margin: 0; font: var(--body-m); color: var(--neutral-muted); overflow-wrap: anywhere; }
 .perfil-cabecera__meta { margin: 0; font: var(--caption); color: var(--neutral-muted); }
 .perfil-cabecera__meta a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .perfil-cabecera__meta a:hover { color: var(--brand-primary); }
 
-/* Columna derecha: tarjeta del autor + botón */
 .perfil-cabecera__lado {
   display: flex;
   flex-direction: column;
@@ -92,7 +90,6 @@
 }
 .tarjeta-autor__ver { font: var(--caption); color: var(--brand-primary); }
 
-/* ---------- Barra: pestañas por categoría + «Buscar en este blog» ---------- */
 .perfil-barra {
   display: flex;
   flex-direction: column;
@@ -128,16 +125,13 @@
   .perfil-buscar { width: 300px; flex-shrink: 0; }
 }
 
-/* ---------- Lista de artículos ---------- */
 .perfil-articulos { padding-bottom: var(--space-48); scroll-margin-top: var(--space-16); }
 .perfil-articulos__titulo { margin: var(--space-32) 0 var(--space-24); }
 .perfil-articulos__paginacion { margin-top: var(--space-32); }
 .perfil-articulos__paginacion:empty { display: none; }
 
-/* ---------- «No encontrado» y error de la cabecera ---------- */
 .perfil-mensaje { padding-top: var(--space-48); padding-bottom: var(--space-48); }
 
-/* ---------- Esqueleto de la cabecera ---------- */
 .perfil-esqueleto { display: flex; gap: 28px; align-items: center; }
 .perfil-esqueleto__circulo { width: 80px; height: 80px; border-radius: 50%; background: var(--neutral-border); flex-shrink: 0; }
 @media (min-width: 768px) {
@@ -150,6 +144,5 @@
   @keyframes latir-perfil { 50% { opacity: .55; } }
 }
 
-/* Medidas del esqueleto de la cabecera (antes iban con style="…" en el JS) */
 .perfil-esqueleto__lineas .perfil-esqueleto__nombre { width: 260px; max-width: 100%; height: 36px; }
 .perfil-esqueleto__lineas .perfil-esqueleto__texto { width: 340px; max-width: 100%; height: 16px; }

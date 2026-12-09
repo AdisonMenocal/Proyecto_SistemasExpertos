@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<!--
+    Integrantes: I1 · Otoniel Francisco Calero Osejo (estructura, navbar, footer y sitio público)
+                 I2 · Luis Ariel Gonzales Lizardo (login, registro, panel del autor y administración)
+
+    Página única del sitio: navbar, sitio público, autenticación, panel del
+    autor, administración, footer, modales compartidos y carga de scripts.
+-->
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -7,18 +14,15 @@
     <meta name="description" content="Blogs de la comunidad UNAH: lee, comenta y publica tus propios artículos.">
     <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 
-    <!-- Tipografías del Design System: Inter (interfaz), Fraunces (titulares), Source Serif 4 (artículos) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..700,0..100,0..1&display=swap">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400&display=swap">
 
-    <!-- Bootstrap e íconos por CDN, luego los estilos propios -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-    <!-- Design System (siempre después de Bootstrap) y un archivo por sección -->
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/estilos.css">
     <link rel="stylesheet" href="css/secciones/inicio.css">
@@ -31,7 +35,6 @@
 <body>
     <a class="solo-lectores saltar-contenido" href="#/" onclick="saltarAlContenido(event)">Saltar al contenido</a>
 
-    <!-- ================= NAVBAR DEL SITIO (se oculta en el panel y en la administración) ================= -->
     <header id="navbarSitio">
         <nav class="navbar navbar-expand-xl navbar-tintero" aria-label="Principal">
             <div class="contenedor-ancho d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between">
@@ -46,13 +49,11 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="menuPrincipal">
-                    <!-- M1: sin «Categorías» (las categorías son un filtro dentro de Explorar) -->
                     <ul class="navbar-tintero__enlaces">
                         <li><a class="navbar-tintero__enlace" href="#/" data-seccion="seccion-inicio">Inicio</a></li>
                         <li><a class="navbar-tintero__enlace" href="#/explorar" data-seccion="seccion-explorar">Explorar</a></li>
                     </ul>
 
-                    <!-- M3: busca por título o por autor -->
                     <form class="buscador" role="search" onsubmit="buscarDesdeNavbar(event)">
                         <i class="bi bi-search buscador__icono" aria-hidden="true"></i>
                         <label class="solo-lectores" for="buscadorNavbar">Buscar artículos o autores</label>
@@ -61,18 +62,15 @@
                     </form>
 
                     <div class="navbar-tintero__acciones">
-                        <!-- visitantes -->
                         <div class="navbar-grupo" id="navbarVisitante">
                             <a class="boton boton--fantasma" href="#/login">Ingresar</a>
                             <a class="boton boton--primario" href="#/registro">Crear cuenta</a>
                         </div>
 
-                        <!-- administradores -->
                         <div class="navbar-grupo" id="navbarAdmin" hidden>
                             <a class="boton boton--secundario" href="#/admin">Administración</a>
                         </div>
 
-                        <!-- con sesión -->
                         <div class="navbar-grupo" id="navbarSesion" hidden>
                             <a class="boton boton--secundario" id="navbarDashboard" href="#/panel">Dashboard</a>
                             <a class="boton boton--primario" href="#/panel/editor">Escribir</a>
@@ -87,14 +85,10 @@
 
     <main id="contenido" tabindex="-1">
 
-        <!-- ================= SITIO PÚBLICO (I1) ================= -->
-
-        <!-- ----- Inicio: #/ ----- -->
         <section id="seccion-inicio" class="seccion d-none" aria-labelledby="inicioTitulo">
             <div class="hero contenedor">
                 <div class="hero__texto">
                     <p class="texto-label-s color-accent mb-0">EL BLOG DE LA COMUNIDAD UNAH</p>
-                    <!-- en celular el Figma usa textos más cortos («Inicio (móvil 375)») -->
                     <h1 id="inicioTitulo" class="hero__titulo texto-display-l color-ink-900 mb-0">
                         <span class="d-md-none">Historias que vale la pena leer.</span>
                         <span class="d-none d-md-inline">Historias que vale la pena leer, escritas por quienes las viven.</span>
@@ -108,7 +102,6 @@
                         <a class="boton boton--secundario" href="#/explorar">Explorar artículos</a>
                     </div>
                 </div>
-                <!-- artículo destacado: el publicado más reciente (oculto en celular, como el Figma) -->
                 <div id="inicioDestacado" class="hero__destacado d-none d-lg-block" aria-live="polite"></div>
             </div>
 
@@ -123,13 +116,10 @@
                     <a class="texto-label-m d-none d-md-inline" href="#/explorar">Ver todos →</a>
                 </div>
                 <div id="inicioRecientes" aria-live="polite"></div>
-                <!-- solo en celular: «Cargar más» muestra 2 tarjetas más; al final lleva a Explorar -->
                 <div id="inicioMas" class="recientes__mas d-md-none"></div>
             </div>
-            <!-- «Autores de la comunidad» del Figma: no hay ruta en la API (CONTRATO.md §11, punto 6) -->
         </section>
 
-        <!-- ----- Explorar: #/explorar?buscar=&categoria=&etiqueta=&autor=&pagina= ----- -->
         <section id="seccion-explorar" class="seccion d-none" aria-labelledby="explorarTitulo">
             <div class="explorar-cabecera contenedor">
                 <h1 id="explorarTitulo" class="texto-display-l color-ink-900 mb-0">Explorar publicaciones</h1>
@@ -153,7 +143,6 @@
                                maxlength="30" autocomplete="off" oninput="programarFiltrosExplorar()">
                     </div>
                     <div class="campo">
-                        <!-- M3: nombre o username, parcial, con o sin @ -->
                         <label class="campo__etiqueta" for="explorarAutor">Autor</label>
                         <input class="campo__control" id="explorarAutor" type="text" placeholder="Ej. ana o @ana_lopez"
                                maxlength="60" autocomplete="off" oninput="programarFiltrosExplorar()">
@@ -175,12 +164,10 @@
             </div>
         </section>
 
-        <!-- ----- Artículo: #/articulo/<slug> ----- -->
         <section id="seccion-articulo" class="seccion d-none" aria-label="Artículo">
             <div class="articulo-columna">
                 <div id="articuloContenido" aria-live="polite"></div>
 
-                <!-- «¿Te sirvió?» + «Me gusta» (RF-16) -->
                 <div id="articuloReacciones" class="articulo__reacciones" role="region" aria-label="Reacciones" hidden>
                     <div class="reacciones">
                         <p class="reacciones__pregunta">¿Te sirvió?</p>
@@ -188,7 +175,6 @@
                     </div>
                 </div>
 
-                <!-- comentarios (RF-15) -->
                 <div id="articuloComentarios" class="articulo__comentarios" role="region" aria-labelledby="comentariosTitulo" hidden>
                     <div class="comentarios">
                         <h2 class="comentarios__titulo" id="comentariosTitulo">Comentarios</h2>
@@ -199,11 +185,9 @@
                 </div>
             </div>
 
-            <!-- «Más de <blog>»: otras publicaciones del mismo blog -->
             <div id="articuloMasDelBlog" class="mas-del-blog" role="region" aria-labelledby="masDelBlogTitulo" hidden></div>
         </section>
 
-        <!-- ----- Blog público: #/blog/<slug>?categoria=&buscar=&pagina= ----- -->
         <section id="seccion-blog" class="seccion d-none" aria-label="Blog">
             <div id="blogCabecera" aria-live="polite"></div>
 
@@ -222,7 +206,6 @@
             </div>
         </section>
 
-        <!-- ----- Perfil del autor: #/autor/<username>?pagina= ----- -->
         <section id="seccion-autor" class="seccion d-none" aria-label="Perfil del autor">
             <div id="autorCabecera" aria-live="polite"></div>
 
@@ -233,9 +216,6 @@
             </div>
         </section>
 
-        <!-- ================= AUTENTICACIÓN (I2) ================= -->
-
-        <!-- ----- Iniciar sesión: #/login?volver=<dirección> ----- -->
         <section id="seccion-login" class="seccion d-none" aria-labelledby="loginTitulo">
             <div class="auth">
                 <div class="auth__marca">
@@ -287,7 +267,6 @@
             </div>
         </section>
 
-        <!-- ----- Crear cuenta: #/registro ----- -->
         <section id="seccion-registro" class="seccion d-none" aria-labelledby="registroTitulo">
             <div class="auth">
                 <div class="auth__marca">
@@ -342,7 +321,6 @@
                                     <button type="button" class="auth__mostrar" aria-label="Mostrar contraseña"
                                             onclick="alternarVisibilidadPassword('registro-password', this)"><i class="bi bi-eye" aria-hidden="true"></i> Mostrar</button>
                                 </div>
-                                <!-- M9: se marcan en vivo -->
                                 <ul class="requisitos" id="registroRequisitos" aria-live="polite">
                                     <li class="requisitos__item" data-requisito="largo"><i class="bi bi-circle" aria-hidden="true"></i>De 8 a 72 caracteres</li>
                                     <li class="requisitos__item" data-requisito="mayuscula"><i class="bi bi-circle" aria-hidden="true"></i>Una letra mayúscula</li>
@@ -375,7 +353,6 @@
             </div>
         </section>
 
-        <!-- ================= PANEL DEL AUTOR (I2): menú lateral + una subsección por pantalla ================= -->
         <section id="seccion-panel" class="seccion d-none">
             <div class="panel-layout">
                 <aside id="menuPanel" class="menu-lateral" aria-label="Menú del panel">
@@ -403,7 +380,6 @@
                 </aside>
 
                 <div class="panel-contenido">
-                    <!-- ----- Resumen: #/panel ----- -->
                     <div id="panel-dashboard" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -462,7 +438,6 @@
                         </div>
                     </div>
 
-                    <!-- ----- Mis publicaciones: #/panel/publicaciones?estado=&pagina= ----- -->
                     <div id="panel-publicaciones" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -484,7 +459,6 @@
                                     <button type="button" class="panel-filtro" data-estado="archivado" onclick="filtrarPublicacionesPorEstado('archivado')">Archivadas <span class="panel-filtro__total" id="publicacionesTotalArchivado"></span></button>
                                 </div>
                                 <div class="campo panel-buscar">
-                                    <!-- M2: sin importar tildes ni mayúsculas -->
                                     <label class="campo__etiqueta" for="publicacionesBuscar">Buscar</label>
                                     <input class="campo__control" id="publicacionesBuscar" type="search" placeholder="Título de la publicación…"
                                            maxlength="100" autocomplete="off" oninput="buscarEnMisPublicaciones()">
@@ -514,7 +488,6 @@
                         </div>
                     </div>
 
-                    <!-- ----- Editor: #/panel/editor · #/panel/editor/<id> ----- -->
                     <div id="panel-editor" class="subseccion d-none">
                         <div id="editorSinBlog"></div>
                         <form id="formEditor" class="d-none" onsubmit="event.preventDefault()" novalidate>
@@ -527,7 +500,6 @@
                                     </div>
                                     <p class="editor-slug" id="editorSlug"></p>
                                 </div>
-                                <!-- M6: borrador (nuevo o guardado) → Guardar borrador + Publicar · publicada o archivada → Actualizar -->
                                 <div class="panel-encabezado__acciones">
                                     <button type="button" class="boton boton--secundario" id="editorBotonPrevia" onclick="verVistaPreviaEditor()"><i class="bi bi-eye" aria-hidden="true"></i> Vista previa</button>
                                     <a class="boton boton--secundario" id="editorVerPublicado" href="#/" hidden>Ver artículo publicado</a>
@@ -597,7 +569,6 @@
                         </form>
                     </div>
 
-                    <!-- ----- Comentarios: #/panel/comentarios?estado=&pagina= ----- -->
                     <div id="panel-comentarios" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -639,7 +610,6 @@
                         </div>
                     </div>
 
-                    <!-- ----- Mi blog: #/panel/mi-blog ----- -->
                     <div id="panel-mi-blog" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -699,7 +669,6 @@
                         </div>
                     </div>
 
-                    <!-- ----- Perfil: #/panel/perfil ----- -->
                     <div id="panel-perfil" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -758,7 +727,6 @@
             </div>
         </section>
 
-        <!-- ================= ADMINISTRACIÓN (I2): menú lateral + una subsección por pestaña ================= -->
         <section id="seccion-admin" class="seccion d-none">
             <div class="panel-layout">
                 <aside id="menuAdmin" class="menu-lateral" aria-label="Menú de administración">
@@ -786,7 +754,6 @@
                 </aside>
 
                 <div class="panel-contenido">
-                    <!-- ----- Resumen: #/admin ----- -->
                     <div id="admin-resumen" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -798,7 +765,6 @@
                         <div id="adminResumenEstadisticas" aria-live="polite"></div>
                     </div>
 
-                    <!-- ----- Usuarios: #/admin/usuarios?buscar=&rol=&activo=&pagina= ----- -->
                     <div id="admin-usuarios" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -806,7 +772,6 @@
                                 <p class="panel-encabezado__subtitulo">Activa o desactiva cuentas y cambia roles (RN-16, RN-17).</p>
                             </div>
                         </header>
-                        <!-- M12: filtros -->
                         <form class="row g-2 align-items-end mb-3" role="search" onsubmit="event.preventDefault(); aplicarFiltrosAdminUsuarios()">
                             <div class="col-12 col-md-5 campo">
                                 <label class="campo__etiqueta" for="adminUsuarios-buscar">Buscar</label>
@@ -856,7 +821,6 @@
                         </div>
                     </div>
 
-                    <!-- ----- Blogs: #/admin/blogs?buscar=&activo=&pagina= ----- -->
                     <div id="admin-blogs" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -904,7 +868,6 @@
                         </div>
                     </div>
 
-                    <!-- ----- Categorías: #/admin/categorias?buscar=&activo= (se filtra en el navegador) ----- -->
                     <div id="admin-categorias" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -954,7 +917,6 @@
                         </div>
                     </div>
 
-                    <!-- ----- Publicaciones: #/admin/publicaciones?estado=&buscar=&autor=&categoria=&oculto=&pagina= ----- -->
                     <div id="admin-publicaciones" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -1024,7 +986,6 @@
                         </div>
                     </div>
 
-                    <!-- ----- Comentarios: #/admin/comentarios?estado=&buscar=&autor=&publicacion=&pagina= ----- -->
                     <div id="admin-comentarios" class="subseccion d-none">
                         <header class="panel-encabezado">
                             <div>
@@ -1086,7 +1047,6 @@
             </div>
         </section>
 
-        <!-- ================= NO ENCONTRADO ================= -->
         <section id="seccion-no-encontrado" class="seccion d-none" aria-labelledby="noEncontradoTitulo">
             <div class="contenedor no-encontrado">
                 <p class="no-encontrado__codigo mb-0" aria-hidden="true">404</p>
@@ -1097,7 +1057,6 @@
         </section>
     </main>
 
-    <!-- ================= FOOTER DEL SITIO ================= -->
     <footer id="footerSitio" class="footer-tintero">
         <div class="contenedor-ancho footer-tintero__fila">
             <a class="logo" href="#/">
@@ -1112,7 +1071,6 @@
         </div>
     </footer>
 
-    <!-- ================= MODALES COMPARTIDOS (M8: reemplazan alert y confirm) ================= -->
     <div class="modal fade modal-tintero" id="modalMensaje" tabindex="-1" aria-labelledby="modalMensajeTitulo" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -1151,7 +1109,6 @@
         </div>
     </div>
 
-    <!-- M4: si no se pudo copiar solo, el enlace del blog aparece aquí seleccionado para copiarlo a mano -->
     <div class="modal fade modal-tintero" id="modalCompartir" tabindex="-1" aria-labelledby="modalCompartirTitulo" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -1173,7 +1130,6 @@
         </div>
     </div>
 
-    <!-- vista previa de una publicación (editor y «ver» de un borrador en Mis publicaciones) -->
     <div class="modal fade modal-tintero" id="modalVistaPrevia" tabindex="-1" aria-labelledby="modalVistaPreviaTitulo" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
@@ -1196,7 +1152,6 @@
         </div>
     </div>
 
-    <!-- administración: crear o editar una categoría (RN-19) -->
     <div class="modal fade modal-tintero" id="modalCategoria" tabindex="-1" aria-labelledby="modalCategoriaTitulo" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <form class="modal-content" id="formCategoria" onsubmit="guardarCategoria(event)" novalidate>
@@ -1226,7 +1181,6 @@
         </div>
     </div>
 
-    <!-- scripts NORMALES al final del body (sin type="module"), en este orden (§4.2) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/config.js"></script>
     <script src="js/utilidades.js"></script>
@@ -1235,16 +1189,13 @@
     <script src="js/modales.js"></script>
     <script src="js/componentes.js"></script>
     <script src="js/navegacion.js"></script>
-    <!-- secciones del sitio público (I1) -->
     <script src="js/secciones/inicio.js"></script>
     <script src="js/secciones/explorar.js"></script>
     <script src="js/secciones/articulo.js"></script>
     <script src="js/secciones/blog.js"></script>
     <script src="js/secciones/autor.js"></script>
-    <!-- autenticación (I2) -->
     <script src="js/secciones/login.js"></script>
     <script src="js/secciones/registro.js"></script>
-    <!-- panel del autor (I2) -->
     <script src="js/secciones/panel.js"></script>
     <script src="js/secciones/panel-dashboard.js"></script>
     <script src="js/secciones/panel-publicaciones.js"></script>
@@ -1252,7 +1203,6 @@
     <script src="js/secciones/panel-comentarios.js"></script>
     <script src="js/secciones/panel-mi-blog.js"></script>
     <script src="js/secciones/panel-perfil.js"></script>
-    <!-- administración (I2) -->
     <script src="js/secciones/admin.js"></script>
     <script src="js/secciones/admin-resumen.js"></script>
     <script src="js/secciones/admin-usuarios.js"></script>

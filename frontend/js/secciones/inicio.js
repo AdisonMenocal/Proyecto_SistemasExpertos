@@ -1,4 +1,9 @@
-// Sección Inicio (I1): destacado, categorías y artículos recientes · #/
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Sección Inicio (#/): artículo destacado, categorías y artículos
+ * recientes desde la API.
+ */
 
 const inicioBotonEscribir = document.getElementById("inicioBotonEscribir");
 const inicioDestacado = document.getElementById("inicioDestacado");
@@ -8,10 +13,9 @@ const inicioRecientes = document.getElementById("inicioRecientes");
 const inicioMas = document.getElementById("inicioMas");
 
 const INICIO_CANTIDAD_RECIENTES = 6;
-const INICIO_VISIBLES_EN_MOVIL = 2;   // «Inicio (móvil 375)»: 2 tarjetas y «Cargar más»
+const INICIO_VISIBLES_EN_MOVIL = 2;
 
 function cargarInicio() {
-    //«Empieza a escribir»: con sesión va al editor, sin sesión a crear cuenta
     if (haySesion()) {
         inicioBotonEscribir.href = "#/panel/editor";
     } else {
@@ -21,9 +25,7 @@ function cargarInicio() {
     cargarInicioCategorias();
 }
 
-// una sola petición alimenta el destacado y la cuadrícula de recientes
 async function cargarInicioPublicaciones() {
-    //1. carga
     inicioDestacado.classList.add("d-lg-block");
     inicioDestacado.innerHTML = `
         <div class="destacado destacado--cargando" aria-hidden="true">
@@ -38,11 +40,9 @@ async function cargarInicioPublicaciones() {
     inicioMas.innerHTML = "";
 
     try {
-        //2. pedir datos
         const respuesta = await obtenerPublicacionesBackend({ limite: INICIO_CANTIDAD_RECIENTES + 1 });
         const publicaciones = respuesta.data;
 
-        //3. vacío
         if (publicaciones.length === 0) {
             inicioDestacado.classList.remove("d-lg-block");
             let enlace = "#/registro";
@@ -53,10 +53,8 @@ async function cargarInicioPublicaciones() {
             return;
         }
 
-        //4. pintar: la primera es el destacado (solo en escritorio)
         inicioDestacado.innerHTML = htmlInicioDestacado(publicaciones[0]);
 
-        //en celular el destacado está oculto, así que la cuadrícula empieza por él
         let recientes = publicaciones.slice(1);
         if (!window.matchMedia("(min-width: 992px)").matches) {
             recientes = publicaciones;
@@ -65,7 +63,6 @@ async function cargarInicioPublicaciones() {
         let tarjetas = "";
         let posicion = 0;
         for (const publicacion of recientes.slice(0, INICIO_CANTIDAD_RECIENTES)) {
-            //en celular solo se ven las 2 primeras; las demás aparecen con «Cargar más»
             let oculta = "";
             if (posicion >= INICIO_VISIBLES_EN_MOVIL) {
                 oculta = " tarjeta-oculta-movil";
@@ -76,13 +73,11 @@ async function cargarInicioPublicaciones() {
         inicioRecientes.innerHTML = `<div class="row g-3 g-md-4">${tarjetas}</div>`;
         pintarInicioBotonMas();
     } catch (error) {
-        //5. error con «Reintentar»
         inicioDestacado.classList.remove("d-lg-block");
         inicioRecientes.innerHTML = estadoError(error.message, "cargarInicioPublicaciones()");
     }
 }
 
-// el artículo publicado más reciente (el listado no trae contenido: aquí no hay minutos de lectura)
 function htmlInicioDestacado(publicacion) {
     const enlace = `#/articulo/${encodeURIComponent(publicacion.slug)}`;
 
@@ -115,7 +110,6 @@ function htmlInicioDestacado(publicacion) {
         </article>`;
 }
 
-// «Cargar más» (solo celular): 2 tarjetas más cada vez; al final, «Ver todos los artículos»
 function pintarInicioBotonMas() {
     const quedan = inicioRecientes.querySelectorAll(".tarjeta-oculta-movil").length;
     if (quedan > 0) {
@@ -131,7 +125,6 @@ function mostrarMasRecientes() {
     for (const columna of ocultas) {
         if (mostradas < INICIO_VISIBLES_EN_MOVIL) {
             columna.classList.remove("tarjeta-oculta-movil");
-            //accesibilidad: el foco pasa a la primera tarjeta nueva
             if (mostradas === 0) {
                 columna.querySelector(".tarjeta-articulo__titulo a").focus();
             }
@@ -141,7 +134,6 @@ function mostrarMasRecientes() {
     pintarInicioBotonMas();
 }
 
-// fila de categorías activas: cada una abre Explorar filtrado
 async function cargarInicioCategorias() {
     inicioCategoriasZona.classList.remove("d-none");
     let esqueleto = "";

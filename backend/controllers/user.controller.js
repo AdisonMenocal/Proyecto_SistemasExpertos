@@ -1,8 +1,12 @@
-// Controlador de perfil de usuario: recibe la petición, llama al servicio y responde
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Controlador de perfil: perfil público por username y edición
+ * del perfil propio.
+ */
 
 const userService = require('../services/user.service');
 
-// GET /api/users/:username
 const obtenerPerfilPublico = async (req, res, next) => {
     try {
         const username = req.params.username;
@@ -21,19 +25,16 @@ const obtenerPerfilPublico = async (req, res, next) => {
             data: perfil
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// PUT /api/users/me
 const actualizarMiPerfil = async (req, res, next) => {
     try {
         const datosPerfil = req.body;
@@ -46,14 +47,12 @@ const actualizarMiPerfil = async (req, res, next) => {
             data: usuarioActualizado
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };

@@ -1,8 +1,12 @@
-// Controlador de administración (usuarios y blogs): recibe la petición, llama al servicio y responde
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Controlador de administración: usuarios, blogs y moderación de
+ * publicaciones. Recibe la petición, llama al servicio y responde.
+ */
 
 const adminService = require('../services/admin.service');
 
-// GET /api/admin/users
 const listarUsuarios = async (req, res, next) => {
     try {
         const consulta = req.query;
@@ -15,24 +19,21 @@ const listarUsuarios = async (req, res, next) => {
             paginacion: resultado.paginacion
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// PATCH /api/admin/users/:id
 const actualizarUsuario = async (req, res, next) => {
     try {
         const id = req.params.id;
         const datosUsuario = req.body;
-        const admin = req.usuario;   // el admin de la sesión: no puede modificarse a sí mismo
+        const admin = req.usuario;
         const usuario = await adminService.actualizarUsuario(id, datosUsuario, admin);
 
         if (!usuario) {
@@ -48,19 +49,16 @@ const actualizarUsuario = async (req, res, next) => {
             data: usuario
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// GET /api/admin/blogs
 const listarBlogs = async (req, res, next) => {
     try {
         const consulta = req.query;
@@ -73,19 +71,16 @@ const listarBlogs = async (req, res, next) => {
             paginacion: resultado.paginacion
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// PATCH /api/admin/blogs/:id/status
 const cambiarEstadoBlog = async (req, res, next) => {
     try {
         const id = req.params.id;
@@ -105,19 +100,16 @@ const cambiarEstadoBlog = async (req, res, next) => {
             data: blog
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// GET /api/admin/posts
 const listarPublicaciones = async (req, res, next) => {
     try {
         const consulta = req.query;
@@ -130,19 +122,16 @@ const listarPublicaciones = async (req, res, next) => {
             paginacion: resultado.paginacion
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// PATCH /api/admin/posts/:id/status
 const moderarPublicacion = async (req, res, next) => {
     try {
         const id = req.params.id;
@@ -167,14 +156,12 @@ const moderarPublicacion = async (req, res, next) => {
             data: publicacion
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };

@@ -1,5 +1,9 @@
-// Administración (I2) · Comentarios · RN-15 · #/admin/comentarios?estado=&buscar=&autor=&publicacion=&pagina=
-// M12: estado, buscar (texto del comentario), autor (quien comentó) y publicación (título) · sin tildes
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Administración · Comentarios (#/admin/comentarios): filtros por estado,
+ * texto, autor y publicación; ocultar o mostrar.
+ */
 
 const adminComentariosTabla = document.getElementById("adminComentariosTabla");
 const adminComentariosInfo = document.getElementById("adminComentariosInfo");
@@ -86,7 +90,6 @@ function irAPaginaAdminComentarios(pagina) {
     irAPaginaAdmin(RUTA_ADMIN_COMENTARIOS, CAMPOS_ADMIN_COMENTARIOS, pagina);
 }
 
-// PATCH /comments/:id/status (el admin puede moderar cualquiera, RN-15)
 async function moderarComentarioAdmin(id, estado) {
     try {
         const respuesta = await moderarComentarioBackend(id, estado);

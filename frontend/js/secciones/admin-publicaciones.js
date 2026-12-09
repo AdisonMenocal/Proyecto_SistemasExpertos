@@ -1,5 +1,9 @@
-// Administración (I2) · Publicaciones · RF-17 · RN-18 · #/admin/publicaciones?estado=&buscar=&autor=&categoria=&oculto=&pagina=
-// M12: estado, buscar (título), autor (nombre/username, parcial), categoría (slug) y oculto · sin tildes
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Administración · Publicaciones (#/admin/publicaciones): filtros por
+ * estado, título, autor, categoría y oculto; ocultar o mostrar.
+ */
 
 const adminPublicacionesTabla = document.getElementById("adminPublicacionesTabla");
 const adminPublicacionesInfo = document.getElementById("adminPublicacionesInfo");
@@ -54,7 +58,6 @@ async function cargarAdminPublicaciones(argumento, parametros) {
     }
 }
 
-// todas las categorías (activas e inactivas) para el filtro
 async function cargarCategoriasDelFiltroAdmin() {
     let opciones = `<option value="">Todas</option>`;
     try {
@@ -85,7 +88,6 @@ function filaPublicacionAdmin(publicacion) {
         blog = escaparHTML(publicacion.blog.nombre);
     }
 
-    //solo lo público tiene página: publicado y no oculto
     let enlace = `<span class="panel-tabla__titulo">${titulo}</span>`;
     if (publicacion.estado === "publicado" && !publicacion.ocultoPorAdmin) {
         enlace = `<a class="panel-tabla__titulo" href="#/articulo/${encodeURIComponent(publicacion.slug)}">${titulo}</a>`;
@@ -95,7 +97,6 @@ function filaPublicacionAdmin(publicacion) {
         categoria = `<br><span class="panel-tabla__secundario">${escaparHTML(publicacion.categoria.nombre)}</span>`;
     }
 
-    //RN-18: ocultar no cambia el estado que eligió el autor
     let visibilidad = `<span class="insignia insignia--visible">Visible</span>`;
     let accion = `<button type="button" class="boton-icono boton-icono--peligro" title="Ocultar publicación" aria-label="Ocultar ${titulo}" onclick="moderarPublicacionAdmin('${id}', true)"><i class="bi bi-eye-slash" aria-hidden="true"></i></button>`;
     if (publicacion.ocultoPorAdmin) {
@@ -127,7 +128,6 @@ function irAPaginaAdminPublicaciones(pagina) {
     irAPaginaAdmin(RUTA_ADMIN_PUBLICACIONES, CAMPOS_ADMIN_PUBLICACIONES, pagina);
 }
 
-// PATCH /admin/posts/:id/status (RN-18)
 async function moderarPublicacionAdmin(id, ocultar) {
     try {
         await moderarPublicacionAdminBackend(id, ocultar);

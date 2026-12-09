@@ -1,4 +1,9 @@
-// Panel del autor (I2) · Resumen · RF-06 · #/panel
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Panel del autor · Resumen (#/panel): métricas del autor, publicaciones
+ * recientes y últimos comentarios recibidos.
+ */
 
 const dashboardSaludo = document.getElementById("dashboardSaludo");
 const dashboardVerBlog = document.getElementById("dashboardVerBlog");
@@ -14,7 +19,6 @@ async function cargarPanelDashboard() {
     dashboardSaludo.textContent = `Hola, ${usuario.nombre}`;
 
     await cargarBlogDelPanel();
-    //«Ver mi blog» si ya existe; si no, el paso que falta: crearlo
     if (panelBlog) {
         dashboardVerBlog.href = `#/blog/${encodeURIComponent(panelBlog.slug)}`;
         dashboardVerBlog.textContent = "Ver mi blog";
@@ -46,7 +50,6 @@ async function cargarDashboardEstadisticas() {
     }
 }
 
-// últimas 5 publicaciones (cualquier estado), la más reciente primero
 async function cargarDashboardRecientes() {
     dashboardRecientes.innerHTML = `<tr><td colspan="3">${estadoCargando("Cargando publicaciones…")}</td></tr>`;
     try {
@@ -75,7 +78,6 @@ async function cargarDashboardRecientes() {
     }
 }
 
-// los 3 comentarios más recientes en mis artículos
 async function cargarDashboardComentarios() {
     dashboardComentariosRecientes.innerHTML = estadoCargando("Cargando comentarios…");
     try {

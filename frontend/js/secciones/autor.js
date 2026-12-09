@@ -1,7 +1,9 @@
-// Sección Perfil público del autor (I1) · RF-03 · #/autor/<username>?pagina=
-// 1. pide el perfil → cabecera (si no existe → «Autor no encontrado»)
-// 2. sus artículos se piden por su blog: GET /posts?blog=<perfil.blog.slug> (CONTRATO.md §7.1, v1.1)
-//    (con ?autor= saldrían también otros autores con un nombre parecido, porque ahora es parcial)
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Sección Perfil público del autor (#/autor/<username>): cabecera del
+ * perfil y artículos de su blog con paginación.
+ */
 
 const autorCabecera = document.getElementById("autorCabecera");
 const autorArticulos = document.getElementById("autorArticulos");
@@ -9,11 +11,10 @@ const autorTituloArticulos = document.getElementById("autorTituloArticulos");
 const autorLista = document.getElementById("autorLista");
 const autorPaginacion = document.getElementById("autorPaginacion");
 
-let autorPerfilActual = null;   // el perfil cuya cabecera ya está pintada
+let autorPerfilActual = null;
 let autorPeticionActual = 0;
 let autorSubirAlCargar = false;
 
-// la llama navegar(): si el perfil ya está pintado, solo cambia la página
 function cargarAutor(username, parametros) {
     if (soloCambiaronLosFiltros() && autorPerfilActual && autorPerfilActual.username === username) {
         cargarAutorArticulos(parametros);
@@ -83,7 +84,6 @@ async function cargarAutorArticulos(parametros) {
         pagina = 1;
     }
 
-    //sin blog no puede tener artículos (para publicar hay que tener blog)
     if (!autorPerfilActual.blog) {
         document.getElementById("autorTotal").textContent = ` · ${textoPublicaciones(0)}`;
         autorLista.innerHTML = estadoVacio("Este autor aún no ha publicado");
@@ -102,7 +102,6 @@ async function cargarAutorArticulos(parametros) {
         const publicaciones = respuesta.data;
         const paginacion = respuesta.paginacion;
 
-        //?pagina=9 que no existe → la última
         if (publicaciones.length === 0 && paginacion.total > 0 && pagina > paginacion.totalPaginas) {
             location.replace(`#/autor/${encodeURIComponent(autorPerfilActual.username)}${armarConsulta({ pagina: paginacion.totalPaginas })}`);
             return;
