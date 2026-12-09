@@ -1,0 +1,1269 @@
+{
+  "info": {
+    "name": "I4 · Listado público (GET /api/posts)",
+    "description": "RF-05, RF-12, RF-13, RN-07, RN-08, RN-16, RN-18. Prueba obligatoria «Buscar por categoría».\n\nANTES DE CORRER: enciende el servidor (npm run dev dentro de backend). Necesita una cuenta admin: registra una cuenta, en MongoDB Compass cambia su rol a \"admin\" y pon su correo y contraseña en las variables correoAdmin y passwordAdmin.\nCÓMO CORRER: Runner → la colección completa EN ORDEN. Cada corrida usa un sufijo nuevo, así que se puede repetir sin limpiar la base (deja datos de prueba en la base de tu .env).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Preparar",
+      "description": "Crea usuarios con un sufijo nuevo en cada corrida, sus blogs y los artículos que usan las pruebas.",
+      "item": [
+        {
+          "name": "Registro Ana → 201 (guarda tokenAna)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ana Pruebas\",\n  \"username\": \"ana_{{sufijo}}\",\n  \"correo\": \"ana{{sufijo}}@prueba.hn\",\n  \"password\": \"Clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sufijo', String(Date.now()).slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('tokenAna', r.data.token);",
+                  "if (r.ok) pm.collectionVariables.set('anaId', r.data.usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro Luis → 201 (guarda tokenLuis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Luis Pruebas\",\n  \"username\": \"luis_{{sufijo}}\",\n  \"correo\": \"luis{{sufijo}}@prueba.hn\",\n  \"password\": \"Clave12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('tokenLuis', r.data.token);",
+                  "if (r.ok) pm.collectionVariables.set('luisId', r.data.usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin → 200 (guarda tokenAdmin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoAdmin}}\",\n  \"password\": \"{{passwordAdmin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('La cuenta debe tener rol admin (cámbialo en Compass)', () => pm.expect(r.data.usuario.rol).to.eql('admin'));",
+                  "if (r.ok) pm.collectionVariables.set('tokenAdmin', r.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana crea su blog → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Blog de Ana {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('blogAnaId', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('blogAnaSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Luis crea su blog → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenLuis}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/blogs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Blog de Luis {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('blogLuisId', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('blogLuisSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin crea la categoría «Prog {{sufijo}}» → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prog {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('catId', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('catSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana crea borrador → 201 (guarda postAna)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Guia nodejs{{sufijo}} para Ana\",\n  \"contenido\": \"Este contenido tiene claramente más de cincuenta caracteres para poder publicarse.\",\n  \"categoria\": \"{{catId}}\",\n  \"etiquetas\": [\n    \"Tag{{sufijo}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('postAna', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('postAnaSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana publica postAna → 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postAna}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postAna}}",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"publicar\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ana crea borrador → 201 (guarda borradorAna)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAna}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Secreto nodejs{{sufijo}}\",\n  \"contenido\": \"Este contenido tiene claramente más de cincuenta caracteres para poder publicarse.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('borradorAna', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('borradorAnaSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Luis crea borrador → 201 (guarda postLuis)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenLuis}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Notas nodejs{{sufijo}} de Luis\",\n  \"contenido\": \"Este contenido tiene claramente más de cincuenta caracteres para poder publicarse.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "if (r.ok) pm.collectionVariables.set('postLuis', r.data.id);",
+                  "if (r.ok) pm.collectionVariables.set('postLuisSlug', r.data.slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Luis publica postLuis → 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenLuis}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/posts/{{postLuis}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts",
+                "{{postLuis}}",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"publicar\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pruebas",
+      "item": [
+        {
+          "name": "Sin filtros → solo publicados y sin contenido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Paginación por defecto 9', () => pm.expect(r.paginacion.limite).to.eql(9));",
+                  "pm.test('Todos publicados y sin contenido', () => r.data.forEach((p) => { pm.expect(p.estado).to.eql('publicado'); pm.expect(p).to.not.have.property('contenido'); }));",
+                  "pm.test('Más reciente primero', () => { for (let i = 1; i < r.data.length; i += 1) pm.expect(new Date(r.data[i - 1].fechaPublicacion) >= new Date(r.data[i].fechaPublicacion)).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "buscar en el título (sin mayúsculas) → los 2 publicados, nunca el borrador",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?buscar=NODEJS{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "NODEJS{{sufijo}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae exactamente postAna y postLuis', () => pm.expect(r.data.map((p) => p.id).sort()).to.eql([v('postAna'), v('postLuis')].sort()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "buscar con caracteres especiales → 200 sin error",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?buscar=(.*)",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "(.*)"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar por categoría (slug) → solo el de Ana",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?categoria={{catSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "{{catSlug}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae exactamente postAna', () => pm.expect(r.data.map((p) => p.id).sort()).to.eql([v('postAna')].sort()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categoría que no existe → 200 lista vacía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?categoria=no-existe-{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "no-existe-{{sufijo}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Vacía, no error', () => { pm.expect(r.data).to.eql([]); pm.expect(r.paginacion.total).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Etiqueta (se normaliza: TAG → tag) → solo el de Ana",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?etiqueta=TAG{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "etiqueta",
+                  "value": "TAG{{sufijo}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae exactamente postAna', () => pm.expect(r.data.map((p) => p.id).sort()).to.eql([v('postAna')].sort()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Autor por username → solo los de Ana",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?autor=ana_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "autor",
+                  "value": "ana_{{sufijo}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae exactamente postAna', () => pm.expect(r.data.map((p) => p.id).sort()).to.eql([v('postAna')].sort()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Autor que no existe → lista vacía",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?autor=nadie_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "autor",
+                  "value": "nadie_{{sufijo}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Vacía', () => pm.expect(r.data).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Blog por slug → solo el de Luis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?blog={{blogLuisSlug}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "blog",
+                  "value": "{{blogLuisSlug}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae exactamente postLuis', () => pm.expect(r.data.map((p) => p.id).sort()).to.eql([v('postLuis')].sort()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtros combinados (buscar + autor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?buscar=nodejs{{sufijo}}&autor=luis_{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "nodejs{{sufijo}}"
+                },
+                {
+                  "key": "autor",
+                  "value": "luis_{{sufijo}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae exactamente postLuis', () => pm.expect(r.data.map((p) => p.id).sort()).to.eql([v('postLuis')].sort()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paginación limite=1",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?buscar=nodejs{{sufijo}}&limite=1&pagina=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "nodejs{{sufijo}}"
+                },
+                {
+                  "key": "limite",
+                  "value": "1"
+                },
+                {
+                  "key": "pagina",
+                  "value": "2"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('1 por página, 2 páginas', () => { pm.expect(r.data.length).to.eql(1); pm.expect(r.paginacion.total).to.eql(2); pm.expect(r.paginacion.totalPaginas).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "limite=500 → se usa el máximo 30",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?limite=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "500"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('limite 30', () => pm.expect(r.paginacion.limite).to.eql(30));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin desactiva el blog de Luis → 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs/{{blogLuisId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs",
+                "{{blogLuisId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Blog desactivado → sus artículos ya no salen (RN-16)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts?buscar=nodejs{{sufijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "nodejs{{sufijo}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae exactamente postAna', () => pm.expect(r.data.map((p) => p.id).sort()).to.eql([v('postAna')].sort()));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin reactiva el blog de Luis → 200",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/blogs/{{blogLuisId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "blogs",
+                "{{blogLuisId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const r = pm.response.json();",
+                  "const v = (k) => pm.collectionVariables.get(k);",
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "correoAdmin",
+      "value": ""
+    },
+    {
+      "key": "passwordAdmin",
+      "value": ""
+    },
+    {
+      "key": "sufijo",
+      "value": ""
+    },
+    {
+      "key": "tokenAna",
+      "value": ""
+    },
+    {
+      "key": "tokenLuis",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "anaId",
+      "value": ""
+    },
+    {
+      "key": "luisId",
+      "value": ""
+    },
+    {
+      "key": "blogAnaId",
+      "value": ""
+    },
+    {
+      "key": "blogAnaSlug",
+      "value": ""
+    },
+    {
+      "key": "blogLuisId",
+      "value": ""
+    },
+    {
+      "key": "blogLuisSlug",
+      "value": ""
+    },
+    {
+      "key": "catId",
+      "value": ""
+    },
+    {
+      "key": "catSlug",
+      "value": ""
+    },
+    {
+      "key": "postAna",
+      "value": ""
+    },
+    {
+      "key": "postAnaSlug",
+      "value": ""
+    },
+    {
+      "key": "borradorAna",
+      "value": ""
+    },
+    {
+      "key": "borradorAnaSlug",
+      "value": ""
+    },
+    {
+      "key": "postLuis",
+      "value": ""
+    },
+    {
+      "key": "postLuisSlug",
+      "value": ""
+    }
+  ]
+}

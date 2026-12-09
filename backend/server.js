@@ -1,5 +1,10 @@
-// Punto de arranque: lee el .env y enciende el servidor.
-// La conexión a MongoDB la agrega I4 en su tarjeta "Configurar MongoDB y la conexión del servidor".
+/*
+ * Integrantes: I3 · Adison Josué Menocal Mondragón (arranque del servidor)
+ *              I4 · Johnny Alexander Alvarenga Ortez (conexión a MongoDB)
+ *
+ * Punto de arranque: lee el .env, conecta a MongoDB y solo después
+ * enciende el servidor en el puerto configurado.
+ */
 
 require('dotenv').config();
 
@@ -8,11 +13,10 @@ const conectarMongoDB = require('./config/database');
 
 const PORT = process.env.PORT || 3000;
 
-
 async function iniciarServidor() {
 
   await conectarMongoDB();
-  
+
   app.listen(PORT, () => {
   console.log(`API escuchando en http://localhost:${PORT}/api`);
   console.log(`Prueba: http://localhost:${PORT}/api/health`);
@@ -20,4 +24,3 @@ async function iniciarServidor() {
 }
 
 iniciarServidor();
-

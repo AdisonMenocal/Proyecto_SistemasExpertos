@@ -1,49 +1,94 @@
-// Middleware de autenticación (igual idea que verificarApiKey de clase, pero con el token JWT)
-// Uso en una ruta:  router.get('/me', verificarToken, controlador);
-//
-// Si todo está bien, deja en la petición:  req.usuario = { id, rol, username }
-// Si falta el token, es inválido, venció, o el usuario ya no existe o está desactivado → 401
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Middlewares de sesión: verificarToken (ruta privada → 401),
+ * tokenOpcional (ruta pública) y permitirRoles (solo ciertos roles → 403).
+ */
 
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const AppError = require('../utils/AppError');
 
 const verificarToken = async (req, res, next) => {
-  try {
-    // 1. Leer el encabezado:  Authorization: Bearer <token>
-    const encabezado = req.header('Authorization') || '';
-    const [tipo, token] = encabezado.split(' ');
-
-    if (tipo !== 'Bearer' || !token) {
-      return next(new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión'));
-    }
-
-    // 2. Verificar la firma y la fecha de vencimiento con el secreto del .env
-    let datos;
     try {
-      datos = jwt.verify(token, process.env.JWT_SECRET);
+        const encabezado = req.header('Authorization') || '';
+        const partes = encabezado.split(' ');
+        const tipo = partes[0];
+        const token = partes[1];
+
+        if (tipo !== 'Bearer' || !token) {
+            return res.status(401).json({
+                ok: false,
+                error: { codigo: 'NO_AUTENTICADO', mensaje: 'Debes iniciar sesión' }
+            });
+        }
+
+        let datos;
+        try {
+            datos = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (error) {
+            return res.status(401).json({
+                ok: false,
+                error: { codigo: 'NO_AUTENTICADO', mensaje: 'Tu sesión venció o no es válida. Inicia sesión de nuevo' }
+            });
+        }
+
+        const usuario = await User.findById(datos.id);
+
+        if (!usuario || !usuario.activo) {
+            return res.status(401).json({
+                ok: false,
+                error: { codigo: 'NO_AUTENTICADO', mensaje: 'Debes iniciar sesión' }
+            });
+        }
+
+        req.usuario = { id: String(usuario._id), rol: usuario.rol, username: usuario.username };
+        next();
     } catch (error) {
-      return next(new AppError(401, 'NO_AUTENTICADO', 'Tu sesión venció o no es válida. Inicia sesión de nuevo'));
+        next(error);
     }
-
-    // 3. El usuario debe seguir existiendo y estar activo (RN-17)
-    const usuario = await User.findById(datos.id);
-
-    if (!usuario || !usuario.activo) {
-      return next(new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión'));
-    }
-
-    // 4. Dejar los datos para los controladores
-    req.usuario = {
-      id: String(usuario._id),
-      rol: usuario.rol,
-      username: usuario.username
-    };
-
-    next();
-  } catch (error) {
-    next(error);
-  }
 };
 
-module.exports = { verificarToken };
+const tokenOpcional = async (req, res, next) => {
+    const encabezado = req.header('Authorization') || '';
+    const partes = encabezado.split(' ');
+    const tipo = partes[0];
+    const token = partes[1];
+
+    if (tipo !== 'Bearer' || !token) {
+        return next();
+    }
+
+    try {
+        const datos = jwt.verify(token, process.env.JWT_SECRET);
+        const usuario = await User.findById(datos.id);
+
+        if (usuario && usuario.activo) {
+            req.usuario = { id: String(usuario._id), rol: usuario.rol, username: usuario.username };
+        }
+    } catch (error) {
+    }
+
+    next();
+};
+
+const permitirRoles = (...roles) => {
+    return (req, res, next) => {
+        if (!req.usuario) {
+            return res.status(401).json({
+                ok: false,
+                error: { codigo: 'NO_AUTENTICADO', mensaje: 'Debes iniciar sesión' }
+            });
+        }
+
+        if (!roles.includes(req.usuario.rol)) {
+            return res.status(403).json({
+                ok: false,
+                error: { codigo: 'SIN_PERMISO', mensaje: 'No tienes permiso para hacer esto' }
+            });
+        }
+
+        next();
+    };
+};
+
+module.exports = { verificarToken, tokenOpcional, permitirRoles };

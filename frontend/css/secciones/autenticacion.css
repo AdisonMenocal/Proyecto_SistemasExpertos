@@ -1,0 +1,113 @@
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Estilos de iniciar sesión y crear cuenta: panel de marca y formulario.
+ */
+
+.auth {
+    display: flex;
+    min-height: 100vh;
+}
+
+.auth__marca {
+    width: 42%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 38px 40px;
+    background: var(--brand-ink-900);
+    color: var(--neutral-surface);
+}
+.auth__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    width: fit-content;
+    font: var(--heading-h3);
+    font-family: var(--font-display);
+    font-variation-settings: var(--fraunces-variaciones);
+    color: var(--neutral-surface);
+}
+.auth__logo:hover { color: var(--neutral-surface); opacity: .85; }
+.auth__mensaje { margin: auto 0; max-width: 440px; }
+.auth__titulo {
+    margin: 0 0 15px;
+    font: var(--display-l);
+    font-variation-settings: var(--fraunces-variaciones);
+    color: var(--neutral-surface);
+}
+.auth__texto { margin: 0; max-width: 400px; font: var(--body-s); color: #a4a7b7; }
+.auth__cita {
+    max-width: 390px;
+    margin: 0;
+    padding: 17px 18px;
+    border-radius: var(--radius-md);
+    background: var(--brand-ink-700);
+}
+.auth__cita p { margin: 0 0 var(--space-8); font: var(--body-s); color: #f0f1f7; }
+.auth__cita footer { font: var(--caption); color: #a4a7b7; }
+
+.auth__panel {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 24px;
+}
+.auth__tarjeta {
+    width: 100%;
+    max-width: 440px;
+    padding: 34px 36px 30px;
+    background: var(--neutral-surface);
+    border: 1px solid var(--neutral-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--elevation-card);
+}
+.auth__tarjeta-titulo {
+    margin: 0 0 var(--space-4);
+    font: var(--heading-h1);
+    font-variation-settings: var(--fraunces-variaciones);
+    color: var(--brand-ink-900);
+}
+.auth__subtitulo { margin: 0 0 var(--space-24); font: var(--body-s); color: var(--neutral-muted); }
+.auth__formulario { display: flex; flex-direction: column; gap: 18px; }
+.auth__formulario .alerta { margin: 0; }
+.auth__enlace { margin: 18px 0 0; font: var(--body-s); color: var(--neutral-muted); }
+
+.auth__password { position: relative; }
+.auth__password .campo__control { width: 100%; padding-right: 84px; }
+.auth__mostrar {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-8);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font: var(--caption);
+    color: var(--neutral-muted);
+}
+.auth__mostrar:hover { color: var(--brand-primary); }
+
+.requisitos { display: flex; flex-direction: column; gap: 2px; margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.requisitos__item { display: flex; align-items: center; gap: 6px; font: var(--caption); color: var(--neutral-muted); }
+.requisitos__item .bi { font-size: 13px; line-height: 1; }
+.requisitos__item--cumple { color: var(--status-success); }
+
+@media (max-width: 768px) {
+    .auth { flex-direction: column; }
+    .auth__marca { width: 100%; min-height: auto; padding: 24px; }
+    .auth__mensaje { margin: 40px 0 8px; }
+    .auth__titulo { font: var(--heading-h1); font-variation-settings: var(--fraunces-variaciones); }
+    .auth__cita { display: none; }
+    .auth__panel { padding: 28px 18px; }
+    .auth__tarjeta { max-width: 480px; padding: 28px 25px; }
+}
+@media (max-width: 420px) {
+    .auth__marca { padding: 20px; }
+    .auth__tarjeta { padding: 25px 20px; }
+}

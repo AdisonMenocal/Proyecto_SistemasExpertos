@@ -1,0 +1,337 @@
+/*
+ * Integrantes: I1 · Otoniel Francisco Calero Osejo (rutas y navbar del sitio)
+ *              I2 · Luis Ariel Gonzales Lizardo (protección de páginas privadas y menú lateral)
+ *
+ * Navegación de la página única con direcciones #: muestra la sección,
+ * protege las privadas, pinta el navbar y maneja el menú lateral.
+ */
+
+const navbarSitio = document.getElementById("navbarSitio");
+const footerSitio = document.getElementById("footerSitio");
+const menuPrincipal = document.getElementById("menuPrincipal");
+const navbarVisitante = document.getElementById("navbarVisitante");
+const navbarSesion = document.getElementById("navbarSesion");
+const navbarAdmin = document.getElementById("navbarAdmin");
+const navbarDashboard = document.getElementById("navbarDashboard");
+const navbarPerfil = document.getElementById("navbarPerfil");
+const buscadorNavbar = document.getElementById("buscadorNavbar");
+const menuPanelAdmin = document.getElementById("menuPanelAdmin");
+
+let avisoSesionVencidaMostrado = false;
+
+let pantallaActual = "";
+let pantallaAnterior = "";
+
+const SUBSECCIONES_PANEL = {
+    "": { id: "panel-dashboard", titulo: "Resumen", cargar: "cargarPanelDashboard" },
+    "publicaciones": { id: "panel-publicaciones", titulo: "Mis publicaciones", cargar: "cargarPanelPublicaciones" },
+    "editor": { id: "panel-editor", titulo: "Editor", cargar: "cargarPanelEditor" },
+    "comentarios": { id: "panel-comentarios", titulo: "Comentarios", cargar: "cargarPanelComentarios" },
+    "mi-blog": { id: "panel-mi-blog", titulo: "Mi blog", cargar: "cargarPanelMiBlog" },
+    "perfil": { id: "panel-perfil", titulo: "Perfil", cargar: "cargarPanelPerfil" }
+};
+
+const SUBSECCIONES_ADMIN = {
+    "": { id: "admin-resumen", titulo: "Administración", cargar: "cargarAdminResumen" },
+    "usuarios": { id: "admin-usuarios", titulo: "Usuarios · Administración", cargar: "cargarAdminUsuarios" },
+    "blogs": { id: "admin-blogs", titulo: "Blogs · Administración", cargar: "cargarAdminBlogs" },
+    "categorias": { id: "admin-categorias", titulo: "Categorías · Administración", cargar: "cargarAdminCategorias" },
+    "publicaciones": { id: "admin-publicaciones", titulo: "Publicaciones · Administración", cargar: "cargarAdminPublicaciones" },
+    "comentarios": { id: "admin-comentarios", titulo: "Comentarios · Administración", cargar: "cargarAdminComentarios" }
+};
+
+function decodificar(texto) {
+    try {
+        return decodeURIComponent(texto.replace(/\+/g, " "));
+    } catch (error) {
+        return texto;
+    }
+}
+
+function leerRuta() {
+    let camino = location.hash.slice(1);
+    let consulta = "";
+    const posicion = camino.indexOf("?");
+    if (posicion >= 0) {
+        consulta = camino.slice(posicion + 1);
+        camino = camino.slice(0, posicion);
+    }
+
+    const partes = [];
+    for (const parte of camino.split("/")) {
+        if (parte !== "") {
+            partes.push(decodificar(parte));
+        }
+    }
+
+    const parametros = {};
+    for (const par of consulta.split("&")) {
+        if (par === "") {
+            continue;
+        }
+        const igual = par.indexOf("=");
+        if (igual >= 0) {
+            parametros[decodificar(par.slice(0, igual))] = decodificar(par.slice(igual + 1));
+        } else {
+            parametros[decodificar(par)] = "";
+        }
+    }
+
+    return { partes: partes, parametros: parametros };
+}
+
+function resolverRuta(partes) {
+    const destino = { seccion: "seccion-no-encontrado", subseccion: null, titulo: "No encontrado", acceso: "publico", cargar: null, argumento: null };
+    const primera = partes[0];
+
+    if (partes.length === 0) {
+        destino.seccion = "seccion-inicio";
+        destino.titulo = "Inicio";
+        destino.cargar = "cargarInicio";
+        return destino;
+    }
+    if (primera === "explorar" && partes.length === 1) {
+        destino.seccion = "seccion-explorar";
+        destino.titulo = "Explorar";
+        destino.cargar = "cargarExplorar";
+        return destino;
+    }
+    if (primera === "articulo" && partes.length === 2) {
+        destino.seccion = "seccion-articulo";
+        destino.titulo = "Artículo";
+        destino.cargar = "cargarArticulo";
+        destino.argumento = partes[1];
+        return destino;
+    }
+    if (primera === "blog" && partes.length === 2) {
+        destino.seccion = "seccion-blog";
+        destino.titulo = "Blog";
+        destino.cargar = "cargarBlog";
+        destino.argumento = partes[1];
+        return destino;
+    }
+    if (primera === "autor" && partes.length === 2) {
+        destino.seccion = "seccion-autor";
+        destino.titulo = "Autor";
+        destino.cargar = "cargarAutor";
+        destino.argumento = partes[1];
+        return destino;
+    }
+    if (primera === "login" && partes.length === 1) {
+        destino.seccion = "seccion-login";
+        destino.titulo = "Iniciar sesión";
+        destino.acceso = "invitado";
+        destino.cargar = "cargarLogin";
+        return destino;
+    }
+    if (primera === "registro" && partes.length === 1) {
+        destino.seccion = "seccion-registro";
+        destino.titulo = "Crear cuenta";
+        destino.acceso = "invitado";
+        destino.cargar = "cargarRegistro";
+        return destino;
+    }
+
+    if (primera === "panel") {
+        let parte = "";
+        if (partes.length > 1) {
+            parte = partes[1];
+        }
+        const sub = SUBSECCIONES_PANEL[parte];
+        const largoValido = partes.length <= 2 || (parte === "editor" && partes.length === 3);
+        if (sub && largoValido) {
+            destino.seccion = "seccion-panel";
+            destino.subseccion = sub.id;
+            destino.titulo = sub.titulo;
+            destino.acceso = "sesion";
+            destino.cargar = sub.cargar;
+            if (partes.length === 3) {
+                destino.argumento = partes[2];
+            }
+        }
+        return destino;
+    }
+
+    if (primera === "admin") {
+        let parte = "";
+        if (partes.length > 1) {
+            parte = partes[1];
+        }
+        const sub = SUBSECCIONES_ADMIN[parte];
+        if (sub && partes.length <= 2) {
+            destino.seccion = "seccion-admin";
+            destino.subseccion = sub.id;
+            destino.titulo = sub.titulo;
+            destino.acceso = "admin";
+            destino.cargar = sub.cargar;
+        }
+        return destino;
+    }
+
+    return destino;
+}
+
+function irA(direccion) {
+    if (location.hash === direccion) {
+        navegar();
+    } else {
+        location.replace(direccion);
+    }
+}
+
+function mostrarSeccion(idSeccion) {
+    const secciones = document.querySelectorAll(".seccion");
+    for (const seccion of secciones) {
+        seccion.classList.add("d-none");
+    }
+    document.getElementById(idSeccion).classList.remove("d-none");
+}
+
+function mostrarSubseccion(idSeccion, idSubseccion) {
+    const subsecciones = document.getElementById(idSeccion).querySelectorAll(".subseccion");
+    for (const subseccion of subsecciones) {
+        subseccion.classList.add("d-none");
+    }
+    document.getElementById(idSubseccion).classList.remove("d-none");
+}
+
+function marcarEnlacesActivos(idSeccion, idSubseccion) {
+    const enlaces = document.querySelectorAll("[data-seccion], [data-subseccion]");
+    for (const enlace of enlaces) {
+        const activo = enlace.dataset.seccion === idSeccion || (idSubseccion && enlace.dataset.subseccion === idSubseccion);
+        if (activo) {
+            enlace.classList.add("activo");
+            enlace.setAttribute("aria-current", "page");
+        } else {
+            enlace.classList.remove("activo");
+            enlace.removeAttribute("aria-current");
+        }
+    }
+}
+
+function cerrarMenusMoviles() {
+    const menu = bootstrap.Collapse.getInstance(menuPrincipal);
+    if (menu) {
+        menu.hide();
+    }
+    const laterales = document.querySelectorAll(".menu-lateral.abierto");
+    for (const lateral of laterales) {
+        lateral.classList.remove("abierto");
+        lateral.querySelector(".menu-lateral__alternar").setAttribute("aria-expanded", "false");
+    }
+}
+
+function navegar() {
+    const ruta = leerRuta();
+    const destino = resolverRuta(ruta.partes);
+
+    if (destino.acceso === "invitado" && haySesion()) {
+        location.replace("#/panel");
+        return;
+    }
+    if ((destino.acceso === "sesion" || destino.acceso === "admin") && !haySesion()) {
+        location.replace("#/login");
+        return;
+    }
+    if (destino.acceso === "admin" && !esAdmin()) {
+        location.replace("#/panel");
+        mostrarMensaje("Sin permiso", "Solo un administrador puede entrar a la administración.", "error");
+        return;
+    }
+
+    mostrarSeccion(destino.seccion);
+    if (destino.subseccion) {
+        mostrarSubseccion(destino.seccion, destino.subseccion);
+    }
+
+    const pantalla = `${destino.seccion}|${destino.subseccion}|${destino.argumento}`;
+    if (pantalla !== pantallaActual) {
+        window.scrollTo(0, 0);
+    }
+    pantallaAnterior = pantallaActual;
+    pantallaActual = pantalla;
+
+    const pantallaCompleta = destino.seccion === "seccion-panel" || destino.seccion === "seccion-admin"
+        || destino.seccion === "seccion-login" || destino.seccion === "seccion-registro";
+    navbarSitio.classList.toggle("d-none", pantallaCompleta);
+    footerSitio.classList.toggle("d-none", pantallaCompleta);
+
+    document.title = `${destino.titulo} · ${NOMBRE_SITIO}`;
+    marcarEnlacesActivos(destino.seccion, destino.subseccion);
+    cerrarMenusMoviles();
+
+    if (destino.cargar && typeof window[destino.cargar] === "function") {
+        window[destino.cargar](destino.argumento, ruta.parametros);
+    }
+}
+
+function soloCambiaronLosFiltros() {
+    return pantallaAnterior === pantallaActual;
+}
+
+function pintarNavbar() {
+    const usuario = obtenerUsuario();
+    const conSesion = usuario !== null && haySesion();
+    let admin = false;
+    if (conSesion && usuario.rol === "admin") {
+        admin = true;
+    }
+
+    navbarVisitante.hidden = conSesion;
+    navbarSesion.hidden = !conSesion;
+    navbarAdmin.hidden = !admin;
+    navbarDashboard.hidden = admin;
+    menuPanelAdmin.hidden = !admin;
+
+    if (conSesion) {
+        navbarPerfil.href = `#/autor/${encodeURIComponent(usuario.username)}`;
+        navbarPerfil.title = usuario.nombre;
+        navbarPerfil.innerHTML = avatarHTML(usuario, "md");
+    } else {
+        navbarPerfil.removeAttribute("title");
+        navbarPerfil.innerHTML = "";
+    }
+}
+
+function buscarDesdeNavbar(evento) {
+    evento.preventDefault();
+    const texto = buscadorNavbar.value.trim();
+    location.hash = `#/explorar${armarConsulta({ buscar: texto })}`;
+}
+
+function cerrarSesionUsuario() {
+    confirmarAccion("¿Quieres cerrar sesión?", function () {
+        cerrarSesion();
+        pintarNavbar();
+        irA("#/");
+    }, "Cerrar sesión");
+}
+
+function sesionVencida() {
+    cerrarSesion();
+    pintarNavbar();
+
+    const destino = resolverRuta(leerRuta().partes);
+    if (destino.acceso === "sesion" || destino.acceso === "admin") {
+        location.replace("#/login");
+        if (!avisoSesionVencidaMostrado) {
+            avisoSesionVencidaMostrado = true;
+            mostrarMensaje("Tu sesión terminó", "Vuelve a iniciar sesión para continuar.", "info");
+        }
+    }
+}
+
+function reiniciarAvisoDeSesion() {
+    avisoSesionVencidaMostrado = false;
+}
+
+function alternarMenuLateral(idMenu) {
+    const menu = document.getElementById(idMenu);
+    const abierto = menu.classList.toggle("abierto");
+    menu.querySelector(".menu-lateral__alternar").setAttribute("aria-expanded", String(abierto));
+}
+
+function saltarAlContenido(evento) {
+    evento.preventDefault();
+    document.getElementById("contenido").focus();
+}
