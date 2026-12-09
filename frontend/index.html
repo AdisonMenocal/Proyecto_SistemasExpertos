@@ -1,87 +1,1265 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Blog de Expertos · Historias de la comunidad UNAH</title>
-  <meta name="description" content="Blogs de la comunidad UNAH: lee, comenta y publica tus propios artículos.">
-  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blog de Expertos</title>
+    <meta name="description" content="Blogs de la comunidad UNAH: lee, comenta y publica tus propios artículos.">
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 
-  <!-- Tipografías del Design System: Inter (interfaz), Fraunces (titulares), Source Serif 4 (texto de artículo) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..700,0..100,0..1&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400&display=swap">
+    <!-- Tipografías del Design System: Inter (interfaz), Fraunces (titulares), Source Serif 4 (artículos) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..700,0..100,0..1&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400&display=swap">
 
-  <!-- Bootstrap 5 e íconos Lucide (los del Design System) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@1.84.0/font/lucide.css">
+    <!-- Bootstrap e íconos por CDN, luego los estilos propios -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-  <!-- Design System de Tintero (siempre después de Bootstrap) -->
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/estilos.css">
-  <link rel="stylesheet" href="css/paginas/inicio.css">
+    <!-- Design System (siempre después de Bootstrap) y un archivo por sección -->
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/secciones/inicio.css">
+    <link rel="stylesheet" href="css/secciones/explorar.css">
+    <link rel="stylesheet" href="css/secciones/articulo.css">
+    <link rel="stylesheet" href="css/secciones/perfil.css">
+    <link rel="stylesheet" href="css/secciones/autenticacion.css">
+    <link rel="stylesheet" href="css/secciones/panel.css">
 </head>
 <body>
-  <a class="solo-lectores saltar-contenido" href="#contenido">Saltar al contenido</a>
+    <a class="solo-lectores saltar-contenido" href="#/" onclick="saltarAlContenido(event)">Saltar al contenido</a>
 
-  <!-- Navbar: la pinta js/core/layout.js -->
-  <header id="encabezado"></header>
+    <!-- ================= NAVBAR DEL SITIO (se oculta en el panel y en la administración) ================= -->
+    <header id="navbarSitio">
+        <nav class="navbar navbar-expand-xl navbar-tintero" aria-label="Principal">
+            <div class="contenedor-ancho d-flex flex-wrap flex-xl-nowrap align-items-center justify-content-between">
+                <a class="navbar-brand logo" href="#/">
+                    <span class="logo__punto" aria-hidden="true"></span>
+                    <span class="logo__texto">Blog de Expertos</span>
+                </a>
 
-  <main id="contenido">
-    <!-- ===== Hero ===== -->
-    <section class="hero contenedor" aria-labelledby="titulo-hero">
-      <div class="hero__texto">
-        <p class="texto-label-s color-accent mb-0">EL BLOG DE LA COMUNIDAD UNAH</p>
-        <!-- En celular el Figma usa textos más cortos («Inicio (móvil 375)») -->
-        <h1 id="titulo-hero" class="hero__titulo texto-display-l color-ink-900 mb-0">
-          <span class="d-md-none">Historias que vale la pena leer.</span>
-          <span class="d-none d-md-inline">Historias que vale la pena leer, escritas por quienes las viven.</span>
-        </h1>
-        <p class="hero__descripcion texto-body-m color-muted mb-0">
-          <span class="d-md-none">Crea tu blog en minutos, guarda borradores y publica cuando estés listo.</span>
-          <span class="d-none d-md-inline">Crea tu blog en minutos, guarda tus borradores y publica cuando estés listo.</span>
-        </p>
-        <div class="hero__botones">
-          <a id="boton-escribir" class="boton boton--primario" href="pages/register.html">Empieza a escribir</a>
-          <a class="boton boton--secundario" href="explorar.html">Explorar artículos</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+                    <span class="hamburguesa" aria-hidden="true"><span></span><span></span><span></span></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <!-- M1: sin «Categorías» (las categorías son un filtro dentro de Explorar) -->
+                    <ul class="navbar-tintero__enlaces">
+                        <li><a class="navbar-tintero__enlace" href="#/" data-seccion="seccion-inicio">Inicio</a></li>
+                        <li><a class="navbar-tintero__enlace" href="#/explorar" data-seccion="seccion-explorar">Explorar</a></li>
+                    </ul>
+
+                    <!-- M3: busca por título o por autor -->
+                    <form class="buscador" role="search" onsubmit="buscarDesdeNavbar(event)">
+                        <i class="bi bi-search buscador__icono" aria-hidden="true"></i>
+                        <label class="solo-lectores" for="buscadorNavbar">Buscar artículos o autores</label>
+                        <input class="buscador__campo" id="buscadorNavbar" type="search"
+                               placeholder="Buscar artículos, autores…" maxlength="100">
+                    </form>
+
+                    <div class="navbar-tintero__acciones">
+                        <!-- visitantes -->
+                        <div class="navbar-grupo" id="navbarVisitante">
+                            <a class="boton boton--fantasma" href="#/login">Ingresar</a>
+                            <a class="boton boton--primario" href="#/registro">Crear cuenta</a>
+                        </div>
+
+                        <!-- administradores -->
+                        <div class="navbar-grupo" id="navbarAdmin" hidden>
+                            <a class="boton boton--secundario" href="#/admin">Administración</a>
+                        </div>
+
+                        <!-- con sesión -->
+                        <div class="navbar-grupo" id="navbarSesion" hidden>
+                            <a class="boton boton--secundario" id="navbarDashboard" href="#/panel">Dashboard</a>
+                            <a class="boton boton--primario" href="#/panel/editor">Escribir</a>
+                            <a class="navbar-tintero__perfil" id="navbarPerfil" href="#/" aria-label="Mi perfil"></a>
+                            <button type="button" class="boton boton--fantasma" onclick="cerrarSesionUsuario()">Salir</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="contenido" tabindex="-1">
+
+        <!-- ================= SITIO PÚBLICO (I1) ================= -->
+
+        <!-- ----- Inicio: #/ ----- -->
+        <section id="seccion-inicio" class="seccion d-none" aria-labelledby="inicioTitulo">
+            <div class="hero contenedor">
+                <div class="hero__texto">
+                    <p class="texto-label-s color-accent mb-0">EL BLOG DE LA COMUNIDAD UNAH</p>
+                    <!-- en celular el Figma usa textos más cortos («Inicio (móvil 375)») -->
+                    <h1 id="inicioTitulo" class="hero__titulo texto-display-l color-ink-900 mb-0">
+                        <span class="d-md-none">Historias que vale la pena leer.</span>
+                        <span class="d-none d-md-inline">Historias que vale la pena leer, escritas por quienes las viven.</span>
+                    </h1>
+                    <p class="hero__descripcion texto-body-m color-muted mb-0">
+                        <span class="d-md-none">Crea tu blog en minutos, guarda borradores y publica cuando estés listo.</span>
+                        <span class="d-none d-md-inline">Crea tu blog en minutos, guarda tus borradores y publica cuando estés listo.</span>
+                    </p>
+                    <div class="hero__botones">
+                        <a id="inicioBotonEscribir" class="boton boton--primario" href="#/registro">Empieza a escribir</a>
+                        <a class="boton boton--secundario" href="#/explorar">Explorar artículos</a>
+                    </div>
+                </div>
+                <!-- artículo destacado: el publicado más reciente (oculto en celular, como el Figma) -->
+                <div id="inicioDestacado" class="hero__destacado d-none d-lg-block" aria-live="polite"></div>
+            </div>
+
+            <div id="inicioCategoriasZona" class="categorias contenedor" role="region" aria-label="Categorías">
+                <span class="texto-label-m color-muted flex-shrink-0">Categorías:</span>
+                <div id="inicioCategorias" class="categorias__lista" aria-live="polite"></div>
+            </div>
+
+            <div class="recientes contenedor">
+                <div class="recientes__encabezado">
+                    <h2 class="texto-h1 color-ink-900 mb-0">Artículos recientes</h2>
+                    <a class="texto-label-m d-none d-md-inline" href="#/explorar">Ver todos →</a>
+                </div>
+                <div id="inicioRecientes" aria-live="polite"></div>
+                <!-- solo en celular: «Cargar más» muestra 2 tarjetas más; al final lleva a Explorar -->
+                <div id="inicioMas" class="recientes__mas d-md-none"></div>
+            </div>
+            <!-- «Autores de la comunidad» del Figma: no hay ruta en la API (CONTRATO.md §11, punto 6) -->
+        </section>
+
+        <!-- ----- Explorar: #/explorar?buscar=&categoria=&etiqueta=&autor=&pagina= ----- -->
+        <section id="seccion-explorar" class="seccion d-none" aria-labelledby="explorarTitulo">
+            <div class="explorar-cabecera contenedor">
+                <h1 id="explorarTitulo" class="texto-display-l color-ink-900 mb-0">Explorar publicaciones</h1>
+                <p class="texto-body-m color-muted mb-0">Busca por título o autor y filtra por categoría, etiqueta o autor.</p>
+
+                <form class="filtros" role="search" onsubmit="enviarFiltrosExplorar(event)" novalidate>
+                    <div class="campo campo--buscar">
+                        <label class="campo__etiqueta" for="explorarBuscar">Buscar por título o autor</label>
+                        <input class="campo__control" id="explorarBuscar" type="search" placeholder="Ej. Node.js o Ana"
+                               maxlength="100" autocomplete="off" oninput="programarFiltrosExplorar()">
+                    </div>
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="explorarCategoria">Categoría</label>
+                        <select class="campo__control" id="explorarCategoria" onchange="aplicarFiltrosExplorar()">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="explorarEtiqueta">Etiqueta</label>
+                        <input class="campo__control" id="explorarEtiqueta" type="text" placeholder="Ej. javascript"
+                               maxlength="30" autocomplete="off" oninput="programarFiltrosExplorar()">
+                    </div>
+                    <div class="campo">
+                        <!-- M3: nombre o username, parcial, con o sin @ -->
+                        <label class="campo__etiqueta" for="explorarAutor">Autor</label>
+                        <input class="campo__control" id="explorarAutor" type="text" placeholder="Ej. ana o @ana_lopez"
+                               maxlength="60" autocomplete="off" oninput="programarFiltrosExplorar()">
+                    </div>
+                    <div class="filtros__acciones">
+                        <button type="button" class="boton boton--secundario" id="explorarLimpiar" onclick="limpiarFiltrosExplorar()">Limpiar filtros</button>
+                    </div>
+                </form>
+
+                <div class="resumen" aria-live="polite">
+                    <span id="explorarContador" class="texto-label-m color-muted"></span>
+                    <div id="explorarChips" class="resumen__chips"></div>
+                </div>
+            </div>
+
+            <div id="explorarResultados" class="resultados contenedor" role="region" aria-label="Resultados" tabindex="-1">
+                <div id="explorarLista" aria-live="polite"></div>
+                <div id="explorarPaginacion" class="resultados__paginacion"></div>
+            </div>
+        </section>
+
+        <!-- ----- Artículo: #/articulo/<slug> ----- -->
+        <section id="seccion-articulo" class="seccion d-none" aria-label="Artículo">
+            <div class="articulo-columna">
+                <div id="articuloContenido" aria-live="polite"></div>
+
+                <!-- «¿Te sirvió?» + «Me gusta» (RF-16) -->
+                <div id="articuloReacciones" class="articulo__reacciones" role="region" aria-label="Reacciones" hidden>
+                    <div class="reacciones">
+                        <p class="reacciones__pregunta">¿Te sirvió?</p>
+                        <div id="reaccionesZona" class="reacciones__zona" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <!-- comentarios (RF-15) -->
+                <div id="articuloComentarios" class="articulo__comentarios" role="region" aria-labelledby="comentariosTitulo" hidden>
+                    <div class="comentarios">
+                        <h2 class="comentarios__titulo" id="comentariosTitulo">Comentarios</h2>
+                        <div class="comentarios__caja" id="comentariosCaja"></div>
+                        <div id="comentariosLista" aria-live="polite"></div>
+                        <div class="comentarios__mas" id="comentariosMas"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- «Más de <blog>»: otras publicaciones del mismo blog -->
+            <div id="articuloMasDelBlog" class="mas-del-blog" role="region" aria-labelledby="masDelBlogTitulo" hidden></div>
+        </section>
+
+        <!-- ----- Blog público: #/blog/<slug>?categoria=&buscar=&pagina= ----- -->
+        <section id="seccion-blog" class="seccion d-none" aria-label="Blog">
+            <div id="blogCabecera" aria-live="polite"></div>
+
+            <div id="blogBarra" class="perfil-barra contenedor" role="region" aria-label="Filtrar publicaciones del blog" hidden>
+                <div id="blogPestanas" class="pestanas" role="group" aria-label="Categorías del blog"></div>
+                <form class="campo perfil-buscar" role="search" onsubmit="enviarBusquedaBlog(event)" novalidate>
+                    <label class="campo__etiqueta" for="blogBuscar">Buscar en este blog</label>
+                    <input class="campo__control" id="blogBuscar" type="search" placeholder="Título…" maxlength="100"
+                           autocomplete="off" oninput="programarBusquedaBlog()">
+                </form>
+            </div>
+
+            <div id="blogArticulos" class="perfil-articulos contenedor" role="region" aria-label="Publicaciones del blog" tabindex="-1" hidden>
+                <div id="blogLista" aria-live="polite"></div>
+                <div id="blogPaginacion" class="perfil-articulos__paginacion"></div>
+            </div>
+        </section>
+
+        <!-- ----- Perfil del autor: #/autor/<username>?pagina= ----- -->
+        <section id="seccion-autor" class="seccion d-none" aria-label="Perfil del autor">
+            <div id="autorCabecera" aria-live="polite"></div>
+
+            <div id="autorArticulos" class="perfil-articulos contenedor" role="region" aria-labelledby="autorTituloArticulos" tabindex="-1" hidden>
+                <h2 id="autorTituloArticulos" class="perfil-articulos__titulo texto-h2">Publicaciones</h2>
+                <div id="autorLista" aria-live="polite"></div>
+                <div id="autorPaginacion" class="perfil-articulos__paginacion"></div>
+            </div>
+        </section>
+
+        <!-- ================= AUTENTICACIÓN (I2) ================= -->
+
+        <!-- ----- Iniciar sesión: #/login?volver=<dirección> ----- -->
+        <section id="seccion-login" class="seccion d-none" aria-labelledby="loginTitulo">
+            <div class="auth">
+                <div class="auth__marca">
+                    <a class="auth__logo" href="#/"><span class="logo__punto" aria-hidden="true"></span>Blog de Expertos</a>
+                    <div class="auth__mensaje">
+                        <h1 id="loginTitulo" class="auth__titulo">Qué bueno verte de nuevo.</h1>
+                        <p class="auth__texto">Ingresa para seguir escribiendo, revisar tus borradores y responder a tus lectores.</p>
+                    </div>
+                    <blockquote class="auth__cita">
+                        <p>“Publiqué mi primer artículo en una tarde.”</p>
+                        <footer>Sofía Reyes · La Cocina de Sofía</footer>
+                    </blockquote>
+                </div>
+
+                <div class="auth__panel">
+                    <div class="auth__tarjeta">
+                        <h2 class="auth__tarjeta-titulo">Ingresar</h2>
+                        <p class="auth__subtitulo">Usa el correo con el que te registraste.</p>
+
+                        <form id="formLogin" class="auth__formulario" onsubmit="iniciarSesion(event)" novalidate>
+                            <div id="loginMensaje" aria-live="polite"></div>
+
+                            <div class="campo">
+                                <label class="campo__etiqueta" for="login-correo">Correo electrónico</label>
+                                <input class="campo__control" id="login-correo" type="email" placeholder="ana@unah.hn"
+                                       autocomplete="email" maxlength="254" aria-describedby="login-correo-error"
+                                       oninput="limpiarErrorAlEscribir(this)">
+                                <p class="campo__error" id="login-correo-error"></p>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo__etiqueta" for="login-password">Contraseña</label>
+                                <div class="auth__password">
+                                    <input class="campo__control" id="login-password" type="password" placeholder="••••••••"
+                                           autocomplete="current-password" maxlength="72" aria-describedby="login-password-error"
+                                           oninput="limpiarErrorAlEscribir(this)">
+                                    <button type="button" class="auth__mostrar" aria-label="Mostrar contraseña"
+                                            onclick="alternarVisibilidadPassword('login-password', this)"><i class="bi bi-eye" aria-hidden="true"></i> Mostrar</button>
+                                </div>
+                                <p class="campo__error" id="login-password-error"></p>
+                            </div>
+
+                            <button type="submit" class="boton boton--primario boton--bloque" id="loginBoton">Ingresar</button>
+                        </form>
+
+                        <p class="auth__enlace">¿No tienes cuenta? <a href="#/registro">Crea una gratis</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ----- Crear cuenta: #/registro ----- -->
+        <section id="seccion-registro" class="seccion d-none" aria-labelledby="registroTitulo">
+            <div class="auth">
+                <div class="auth__marca">
+                    <a class="auth__logo" href="#/"><span class="logo__punto" aria-hidden="true"></span>Blog de Expertos</a>
+                    <div class="auth__mensaje">
+                        <h1 id="registroTitulo" class="auth__titulo">Tu blog, tus reglas.</h1>
+                        <p class="auth__texto">Crea tu cuenta y en un minuto tendrás tu propio blog para escribir, guardar borradores y publicar.</p>
+                    </div>
+                    <blockquote class="auth__cita">
+                        <p>“Publiqué mi primer artículo en una tarde.”</p>
+                        <footer>Sofía Reyes · La Cocina de Sofía</footer>
+                    </blockquote>
+                </div>
+
+                <div class="auth__panel">
+                    <div class="auth__tarjeta">
+                        <h2 class="auth__tarjeta-titulo">Crear cuenta</h2>
+                        <p class="auth__subtitulo">Todos los campos son obligatorios.</p>
+
+                        <form id="formRegistro" class="auth__formulario" onsubmit="crearCuenta(event)" novalidate>
+                            <div class="campo">
+                                <label class="campo__etiqueta" for="registro-nombre">Nombre completo</label>
+                                <input class="campo__control" id="registro-nombre" type="text" placeholder="Ana López"
+                                       autocomplete="name" maxlength="60" aria-describedby="registro-nombre-error"
+                                       oninput="limpiarErrorAlEscribir(this)">
+                                <p class="campo__error" id="registro-nombre-error"></p>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo__etiqueta" for="registro-username">Username</label>
+                                <input class="campo__control" id="registro-username" type="text" placeholder="ana_lopez"
+                                       autocomplete="username" maxlength="20" aria-describedby="registro-username-ayuda registro-username-error"
+                                       oninput="limpiarErrorAlEscribir(this)">
+                                <p class="campo__ayuda" id="registro-username-ayuda">De 3 a 20 caracteres: letras minúsculas, números o _.</p>
+                                <p class="campo__error" id="registro-username-error"></p>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo__etiqueta" for="registro-correo">Correo electrónico</label>
+                                <input class="campo__control" id="registro-correo" type="email" placeholder="ana@unah.hn"
+                                       autocomplete="email" maxlength="254" aria-describedby="registro-correo-error"
+                                       oninput="limpiarErrorAlEscribir(this)">
+                                <p class="campo__error" id="registro-correo-error"></p>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo__etiqueta" for="registro-password">Contraseña</label>
+                                <div class="auth__password">
+                                    <input class="campo__control" id="registro-password" type="password" placeholder="••••••••"
+                                           autocomplete="new-password" maxlength="72" aria-describedby="registroRequisitos registro-password-error"
+                                           oninput="alEscribirPasswordRegistro()">
+                                    <button type="button" class="auth__mostrar" aria-label="Mostrar contraseña"
+                                            onclick="alternarVisibilidadPassword('registro-password', this)"><i class="bi bi-eye" aria-hidden="true"></i> Mostrar</button>
+                                </div>
+                                <!-- M9: se marcan en vivo -->
+                                <ul class="requisitos" id="registroRequisitos" aria-live="polite">
+                                    <li class="requisitos__item" data-requisito="largo"><i class="bi bi-circle" aria-hidden="true"></i>De 8 a 72 caracteres</li>
+                                    <li class="requisitos__item" data-requisito="mayuscula"><i class="bi bi-circle" aria-hidden="true"></i>Una letra mayúscula</li>
+                                    <li class="requisitos__item" data-requisito="minuscula"><i class="bi bi-circle" aria-hidden="true"></i>Una letra minúscula</li>
+                                    <li class="requisitos__item" data-requisito="numero"><i class="bi bi-circle" aria-hidden="true"></i>Un número</li>
+                                    <li class="requisitos__item" data-requisito="espacios"><i class="bi bi-circle" aria-hidden="true"></i>Sin espacios</li>
+                                </ul>
+                                <p class="campo__error" id="registro-password-error"></p>
+                            </div>
+
+                            <div class="campo">
+                                <label class="campo__etiqueta" for="registro-confirmar">Confirmar contraseña</label>
+                                <div class="auth__password">
+                                    <input class="campo__control" id="registro-confirmar" type="password" placeholder="••••••••"
+                                           autocomplete="new-password" maxlength="72" aria-describedby="registro-confirmar-error"
+                                           oninput="limpiarErrorAlEscribir(this)">
+                                    <button type="button" class="auth__mostrar" aria-label="Mostrar contraseña"
+                                            onclick="alternarVisibilidadPassword('registro-confirmar', this)"><i class="bi bi-eye" aria-hidden="true"></i> Mostrar</button>
+                                </div>
+                                <p class="campo__error" id="registro-confirmar-error"></p>
+                            </div>
+
+                            <div id="registroMensaje" aria-live="polite"></div>
+                            <button type="submit" class="boton boton--primario boton--bloque" id="registroBoton">Crear cuenta</button>
+                        </form>
+
+                        <p class="auth__enlace">¿Ya tienes cuenta? <a href="#/login">Ingresa</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PANEL DEL AUTOR (I2): menú lateral + una subsección por pantalla ================= -->
+        <section id="seccion-panel" class="seccion d-none">
+            <div class="panel-layout">
+                <aside id="menuPanel" class="menu-lateral" aria-label="Menú del panel">
+                    <a class="menu-lateral__marca" href="#/" title="Ir al inicio del sitio">
+                        <span class="logo__punto" aria-hidden="true"></span>
+                        <span>Blog de Expertos</span>
+                    </a>
+                    <button type="button" class="menu-lateral__alternar" onclick="alternarMenuLateral('menuPanel')"
+                            aria-expanded="false" aria-controls="menuPanelEnlaces">
+                        <span>Menú</span><i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                    <nav id="menuPanelEnlaces" class="menu-lateral__enlaces" aria-label="Panel del autor">
+                        <a href="#/panel" data-subseccion="panel-dashboard"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Resumen</span></a>
+                        <a href="#/panel/publicaciones" data-subseccion="panel-publicaciones" data-necesita-blog><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Mis publicaciones</span></a>
+                        <a href="#/panel/editor" data-subseccion="panel-editor" data-necesita-blog><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Nuevo artículo</span></a>
+                        <a href="#/panel/comentarios" data-subseccion="panel-comentarios" data-necesita-blog><i class="bi bi-chat-square-text" aria-hidden="true"></i><span>Comentarios</span></a>
+                        <a href="#/panel/mi-blog" data-subseccion="panel-mi-blog"><i class="bi bi-globe2" aria-hidden="true"></i><span>Mi blog</span></a>
+                        <a href="#/panel/perfil" data-subseccion="panel-perfil"><i class="bi bi-person" aria-hidden="true"></i><span>Perfil</span></a>
+                        <a href="#/admin" id="menuPanelAdmin" hidden><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Administración</span></a>
+                        <a href="#/" class="menu-lateral__sitio"><i class="bi bi-house" aria-hidden="true"></i><span>Ver el sitio</span></a>
+                    </nav>
+                    <button type="button" class="menu-lateral__salir" onclick="cerrarSesionUsuario()">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Cerrar sesión</span>
+                    </button>
+                </aside>
+
+                <div class="panel-contenido">
+                    <!-- ----- Resumen: #/panel ----- -->
+                    <div id="panel-dashboard" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo" id="dashboardSaludo">Hola</h1>
+                                <p class="panel-encabezado__subtitulo">Esto es lo que pasa en tu blog.</p>
+                            </div>
+                            <div class="panel-encabezado__acciones">
+                                <a class="boton boton--secundario" id="dashboardVerBlog" href="#/panel/mi-blog">Ver mi blog</a>
+                                <a class="boton boton--primario" href="#/panel/editor"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva publicación</a>
+                            </div>
+                        </header>
+
+                        <div class="panel-estadisticas">
+                            <article class="panel-estadistica">
+                                <span class="panel-estadistica__etiqueta">Publicadas</span>
+                                <p class="panel-estadistica__valor" id="dashboardPublicados">—</p>
+                                <p class="panel-estadistica__nota">Artículos publicados</p>
+                            </article>
+                            <article class="panel-estadistica">
+                                <span class="panel-estadistica__etiqueta">Borradores</span>
+                                <p class="panel-estadistica__valor" id="dashboardBorradores">—</p>
+                                <p class="panel-estadistica__nota">Pendientes de publicación</p>
+                            </article>
+                            <article class="panel-estadistica">
+                                <span class="panel-estadistica__etiqueta">Comentarios</span>
+                                <p class="panel-estadistica__valor" id="dashboardComentarios">—</p>
+                                <p class="panel-estadistica__nota">Comentarios recibidos</p>
+                            </article>
+                            <article class="panel-estadistica">
+                                <span class="panel-estadistica__etiqueta">Reacciones</span>
+                                <p class="panel-estadistica__valor" id="dashboardMeGusta">—</p>
+                                <p class="panel-estadistica__nota">«Me gusta» recibidos</p>
+                            </article>
+                        </div>
+
+                        <div class="panel-cuadricula">
+                            <article class="panel-tarjeta">
+                                <div class="panel-tarjeta__encabezado">
+                                    <h2 class="panel-tarjeta__titulo">Últimas publicaciones</h2>
+                                    <a class="panel-tarjeta__enlace" href="#/panel/publicaciones">Ver todas →</a>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table panel-tabla">
+                                        <thead><tr><th scope="col">Título</th><th scope="col">Estado</th><th scope="col">Actualizado</th></tr></thead>
+                                        <tbody id="dashboardRecientes"></tbody>
+                                    </table>
+                                </div>
+                            </article>
+                            <article class="panel-tarjeta">
+                                <div class="panel-tarjeta__encabezado">
+                                    <h2 class="panel-tarjeta__titulo">Comentarios recientes</h2>
+                                    <a class="panel-tarjeta__enlace" href="#/panel/comentarios">Moderar →</a>
+                                </div>
+                                <div id="dashboardComentariosRecientes" aria-live="polite"></div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- ----- Mis publicaciones: #/panel/publicaciones?estado=&pagina= ----- -->
+                    <div id="panel-publicaciones" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Mis publicaciones</h1>
+                                <p class="panel-encabezado__subtitulo">Crea, edita, publica o archiva tus entradas.</p>
+                            </div>
+                            <div class="panel-encabezado__acciones">
+                                <a class="boton boton--primario" href="#/panel/editor"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva publicación</a>
+                            </div>
+                        </header>
+
+                        <div id="publicacionesSinBlog"></div>
+                        <div id="publicacionesContenido">
+                            <div class="panel-barra">
+                                <div class="panel-filtros" id="publicacionesFiltros" role="group" aria-label="Filtrar por estado">
+                                    <button type="button" class="panel-filtro" data-estado="" onclick="filtrarPublicacionesPorEstado('')">Todas <span class="panel-filtro__total" id="publicacionesTotalTodas"></span></button>
+                                    <button type="button" class="panel-filtro" data-estado="publicado" onclick="filtrarPublicacionesPorEstado('publicado')">Publicadas <span class="panel-filtro__total" id="publicacionesTotalPublicado"></span></button>
+                                    <button type="button" class="panel-filtro" data-estado="borrador" onclick="filtrarPublicacionesPorEstado('borrador')">Borradores <span class="panel-filtro__total" id="publicacionesTotalBorrador"></span></button>
+                                    <button type="button" class="panel-filtro" data-estado="archivado" onclick="filtrarPublicacionesPorEstado('archivado')">Archivadas <span class="panel-filtro__total" id="publicacionesTotalArchivado"></span></button>
+                                </div>
+                                <div class="campo panel-buscar">
+                                    <!-- M2: sin importar tildes ni mayúsculas -->
+                                    <label class="campo__etiqueta" for="publicacionesBuscar">Buscar</label>
+                                    <input class="campo__control" id="publicacionesBuscar" type="search" placeholder="Título de la publicación…"
+                                           maxlength="100" autocomplete="off" oninput="buscarEnMisPublicaciones()">
+                                </div>
+                            </div>
+
+                            <div class="panel-tarjeta">
+                                <div class="table-responsive">
+                                    <table class="table panel-tabla">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Título</th>
+                                                <th scope="col">Estado</th>
+                                                <th scope="col">Categoría</th>
+                                                <th scope="col">Actualizado</th>
+                                                <th scope="col" class="text-end">Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="publicacionesTabla"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="panel-pie">
+                                <span id="publicacionesInfo" aria-live="polite"></span>
+                                <div id="publicacionesPaginacion"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ----- Editor: #/panel/editor · #/panel/editor/<id> ----- -->
+                    <div id="panel-editor" class="subseccion d-none">
+                        <div id="editorSinBlog"></div>
+                        <form id="formEditor" class="d-none" onsubmit="event.preventDefault()" novalidate>
+                            <header class="panel-encabezado">
+                                <div>
+                                    <a class="texto-label-m" href="#/panel/publicaciones">← Mis publicaciones</a>
+                                    <div class="editor-estado">
+                                        <h1 class="panel-encabezado__titulo" id="editorTituloPagina">Nueva publicación</h1>
+                                        <span id="editorEstado"></span>
+                                    </div>
+                                    <p class="editor-slug" id="editorSlug"></p>
+                                </div>
+                                <!-- M6: borrador (nuevo o guardado) → Guardar borrador + Publicar · publicada o archivada → Actualizar -->
+                                <div class="panel-encabezado__acciones">
+                                    <button type="button" class="boton boton--secundario" id="editorBotonPrevia" onclick="verVistaPreviaEditor()"><i class="bi bi-eye" aria-hidden="true"></i> Vista previa</button>
+                                    <a class="boton boton--secundario" id="editorVerPublicado" href="#/" hidden>Ver artículo publicado</a>
+                                    <button type="button" class="boton boton--secundario" id="editorBotonGuardar" onclick="guardarBorradorEditor()">Guardar borrador</button>
+                                    <button type="button" class="boton boton--primario" id="editorBotonActualizar" onclick="actualizarPublicacionEditor()" hidden>Actualizar publicación</button>
+                                    <button type="button" class="boton boton--primario" id="editorBotonPublicar" onclick="publicarEditor()">Publicar</button>
+                                </div>
+                            </header>
+
+                            <div class="editor-layout">
+                                <div class="panel-tarjeta panel-formulario">
+                                    <div class="campo">
+                                        <label class="campo__etiqueta" for="editor-titulo">Título</label>
+                                        <input class="campo__control" id="editor-titulo" type="text" maxlength="150"
+                                               placeholder="Escribe el título de tu publicación" aria-describedby="editor-titulo-error"
+                                               oninput="alEscribirEnEditor(this)">
+                                        <p class="panel-contador" id="editorContadorTitulo">0/150</p>
+                                        <p class="campo__error" id="editor-titulo-error"></p>
+                                    </div>
+                                    <div class="campo">
+                                        <label class="campo__etiqueta" for="editor-resumen">Resumen <span class="color-muted">(se muestra en las tarjetas; opcional)</span></label>
+                                        <textarea class="campo__control" id="editor-resumen" rows="2" maxlength="300"
+                                                  placeholder="Una breve descripción de tu publicación" aria-describedby="editor-resumen-error"
+                                                  oninput="alEscribirEnEditor(this)"></textarea>
+                                        <p class="panel-contador" id="editorContadorResumen">0/300</p>
+                                        <p class="campo__error" id="editor-resumen-error"></p>
+                                    </div>
+                                    <div class="campo">
+                                        <label class="campo__etiqueta" for="editor-contenido">Contenido</label>
+                                        <textarea class="campo__control editor-contenido" id="editor-contenido" maxlength="20000"
+                                                  placeholder="Empieza a escribir tu historia… (deja una línea en blanco entre párrafos)"
+                                                  aria-describedby="editor-contenido-error" oninput="alEscribirEnEditor(this)"></textarea>
+                                        <div class="editor-pie">
+                                            <span id="editorPalabras">0 palabras</span>
+                                            <span class="panel-contador" id="editorContadorContenido">0/20000</span>
+                                        </div>
+                                        <p class="campo__error" id="editor-contenido-error"></p>
+                                    </div>
+                                </div>
+
+                                <aside class="panel-tarjeta panel-formulario" aria-label="Ajustes de la publicación">
+                                    <h2 class="panel-tarjeta__titulo">Publicación</h2>
+                                    <p class="editor-descripcion" id="editorDescripcionEstado"></p>
+                                    <div class="campo">
+                                        <label class="campo__etiqueta" for="editor-categoria">Categoría</label>
+                                        <select class="campo__control" id="editor-categoria" aria-describedby="editor-categoria-error"
+                                                onchange="limpiarErrorAlEscribir(this)"></select>
+                                        <p class="campo__error" id="editor-categoria-error"></p>
+                                    </div>
+                                    <div class="campo">
+                                        <label class="campo__etiqueta" for="editor-etiquetas">Etiquetas</label>
+                                        <input class="campo__control" id="editor-etiquetas" type="text" placeholder="javascript, node, programación"
+                                               aria-describedby="editor-etiquetas-ayuda editor-etiquetas-error" oninput="pintarEtiquetasEditor()">
+                                        <p class="campo__ayuda" id="editor-etiquetas-ayuda">Sepáralas con comas. Máximo 8. Así se guardarán:</p>
+                                        <div class="editor-etiquetas" id="editorEtiquetasPrevia"></div>
+                                        <p class="campo__error" id="editor-etiquetas-error"></p>
+                                    </div>
+                                    <div class="campo">
+                                        <label class="campo__etiqueta" for="editor-portada">Imagen de portada (URL)</label>
+                                        <input class="campo__control" id="editor-portada" type="url" maxlength="500" placeholder="https://ejemplo.com/imagen.jpg"
+                                               aria-describedby="editor-portada-error" oninput="pintarPortadaEditor()">
+                                        <div class="vista-imagen" id="editorPortadaPrevia"></div>
+                                        <p class="campo__error" id="editor-portada-error"></p>
+                                    </div>
+                                </aside>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ----- Comentarios: #/panel/comentarios?estado=&pagina= ----- -->
+                    <div id="panel-comentarios" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Comentarios</h1>
+                                <p class="panel-encabezado__subtitulo">Modera los comentarios de tus publicaciones: puedes ocultarlos o volver a mostrarlos (RN-15).</p>
+                            </div>
+                        </header>
+
+                        <div id="comentariosPanelSinBlog"></div>
+                        <div id="comentariosPanelContenido">
+                            <div class="panel-barra">
+                                <div class="panel-filtros" id="comentariosPanelFiltros" role="group" aria-label="Filtrar por estado">
+                                    <button type="button" class="panel-filtro" data-estado="" onclick="filtrarComentariosPanel('')">Todos <span class="panel-filtro__total" id="comentariosPanelTotalTodos"></span></button>
+                                    <button type="button" class="panel-filtro" data-estado="visible" onclick="filtrarComentariosPanel('visible')">Visibles <span class="panel-filtro__total" id="comentariosPanelTotalVisible"></span></button>
+                                    <button type="button" class="panel-filtro" data-estado="oculto" onclick="filtrarComentariosPanel('oculto')">Ocultos <span class="panel-filtro__total" id="comentariosPanelTotalOculto"></span></button>
+                                </div>
+                            </div>
+                            <div class="panel-tarjeta">
+                                <div class="table-responsive">
+                                    <table class="table panel-tabla">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Quién comentó</th>
+                                                <th scope="col">Comentario</th>
+                                                <th scope="col">Artículo</th>
+                                                <th scope="col">Fecha</th>
+                                                <th scope="col">Estado</th>
+                                                <th scope="col" class="text-end">Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="comentariosPanelTabla"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="panel-pie">
+                                <span id="comentariosPanelInfo" aria-live="polite"></span>
+                                <div id="comentariosPanelPaginacion"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ----- Mi blog: #/panel/mi-blog ----- -->
+                    <div id="panel-mi-blog" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo" id="miBlogTitulo">Mi blog</h1>
+                                <p class="panel-encabezado__subtitulo">Configura la identidad y la apariencia de tu blog.</p>
+                            </div>
+                            <div class="panel-encabezado__acciones">
+                                <a class="boton boton--secundario" id="miBlogVer" href="#/" hidden><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver mi blog</a>
+                            </div>
+                        </header>
+
+                        <div class="mi-blog-layout">
+                            <form id="formMiBlog" class="panel-tarjeta panel-formulario" onsubmit="guardarMiBlog(event)" novalidate>
+                                <h2 class="panel-tarjeta__titulo">Datos del blog</h2>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="miBlog-nombre">Nombre del blog</label>
+                                    <input class="campo__control" id="miBlog-nombre" type="text" maxlength="60" placeholder="Ej. Código con Ana"
+                                           aria-describedby="miBlog-nombre-error" oninput="alEscribirNombreMiBlog()">
+                                    <p class="campo__error" id="miBlog-nombre-error"></p>
+                                </div>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="miBlog-descripcion">Descripción</label>
+                                    <textarea class="campo__control" id="miBlog-descripcion" rows="3" maxlength="300"
+                                              placeholder="Describe brevemente el contenido de tu blog." aria-describedby="miBlog-descripcion-error"
+                                              oninput="pintarPreviaMiBlog()"></textarea>
+                                    <p class="panel-contador" id="miBlogContadorDescripcion">0/300</p>
+                                    <p class="campo__error" id="miBlog-descripcion-error"></p>
+                                </div>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="miBlog-slug">Dirección pública (slug)</label>
+                                    <input class="campo__control" id="miBlog-slug" type="text" maxlength="80" placeholder="codigo-con-ana"
+                                           aria-describedby="miBlog-slug-ayuda miBlogDireccion miBlog-slug-error" oninput="alEscribirSlugMiBlog()">
+                                    <p class="campo__ayuda" id="miBlog-slug-ayuda">Letras minúsculas, números y guiones. Si lo dejas vacío, se genera del nombre.</p>
+                                    <p class="mi-blog-direccion" id="miBlogDireccion"></p>
+                                    <p class="campo__error" id="miBlog-slug-error"></p>
+                                </div>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="miBlog-imagen">Imagen de portada (URL)</label>
+                                    <input class="campo__control" id="miBlog-imagen" type="url" maxlength="500" placeholder="https://ejemplo.com/imagen.jpg"
+                                           aria-describedby="miBlog-imagen-error" oninput="pintarImagenMiBlog()">
+                                    <div class="vista-imagen" id="miBlogImagenPrevia"></div>
+                                    <p class="campo__error" id="miBlog-imagen-error"></p>
+                                </div>
+                                <div class="panel-acciones">
+                                    <button type="submit" class="boton boton--primario" id="miBlogBoton">Guardar cambios</button>
+                                </div>
+                            </form>
+
+                            <aside class="panel-tarjeta mi-blog-previa" aria-label="Vista previa del blog">
+                                <div class="vista-imagen" id="miBlogPreviaPortada"></div>
+                                <div class="mi-blog-previa__cuerpo">
+                                    <span class="texto-label-s color-accent">VISTA PREVIA</span>
+                                    <h3 class="mi-blog-previa__nombre" id="miBlogPreviaNombre">Nombre de tu blog</h3>
+                                    <p class="mi-blog-previa__descripcion" id="miBlogPreviaDescripcion">La descripción de tu blog aparecerá aquí.</p>
+                                </div>
+                            </aside>
+                        </div>
+                    </div>
+
+                    <!-- ----- Perfil: #/panel/perfil ----- -->
+                    <div id="panel-perfil" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Mi perfil</h1>
+                                <p class="panel-encabezado__subtitulo">Administra tu información personal y la manera en que otros te conocen.</p>
+                            </div>
+                        </header>
+
+                        <form id="formPerfil" class="perfil-layout" onsubmit="guardarPerfil(event)" novalidate>
+                            <div class="panel-tarjeta panel-formulario">
+                                <h2 class="panel-tarjeta__titulo" id="perfilSaludo">Hola</h2>
+                                <p class="editor-descripcion">Esta imagen te representa en tus artículos y comentarios.</p>
+                                <div class="vista-imagen vista-imagen--avatar" id="perfilAvatarPrevia"></div>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="perfil-avatar">URL de tu foto</label>
+                                    <input class="campo__control" id="perfil-avatar" type="url" maxlength="500" placeholder="https://ejemplo.com/foto.jpg"
+                                           aria-describedby="perfil-avatar-error" oninput="pintarAvatarPerfil()">
+                                    <p class="campo__error" id="perfil-avatar-error"></p>
+                                </div>
+                            </div>
+
+                            <div class="panel-tarjeta panel-formulario">
+                                <h2 class="panel-tarjeta__titulo">Información personal</h2>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="perfil-nombre">Nombre completo</label>
+                                    <input class="campo__control" id="perfil-nombre" type="text" maxlength="60" aria-describedby="perfil-nombre-error"
+                                           oninput="limpiarErrorAlEscribir(this)">
+                                    <p class="campo__error" id="perfil-nombre-error"></p>
+                                </div>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="perfil-username">Username</label>
+                                    <input class="campo__control" id="perfil-username" type="text" readonly aria-describedby="perfil-username-ayuda">
+                                    <p class="campo__ayuda" id="perfil-username-ayuda">El username no se puede cambiar.</p>
+                                </div>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="perfil-correo">Correo electrónico</label>
+                                    <input class="campo__control" id="perfil-correo" type="email" readonly aria-describedby="perfil-correo-ayuda">
+                                    <p class="campo__ayuda" id="perfil-correo-ayuda">El correo es de solo lectura.</p>
+                                </div>
+                                <div class="campo">
+                                    <label class="campo__etiqueta" for="perfil-biografia">Biografía</label>
+                                    <textarea class="campo__control" id="perfil-biografia" rows="5" maxlength="300"
+                                              placeholder="Cuéntales a los lectores un poco sobre ti…" aria-describedby="perfil-biografia-error"
+                                              oninput="alEscribirBiografia()"></textarea>
+                                    <p class="panel-contador" id="perfilContadorBiografia">0/300</p>
+                                    <p class="campo__error" id="perfil-biografia-error"></p>
+                                </div>
+                                <div class="panel-acciones">
+                                    <a class="boton boton--secundario" id="perfilPublico" href="#/">Ver mi perfil público</a>
+                                    <button type="submit" class="boton boton--primario" id="perfilBoton">Guardar cambios</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ADMINISTRACIÓN (I2): menú lateral + una subsección por pestaña ================= -->
+        <section id="seccion-admin" class="seccion d-none">
+            <div class="panel-layout">
+                <aside id="menuAdmin" class="menu-lateral" aria-label="Menú de administración">
+                    <a class="menu-lateral__marca" href="#/" title="Ir al inicio del sitio">
+                        <span class="logo__punto" aria-hidden="true"></span>
+                        <span>Blog de Expertos</span>
+                    </a>
+                    <button type="button" class="menu-lateral__alternar" onclick="alternarMenuLateral('menuAdmin')"
+                            aria-expanded="false" aria-controls="menuAdminEnlaces">
+                        <span>Menú</span><i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                    <nav id="menuAdminEnlaces" class="menu-lateral__enlaces" aria-label="Administración">
+                        <a href="#/admin" data-subseccion="admin-resumen"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>Resumen</span></a>
+                        <a href="#/admin/usuarios" data-subseccion="admin-usuarios"><i class="bi bi-people" aria-hidden="true"></i><span>Usuarios</span></a>
+                        <a href="#/admin/blogs" data-subseccion="admin-blogs"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Blogs</span></a>
+                        <a href="#/admin/categorias" data-subseccion="admin-categorias"><i class="bi bi-tags" aria-hidden="true"></i><span>Categorías</span></a>
+                        <a href="#/admin/publicaciones" data-subseccion="admin-publicaciones"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span>Publicaciones</span></a>
+                        <a href="#/admin/comentarios" data-subseccion="admin-comentarios"><i class="bi bi-chat-square-text" aria-hidden="true"></i><span>Comentarios</span></a>
+                        <a href="#/panel"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Panel del autor</span></a>
+                        <a href="#/" class="menu-lateral__sitio"><i class="bi bi-house" aria-hidden="true"></i><span>Ver el sitio</span></a>
+                    </nav>
+                    <button type="button" class="menu-lateral__salir" onclick="cerrarSesionUsuario()">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Cerrar sesión</span>
+                    </button>
+                </aside>
+
+                <div class="panel-contenido">
+                    <!-- ----- Resumen: #/admin ----- -->
+                    <div id="admin-resumen" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Panel de administración</h1>
+                                <p class="panel-encabezado__subtitulo">Gestiona usuarios, contenido y categorías de toda la plataforma.</p>
+                            </div>
+                            <span class="insignia insignia--borrador">Rol: administrador</span>
+                        </header>
+                        <div id="adminResumenEstadisticas" aria-live="polite"></div>
+                    </div>
+
+                    <!-- ----- Usuarios: #/admin/usuarios?buscar=&rol=&activo=&pagina= ----- -->
+                    <div id="admin-usuarios" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Usuarios</h1>
+                                <p class="panel-encabezado__subtitulo">Activa o desactiva cuentas y cambia roles (RN-16, RN-17).</p>
+                            </div>
+                        </header>
+                        <!-- M12: filtros -->
+                        <form class="row g-2 align-items-end mb-3" role="search" onsubmit="event.preventDefault(); aplicarFiltrosAdminUsuarios()">
+                            <div class="col-12 col-md-5 campo">
+                                <label class="campo__etiqueta" for="adminUsuarios-buscar">Buscar</label>
+                                <input class="campo__control" id="adminUsuarios-buscar" type="search" placeholder="Nombre, username o correo…"
+                                       maxlength="100" autocomplete="off" oninput="programarFiltrosAdminUsuarios()">
+                            </div>
+                            <div class="col-6 col-md-2 campo">
+                                <label class="campo__etiqueta" for="adminUsuarios-rol">Rol</label>
+                                <select class="campo__control" id="adminUsuarios-rol" onchange="aplicarFiltrosAdminUsuarios()">
+                                    <option value="">Todos</option>
+                                    <option value="autor">Autor</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-2 campo">
+                                <label class="campo__etiqueta" for="adminUsuarios-activo">Estado</label>
+                                <select class="campo__control" id="adminUsuarios-activo" onchange="aplicarFiltrosAdminUsuarios()">
+                                    <option value="">Todos</option>
+                                    <option value="true">Activos</option>
+                                    <option value="false">Desactivados</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <a class="boton boton--secundario boton--bloque" href="#/admin/usuarios">Limpiar filtros</a>
+                            </div>
+                        </form>
+                        <div class="panel-tarjeta">
+                            <div class="table-responsive">
+                                <table class="table panel-tabla">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Usuario</th>
+                                            <th scope="col">Correo</th>
+                                            <th scope="col">Rol</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col">Registro</th>
+                                            <th scope="col" class="text-end">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminUsuariosTabla"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="panel-pie">
+                            <span id="adminUsuariosInfo" aria-live="polite"></span>
+                            <div id="adminUsuariosPaginacion"></div>
+                        </div>
+                    </div>
+
+                    <!-- ----- Blogs: #/admin/blogs?buscar=&activo=&pagina= ----- -->
+                    <div id="admin-blogs" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Blogs</h1>
+                                <p class="panel-encabezado__subtitulo">Activa o desactiva blogs: uno desactivado deja de verse con todas sus publicaciones.</p>
+                            </div>
+                        </header>
+                        <form class="row g-2 align-items-end mb-3" role="search" onsubmit="event.preventDefault(); aplicarFiltrosAdminBlogs()">
+                            <div class="col-12 col-md-6 campo">
+                                <label class="campo__etiqueta" for="adminBlogs-buscar">Buscar</label>
+                                <input class="campo__control" id="adminBlogs-buscar" type="search" placeholder="Nombre o dirección del blog, o su dueño…"
+                                       maxlength="100" autocomplete="off" oninput="programarFiltrosAdminBlogs()">
+                            </div>
+                            <div class="col-12 col-md-3 campo">
+                                <label class="campo__etiqueta" for="adminBlogs-activo">Estado</label>
+                                <select class="campo__control" id="adminBlogs-activo" onchange="aplicarFiltrosAdminBlogs()">
+                                    <option value="">Todos</option>
+                                    <option value="true">Activos</option>
+                                    <option value="false">Desactivados</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <a class="boton boton--secundario boton--bloque" href="#/admin/blogs">Limpiar filtros</a>
+                            </div>
+                        </form>
+                        <div class="panel-tarjeta">
+                            <div class="table-responsive">
+                                <table class="table panel-tabla">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Blog</th>
+                                            <th scope="col">Dueño</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col">Creado</th>
+                                            <th scope="col" class="text-end">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminBlogsTabla"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="panel-pie">
+                            <span id="adminBlogsInfo" aria-live="polite"></span>
+                            <div id="adminBlogsPaginacion"></div>
+                        </div>
+                    </div>
+
+                    <!-- ----- Categorías: #/admin/categorias?buscar=&activo= (se filtra en el navegador) ----- -->
+                    <div id="admin-categorias" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Categorías</h1>
+                                <p class="panel-encabezado__subtitulo">Solo el administrador crea, edita o desactiva categorías (RN-19).</p>
+                            </div>
+                            <div class="panel-encabezado__acciones">
+                                <button type="button" class="boton boton--primario" onclick="abrirModalCategoria('')"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva categoría</button>
+                            </div>
+                        </header>
+                        <form class="row g-2 align-items-end mb-3" role="search" onsubmit="event.preventDefault(); aplicarFiltrosAdminCategorias()">
+                            <div class="col-12 col-md-6 campo">
+                                <label class="campo__etiqueta" for="adminCategorias-buscar">Buscar</label>
+                                <input class="campo__control" id="adminCategorias-buscar" type="search" placeholder="Nombre o descripción…"
+                                       maxlength="100" autocomplete="off" oninput="programarFiltrosAdminCategorias()">
+                            </div>
+                            <div class="col-12 col-md-3 campo">
+                                <label class="campo__etiqueta" for="adminCategorias-activo">Estado</label>
+                                <select class="campo__control" id="adminCategorias-activo" onchange="aplicarFiltrosAdminCategorias()">
+                                    <option value="">Todas</option>
+                                    <option value="true">Activas</option>
+                                    <option value="false">Inactivas</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <a class="boton boton--secundario boton--bloque" href="#/admin/categorias">Limpiar filtros</a>
+                            </div>
+                        </form>
+                        <div class="panel-tarjeta">
+                            <div class="table-responsive">
+                                <table class="table panel-tabla">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Nombre</th>
+                                            <th scope="col">Descripción</th>
+                                            <th scope="col">Publicaciones</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col" class="text-end">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminCategoriasTabla"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="panel-pie">
+                            <span id="adminCategoriasInfo" aria-live="polite"></span>
+                        </div>
+                    </div>
+
+                    <!-- ----- Publicaciones: #/admin/publicaciones?estado=&buscar=&autor=&categoria=&oculto=&pagina= ----- -->
+                    <div id="admin-publicaciones" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Publicaciones</h1>
+                                <p class="panel-encabezado__subtitulo">Oculta o vuelve a mostrar publicaciones sin cambiar el estado que eligió el autor (RN-18).</p>
+                            </div>
+                        </header>
+                        <form class="row g-2 align-items-end mb-3" role="search" onsubmit="event.preventDefault(); aplicarFiltrosAdminPublicaciones()">
+                            <div class="col-12 col-md-4 campo">
+                                <label class="campo__etiqueta" for="adminPublicaciones-buscar">Título</label>
+                                <input class="campo__control" id="adminPublicaciones-buscar" type="search" placeholder="Título de la publicación…"
+                                       maxlength="100" autocomplete="off" oninput="programarFiltrosAdminPublicaciones()">
+                            </div>
+                            <div class="col-12 col-md-3 campo">
+                                <label class="campo__etiqueta" for="adminPublicaciones-autor">Autor</label>
+                                <input class="campo__control" id="adminPublicaciones-autor" type="search" placeholder="Nombre o @username…"
+                                       maxlength="60" autocomplete="off" oninput="programarFiltrosAdminPublicaciones()">
+                            </div>
+                            <div class="col-6 col-md-2 campo">
+                                <label class="campo__etiqueta" for="adminPublicaciones-estado">Estado</label>
+                                <select class="campo__control" id="adminPublicaciones-estado" onchange="aplicarFiltrosAdminPublicaciones()">
+                                    <option value="">Todos</option>
+                                    <option value="publicado">Publicado</option>
+                                    <option value="borrador">Borrador</option>
+                                    <option value="archivado">Archivado</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3 campo">
+                                <label class="campo__etiqueta" for="adminPublicaciones-oculto">Visibilidad</label>
+                                <select class="campo__control" id="adminPublicaciones-oculto" onchange="aplicarFiltrosAdminPublicaciones()">
+                                    <option value="">Todas</option>
+                                    <option value="false">Visibles</option>
+                                    <option value="true">Ocultas por el admin</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4 campo">
+                                <label class="campo__etiqueta" for="adminPublicaciones-categoria">Categoría</label>
+                                <select class="campo__control" id="adminPublicaciones-categoria" onchange="aplicarFiltrosAdminPublicaciones()">
+                                    <option value="">Todas</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <a class="boton boton--secundario boton--bloque" href="#/admin/publicaciones">Limpiar filtros</a>
+                            </div>
+                        </form>
+                        <div class="panel-tarjeta">
+                            <div class="table-responsive">
+                                <table class="table panel-tabla">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Publicación</th>
+                                            <th scope="col">Autor</th>
+                                            <th scope="col">Blog</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col">Visibilidad</th>
+                                            <th scope="col">Actualizado</th>
+                                            <th scope="col" class="text-end">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminPublicacionesTabla"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="panel-pie">
+                            <span id="adminPublicacionesInfo" aria-live="polite"></span>
+                            <div id="adminPublicacionesPaginacion"></div>
+                        </div>
+                    </div>
+
+                    <!-- ----- Comentarios: #/admin/comentarios?estado=&buscar=&autor=&publicacion=&pagina= ----- -->
+                    <div id="admin-comentarios" class="subseccion d-none">
+                        <header class="panel-encabezado">
+                            <div>
+                                <h1 class="panel-encabezado__titulo">Comentarios</h1>
+                                <p class="panel-encabezado__subtitulo">Oculta o vuelve a mostrar cualquier comentario de la plataforma (RN-15).</p>
+                            </div>
+                        </header>
+                        <form class="row g-2 align-items-end mb-3" role="search" onsubmit="event.preventDefault(); aplicarFiltrosAdminComentarios()">
+                            <div class="col-12 col-md-4 campo">
+                                <label class="campo__etiqueta" for="adminComentarios-buscar">Texto</label>
+                                <input class="campo__control" id="adminComentarios-buscar" type="search" placeholder="Texto del comentario…"
+                                       maxlength="100" autocomplete="off" oninput="programarFiltrosAdminComentarios()">
+                            </div>
+                            <div class="col-12 col-md-3 campo">
+                                <label class="campo__etiqueta" for="adminComentarios-autor">Quién comentó</label>
+                                <input class="campo__control" id="adminComentarios-autor" type="search" placeholder="Nombre o @username…"
+                                       maxlength="60" autocomplete="off" oninput="programarFiltrosAdminComentarios()">
+                            </div>
+                            <div class="col-12 col-md-3 campo">
+                                <label class="campo__etiqueta" for="adminComentarios-publicacion">Publicación</label>
+                                <input class="campo__control" id="adminComentarios-publicacion" type="search" placeholder="Título…"
+                                       maxlength="100" autocomplete="off" oninput="programarFiltrosAdminComentarios()">
+                            </div>
+                            <div class="col-6 col-md-2 campo">
+                                <label class="campo__etiqueta" for="adminComentarios-estado">Estado</label>
+                                <select class="campo__control" id="adminComentarios-estado" onchange="aplicarFiltrosAdminComentarios()">
+                                    <option value="">Todos</option>
+                                    <option value="visible">Visibles</option>
+                                    <option value="oculto">Ocultos</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <a class="boton boton--secundario boton--bloque" href="#/admin/comentarios">Limpiar filtros</a>
+                            </div>
+                        </form>
+                        <div class="panel-tarjeta">
+                            <div class="table-responsive">
+                                <table class="table panel-tabla">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Comentario</th>
+                                            <th scope="col">Quién comentó</th>
+                                            <th scope="col">Publicación</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col">Fecha</th>
+                                            <th scope="col" class="text-end">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminComentariosTabla"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="panel-pie">
+                            <span id="adminComentariosInfo" aria-live="polite"></span>
+                            <div id="adminComentariosPaginacion"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= NO ENCONTRADO ================= -->
+        <section id="seccion-no-encontrado" class="seccion d-none" aria-labelledby="noEncontradoTitulo">
+            <div class="contenedor no-encontrado">
+                <p class="no-encontrado__codigo mb-0" aria-hidden="true">404</p>
+                <h1 id="noEncontradoTitulo" class="texto-h1 mb-0">No encontramos esta página</h1>
+                <p id="noEncontradoTexto" class="texto-body-m color-muted mb-0">La dirección no existe o el contenido ya no está disponible.</p>
+                <a class="boton boton--primario" href="#/">Volver al inicio</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= FOOTER DEL SITIO ================= -->
+    <footer id="footerSitio" class="footer-tintero">
+        <div class="contenedor-ancho footer-tintero__fila">
+            <a class="logo" href="#/">
+                <span class="logo__punto" aria-hidden="true"></span>
+                <span class="logo__texto">Blog de Expertos</span>
+            </a>
+            <p class="footer-tintero__texto">Proyecto Integrador · Desarrollo Web · UNAH · 2026</p>
+            <ul class="footer-tintero__enlaces">
+                <li><a href="#/explorar">Explorar</a></li>
+                <li><a href="#/registro">Registrarse</a></li>
+            </ul>
         </div>
-      </div>
+    </footer>
 
-      <!-- Artículo destacado: el publicado más reciente (se oculta en móvil, igual que en el Figma) -->
-      <div id="destacado" class="hero__destacado d-none d-lg-block" aria-live="polite"></div>
-    </section>
+    <!-- ================= MODALES COMPARTIDOS (M8: reemplazan alert y confirm) ================= -->
+    <div class="modal fade modal-tintero" id="modalMensaje" tabindex="-1" aria-labelledby="modalMensajeTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modalMensajeTituloLinea">
+                        <i id="modalMensajeIcono" class="bi bi-info-circle-fill color-primary modal-tintero__icono" aria-hidden="true"></i>
+                        <span id="modalMensajeTitulo">Mensaje</span>
+                    </h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMensajeTexto" class="mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="boton boton--primario" data-bs-dismiss="modal">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <!-- ===== Categorías ===== -->
-    <section class="categorias contenedor" aria-label="Categorías">
-      <span class="texto-label-m color-muted flex-shrink-0">Categorías:</span>
-      <div id="lista-categorias" class="categorias__lista" aria-live="polite"></div>
-    </section>
+    <div class="modal fade modal-tintero" id="modalConfirmar" tabindex="-1" aria-labelledby="modalConfirmarTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modalConfirmarTitulo">¿Estás seguro?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalConfirmarTexto" class="mb-0"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="boton boton--secundario" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="boton boton--primario" id="modalConfirmarBoton" onclick="aceptarConfirmacion()">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <!-- ===== Artículos recientes ===== -->
-    <section class="recientes contenedor" aria-labelledby="titulo-recientes">
-      <div class="recientes__encabezado">
-        <h2 id="titulo-recientes" class="texto-h1 color-ink-900 mb-0">Artículos recientes</h2>
-        <a class="texto-label-m d-none d-md-inline" href="explorar.html">Ver todos →</a>
-      </div>
+    <!-- M4: si no se pudo copiar solo, el enlace del blog aparece aquí seleccionado para copiarlo a mano -->
+    <div class="modal fade modal-tintero" id="modalCompartir" tabindex="-1" aria-labelledby="modalCompartirTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modalCompartirTitulo">
+                        <i class="bi bi-share color-primary modal-tintero__icono" aria-hidden="true"></i>
+                        <span>Compartir blog</span>
+                    </h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="campo__etiqueta d-block mb-2" for="modalCompartirEnlace">El navegador no dejó copiar solo. Copia este enlace (Ctrl + C):</label>
+                    <input class="campo__control" id="modalCompartirEnlace" type="text" readonly>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="boton boton--primario" data-bs-dismiss="modal">Listo</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-      <div id="grilla-recientes" aria-live="polite"></div>
+    <!-- vista previa de una publicación (editor y «ver» de un borrador en Mis publicaciones) -->
+    <div class="modal fade modal-tintero" id="modalVistaPrevia" tabindex="-1" aria-labelledby="modalVistaPreviaTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modalVistaPreviaTitulo">Vista previa de la publicación</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="vista-previa__portada" id="vistaPreviaPortada"></div>
+                    <span class="texto-label-s color-accent text-uppercase" id="vistaPreviaCategoria"></span>
+                    <h3 class="vista-previa__titulo" id="vistaPreviaTitulo"></h3>
+                    <p class="vista-previa__resumen" id="vistaPreviaResumen"></p>
+                    <div class="editor-etiquetas mb-3" id="vistaPreviaEtiquetas"></div>
+                    <div class="vista-previa__contenido" id="vistaPreviaContenido"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="boton boton--primario" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-      <!-- Solo en celular: «Cargar más» muestra 2 tarjetas más; al final lleva a Explorar -->
-      <div id="mas-articulos" class="recientes__mas d-md-none"></div>
-    </section>
+    <!-- administración: crear o editar una categoría (RN-19) -->
+    <div class="modal fade modal-tintero" id="modalCategoria" tabindex="-1" aria-labelledby="modalCategoriaTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="formCategoria" onsubmit="guardarCategoria(event)" novalidate>
+                <div class="modal-header">
+                    <h2 class="modal-title" id="modalCategoriaTitulo">Nueva categoría</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body panel-formulario">
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="categoria-nombre">Nombre</label>
+                        <input class="campo__control" id="categoria-nombre" type="text" maxlength="40" placeholder="Ej. Programación"
+                               aria-describedby="categoria-nombre-error" oninput="limpiarErrorAlEscribir(this)">
+                        <p class="campo__error" id="categoria-nombre-error"></p>
+                    </div>
+                    <div class="campo">
+                        <label class="campo__etiqueta" for="categoria-descripcion">Descripción <span class="color-muted">(opcional)</span></label>
+                        <textarea class="campo__control" id="categoria-descripcion" rows="3" maxlength="300"
+                                  aria-describedby="categoria-descripcion-error" oninput="limpiarErrorAlEscribir(this)"></textarea>
+                        <p class="campo__error" id="categoria-descripcion-error"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="boton boton--secundario" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="boton boton--primario" id="categoriaBoton">Crear categoría</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-    <!--
-      «Autores de la comunidad» está en el Figma, pero NO hay ruta en la API para listar autores
-      (CONTRATO.md, sección 11, punto 6). Se agrega solo si el equipo cambia el contrato.
-    -->
-  </main>
-
-  <!-- Footer: lo pinta js/core/layout.js -->
-  <footer id="pie" class="footer-tintero"></footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-  <script type="module" src="js/posts/inicio.js"></script>
+    <!-- scripts NORMALES al final del body (sin type="module"), en este orden (§4.2) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/utilidades.js"></script>
+    <script src="js/sesion.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/modales.js"></script>
+    <script src="js/componentes.js"></script>
+    <script src="js/navegacion.js"></script>
+    <!-- secciones del sitio público (I1) -->
+    <script src="js/secciones/inicio.js"></script>
+    <script src="js/secciones/explorar.js"></script>
+    <script src="js/secciones/articulo.js"></script>
+    <script src="js/secciones/blog.js"></script>
+    <script src="js/secciones/autor.js"></script>
+    <!-- autenticación (I2) -->
+    <script src="js/secciones/login.js"></script>
+    <script src="js/secciones/registro.js"></script>
+    <!-- panel del autor (I2) -->
+    <script src="js/secciones/panel.js"></script>
+    <script src="js/secciones/panel-dashboard.js"></script>
+    <script src="js/secciones/panel-publicaciones.js"></script>
+    <script src="js/secciones/panel-editor.js"></script>
+    <script src="js/secciones/panel-comentarios.js"></script>
+    <script src="js/secciones/panel-mi-blog.js"></script>
+    <script src="js/secciones/panel-perfil.js"></script>
+    <!-- administración (I2) -->
+    <script src="js/secciones/admin.js"></script>
+    <script src="js/secciones/admin-resumen.js"></script>
+    <script src="js/secciones/admin-usuarios.js"></script>
+    <script src="js/secciones/admin-blogs.js"></script>
+    <script src="js/secciones/admin-categorias.js"></script>
+    <script src="js/secciones/admin-publicaciones.js"></script>
+    <script src="js/secciones/admin-comentarios.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>

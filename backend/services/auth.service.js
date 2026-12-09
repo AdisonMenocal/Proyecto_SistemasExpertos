@@ -9,6 +9,32 @@ const AppError = require('../utils/AppError');
 // que con una contraseña incorrecta (así nadie puede adivinar qué correos existen por el tiempo)
 const HASH_RELLENO = bcrypt.hashSync('relleno-para-igualar-tiempos', 10);
 
+// M9: contraseña segura en el registro (CONTRATO.md §5, v1.1)
+const MIN_PASSWORD = 8;
+const MAX_PASSWORD = 72;   // bcrypt solo toma en cuenta los primeros 72: una más larga se recortaría sin avisar
+const MENSAJE_PASSWORD = 'La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número';
+
+// revisa la contraseña nueva; devuelve el error o null si cumple
+const errorDePassword = (password) => {
+    if (typeof password !== 'string') {
+        return MENSAJE_PASSWORD;
+    }
+    if (/\s/.test(password)) {
+        return 'La contraseña no puede tener espacios';
+    }
+    if (password.length > MAX_PASSWORD) {
+        return `La contraseña no puede pasar de ${MAX_PASSWORD} caracteres`;
+    }
+    if (password.length < MIN_PASSWORD) {
+        return MENSAJE_PASSWORD;
+    }
+    //al menos una mayúscula, una minúscula y un número
+    if (!/[A-ZÁÉÍÓÚÜÑ]/.test(password) || !/[a-záéíóúüñ]/.test(password) || !/[0-9]/.test(password)) {
+        return MENSAJE_PASSWORD;
+    }
+    return null;
+};
+
 // datos públicos del usuario (CONTRATO.md §4.1), nunca el passwordHash
 // (también los usan user.service.js y admin.service.js)
 const usuarioPublico = (usuario) => {
@@ -54,9 +80,12 @@ const registroUsuario = async (datosUsuario) => {
         campos.password = 'La contraseña es obligatoria';
     }
 
-    //contraseña de al menos 8 caracteres (antes del hash)
-    if (password && (typeof password !== 'string' || password.length < 8)) {
-        campos.password = 'La contraseña debe tener al menos 8 caracteres';
+    //M9: contraseña segura, revisada antes del hash
+    if (password) {
+        const errorPassword = errorDePassword(password);
+        if (errorPassword) {
+            campos.password = errorPassword;
+        }
     }
 
     if (Object.keys(campos).length > 0) {
@@ -115,6 +144,12 @@ const iniciarSesion = async (datosLogin) => {
 
     if (Object.keys(campos).length > 0) {
         throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
+    }
+
+    //M9: ninguna contraseña válida pasa de 72 → el mismo 401 genérico (y el mismo tiempo de espera)
+    if (String(password).length > MAX_PASSWORD) {
+        await bcrypt.compare('relleno', HASH_RELLENO);
+        throw new AppError(401, 'NO_AUTENTICADO', 'Correo o contraseña incorrectos');
     }
 
     //consulta a la base de datos pidiendo el hash (normalmente no se devuelve)

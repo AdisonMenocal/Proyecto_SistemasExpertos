@@ -34,7 +34,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Ana Pruebas\",\n  \"username\": \"ana_{{sufijo}}\",\n  \"correo\": \"ana{{sufijo}}@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "raw": "{\n  \"nombre\": \"Ana Pruebas\",\n  \"username\": \"ana_{{sufijo}}\",\n  \"correo\": \"ana{{sufijo}}@prueba.hn\",\n  \"password\": \"Clave12345\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -92,7 +92,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Luis Pruebas\",\n  \"username\": \"luis_{{sufijo}}\",\n  \"correo\": \"luis{{sufijo}}@prueba.hn\",\n  \"password\": \"clave12345\"\n}",
+              "raw": "{\n  \"nombre\": \"Luis Pruebas\",\n  \"username\": \"luis_{{sufijo}}\",\n  \"correo\": \"luis{{sufijo}}@prueba.hn\",\n  \"password\": \"Clave12345\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

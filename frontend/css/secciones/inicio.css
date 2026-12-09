@@ -1,0 +1,148 @@
+/* =========================================================
+   Página de Inicio — «Inicio (desktop 1440)» y «Inicio (móvil 375)»
+   ========================================================= */
+
+/* ---------- Hero ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-64);
+  padding-top: var(--space-32);
+  padding-bottom: var(--space-32);
+}
+@media (min-width: 992px) {
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    padding-top: 72px;
+    padding-bottom: 56px;
+  }
+}
+
+.hero__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.hero__titulo { max-width: 560px; }
+.hero__descripcion { max-width: 520px; }
+
+/* En móvil el título baja a 32 px, como en «Inicio (móvil 375)» */
+@media (max-width: 767.98px) {
+  /* Medidas de «Inicio (móvil 375)»: todo separado 16 px */
+  .hero { padding-bottom: var(--space-24); }
+  .hero__texto { gap: var(--space-16); }
+  .hero__titulo { font: var(--heading-h1); font-variation-settings: var(--fraunces-variaciones); }
+  .hero .hero__botones { width: 100%; flex-direction: column; gap: var(--space-16); }
+  .hero__botones .boton { width: 100%; justify-content: flex-start; }
+}
+
+.hero__botones {
+  display: flex;
+  align-items: flex-start;       /* como el Figma: el primario mide 40 px y el secundario 42 px */
+  gap: var(--space-12);
+}
+
+.hero__destacado {
+  flex: 0 1 560px;
+  min-width: 0;
+}
+
+/* ---------- Tarjeta destacada ---------- */
+.destacado {
+  display: flex;
+  flex-direction: column;
+  background: var(--neutral-surface);
+  border: 1px solid var(--neutral-border);
+  border-radius: 20px; /* radio del destacado en el Figma */
+  overflow: hidden;
+}
+.destacado__portada {
+  display: block;
+  height: 260px;
+  background: var(--brand-accent-soft);
+}
+.destacado__portada img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.destacado__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-24);
+}
+.destacado__titulo a { color: var(--brand-ink-900); }
+.destacado__titulo a:hover { color: var(--brand-primary); }
+
+/* Esqueleto mientras carga el destacado */
+.destacado--cargando .destacado__portada { background: var(--neutral-paper); }
+.linea-esqueleto {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--neutral-border);
+}
+
+/* ---------- Categorías ---------- */
+.categorias {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: var(--space-32);
+}
+.categorias__lista {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+/* En móvil las categorías se deslizan de lado */
+@media (max-width: 767.98px) {
+  .categorias { padding-bottom: calc(var(--space-24) - 2px); }  /* 24 px del Figma menos los 2 px de la fila deslizable */
+  .categorias > .texto-label-m { display: none; }
+  .categorias__lista {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+  .categorias__lista::-webkit-scrollbar { display: none; }
+}
+@media (min-width: 768px) {
+  .categorias__lista { flex-wrap: wrap; }
+}
+.categorias__aviso { font: var(--body-s); color: var(--neutral-muted); }
+.categorias__aviso button {
+  border: 0; background: none; padding: 0;
+  color: var(--brand-primary); font: var(--label-m);
+}
+
+/* ---------- Artículos recientes ---------- */
+.recientes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding-bottom: var(--space-64);
+}
+.recientes__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+/* «Cargar más» (solo celular) */
+.recientes__mas:empty { display: none; }
+.recientes__mas .boton { width: 100%; justify-content: flex-start; }
+@media (max-width: 767.98px) {
+  .recientes { gap: var(--space-16); padding-bottom: 40px; }   /* 40 px antes del footer en el Figma móvil */
+  .recientes .tarjeta-oculta-movil { display: none; }
+  .recientes__encabezado h2 { font: var(--heading-h2); font-variation-settings: var(--fraunces-variaciones); }
+}
+
+/* Esqueletos de carga (antes iban con style="…" en el JS) */
+.linea-esqueleto--corta { width: 40%; }
+.linea-esqueleto--titulo { width: 90%; height: 22px; }
+.linea-esqueleto--media { width: 55%; }
+.tag-esqueleto { width: 72px; height: 34px; border-radius: var(--radius-full); background: var(--neutral-border); flex-shrink: 0; }

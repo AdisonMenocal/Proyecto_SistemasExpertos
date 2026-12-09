@@ -4,13 +4,43 @@ const mongoose = require('mongoose');
 const User = require('../models/User');
 const Blog = require('../models/Blog');
 const Post = require('../models/Post');
+const Category = require('../models/Category');
 const AppError = require('../utils/AppError');
 const { usuarioPublico } = require('./auth.service');
 const { blogPublico, POBLAR_AUTOR } = require('./blog.service');
 const { leerPaginacion, crearPaginacion } = require('../utils/paginacion');
+const { crearRegexSinTildes, filtroNombreOUsername } = require('../utils/busqueda');
+const { crearSlug } = require('../utils/slug');
 
 const ROLES = ['autor', 'admin'];
 const ESTADOS = ['borrador', 'publicado', 'archivado'];
+
+// lee un filtro de la dirección como texto; si llega repetido (?a=1&a=2 → lista) se ignora
+const textoDeFiltro = (valor) => {
+    if (typeof valor === 'string') {
+        return valor.trim();
+    }
+    return '';
+};
+
+// filtro de sí/no (?activo=true, ?oculto=false): devuelve true, false o undefined (sin filtro)
+// otro valor → 400 con el campo que falló (M12)
+const leerSiNo = (valor, nombreCampo) => {
+    const texto = textoDeFiltro(valor);
+    if (texto === '') {
+        return undefined;
+    }
+    if (texto === 'true') {
+        return true;
+    }
+    if (texto === 'false') {
+        return false;
+    }
+
+    const campos = {};
+    campos[nombreCampo] = 'Usa true o false';
+    throw new AppError(400, 'VALIDACION', `El filtro ${nombreCampo} no es válido`, campos);
+};
 
 // datos que se piden junto a cada publicación (solo lo que muestra CONTRATO.md §4.6)
 const POBLAR_PUBLICACION = [
@@ -55,20 +85,36 @@ const publicacionModeracion = (publicacion) => {
 
 // ================== USUARIOS ==================
 
-// GET /api/admin/users · ?buscar=&pagina=&limite= (por defecto 20, máximo 50)
+// GET /api/admin/users · ?buscar=&rol=&activo=&pagina=&limite= (por defecto 20, máximo 50)
 const listarUsuarios = async (consulta) => {
     //destructuracion de objetos
-    const { buscar } = consulta || {};
+    const { buscar, rol, activo } = consulta || {};
 
-    //búsqueda opcional en nombre o correo, sin importar mayúsculas
     const filtro = {};
-    if (typeof buscar === 'string' && buscar.trim() !== '') {
-        //seguridad: escapar . * + ? etc. para que no funcionen como comodines
-        const buscarSeguro = buscar.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    //M12: búsqueda en nombre, username o correo, sin importar mayúsculas ni tildes
+    const textoBuscar = textoDeFiltro(buscar);
+    if (textoBuscar) {
         filtro.$or = [
-            { nombre: { $regex: buscarSeguro, $options: 'i' } },
-            { correo: { $regex: buscarSeguro, $options: 'i' } }
+            { nombre: crearRegexSinTildes(textoBuscar) },
+            { username: crearRegexSinTildes(textoBuscar) },
+            { correo: crearRegexSinTildes(textoBuscar) }
         ];
+    }
+
+    //M12: rol (autor | admin)
+    const textoRol = textoDeFiltro(rol);
+    if (textoRol) {
+        if (!ROLES.includes(textoRol)) {
+            throw new AppError(400, 'VALIDACION', 'El rol no es válido', { rol: 'Usa autor o admin' });
+        }
+        filtro.rol = textoRol;
+    }
+
+    //M12: activo (true | false)
+    const activoPedido = leerSiNo(activo, 'activo');
+    if (activoPedido !== undefined) {
+        filtro.activo = activoPedido;
     }
 
     const { pagina, limite, saltar } = leerPaginacion(consulta, { limitePorDefecto: 20, limiteMaximo: 50 });
@@ -142,13 +188,44 @@ const actualizarUsuario = async (id, datosUsuario, admin) => {
 
 // ================== BLOGS ==================
 
-// GET /api/admin/blogs · ?pagina=&limite= (por defecto 20, máximo 50)
+// GET /api/admin/blogs · ?buscar=&activo=&pagina=&limite= (por defecto 20, máximo 50)
 const listarBlogs = async (consulta) => {
+    //destructuracion de objetos
+    const { buscar, activo } = consulta || {};
+
+    const filtro = {};
+
+    //M12: activo (true | false)
+    const activoPedido = leerSiNo(activo, 'activo');
+    if (activoPedido !== undefined) {
+        filtro.activo = activoPedido;
+    }
+
+    //M12: búsqueda en nombre o slug del blog, o en nombre/username del dueño (sin mayúsculas ni tildes)
+    const textoBuscar = textoDeFiltro(buscar);
+    if (textoBuscar) {
+        const condiciones = [
+            { nombre: crearRegexSinTildes(textoBuscar) },
+            { slug: crearRegexSinTildes(textoBuscar) }
+        ];
+
+        //consulta a la base de datos: dueños que coinciden (activos o no: el admin ve todo)
+        const filtroDuenos = filtroNombreOUsername(textoBuscar);
+        if (filtroDuenos) {
+            const duenosQueCoinciden = await User.distinct('_id', filtroDuenos);
+            if (duenosQueCoinciden.length > 0) {
+                condiciones.push({ autor: { $in: duenosQueCoinciden } });
+            }
+        }
+
+        filtro.$or = condiciones;
+    }
+
     const { pagina, limite, saltar } = leerPaginacion(consulta, { limitePorDefecto: 20, limiteMaximo: 50 });
 
-    //consultas a la base de datos: todos los blogs (activos e inactivos) con su dueño
-    const blogs = await Blog.find().sort({ creadoEn: -1, _id: -1 }).skip(saltar).limit(limite).populate(POBLAR_AUTOR);
-    const total = await Blog.countDocuments();
+    //consultas a la base de datos: blogs (activos e inactivos, según el filtro) con su dueño
+    const blogs = await Blog.find(filtro).sort({ creadoEn: -1, _id: -1 }).skip(saltar).limit(limite).populate(POBLAR_AUTOR);
+    const total = await Blog.countDocuments(filtro);
 
     return {
         blogs: blogs.map((blog) => blogPublico(blog)),
@@ -187,10 +264,12 @@ const cambiarEstadoBlog = async (id, datosBlog) => {
 
 // ================== PUBLICACIONES (moderación) ==================
 
-// GET /api/admin/posts · ?estado=&pagina=&limite= (por defecto 20, máximo 50)
+// GET /api/admin/posts · ?estado=&buscar=&autor=&categoria=&oculto=&pagina=&limite= (por defecto 20, máximo 50)
 const listarPublicaciones = async (consulta) => {
     //destructuracion de objetos
-    const { estado } = consulta || {};
+    const { estado, buscar, autor, categoria, oculto } = consulta || {};
+
+    const { pagina, limite, saltar } = leerPaginacion(consulta, { limitePorDefecto: 20, limiteMaximo: 50 });
 
     //de cualquier autor y estado; filtro opcional por estado
     const filtro = {};
@@ -201,7 +280,40 @@ const listarPublicaciones = async (consulta) => {
         filtro.estado = estado;
     }
 
-    const { pagina, limite, saltar } = leerPaginacion(consulta, { limitePorDefecto: 20, limiteMaximo: 50 });
+    //M12: oculto (true | false) → marca ocultoPorAdmin (false incluye las que no tienen la marca)
+    const ocultoPedido = leerSiNo(oculto, 'oculto');
+    if (ocultoPedido === true) {
+        filtro.ocultoPorAdmin = true;
+    }
+    if (ocultoPedido === false) {
+        filtro.ocultoPorAdmin = { $ne: true };
+    }
+
+    //M12: búsqueda en el título, sin importar mayúsculas ni tildes
+    const textoBuscar = textoDeFiltro(buscar);
+    if (textoBuscar) {
+        filtro.titulo = crearRegexSinTildes(textoBuscar);
+    }
+
+    //M12: autor por nombre o username, parcial (activos o no: el admin ve todo); sin coincidencias → lista vacía
+    const filtroAutor = filtroNombreOUsername(textoDeFiltro(autor));
+    if (filtroAutor) {
+        const autoresEncontrados = await User.distinct('_id', filtroAutor);
+        if (autoresEncontrados.length === 0) {
+            return { publicaciones: [], paginacion: crearPaginacion(pagina, limite, 0) };
+        }
+        filtro.autor = { $in: autoresEncontrados };
+    }
+
+    //M12: categoría por slug (activa o no); si no existe → lista vacía
+    const textoCategoria = textoDeFiltro(categoria);
+    if (textoCategoria) {
+        const categoriaEncontrada = await Category.findOne({ slug: crearSlug(textoCategoria) }).select('_id');
+        if (!categoriaEncontrada) {
+            return { publicaciones: [], paginacion: crearPaginacion(pagina, limite, 0) };
+        }
+        filtro.categoria = categoriaEncontrada._id;
+    }
 
     //consultas a la base de datos: las más recientes primero (_id desempata para que las páginas no repitan)
     const publicaciones = await Post.find(filtro).select('-contenido').sort({ creadoEn: -1, _id: -1 }).skip(saltar).limit(limite).populate(POBLAR_PUBLICACION);

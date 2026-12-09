@@ -1,7 +1,7 @@
 # CONTRATO.md — Cómo se hablan el frontend y el backend
 
 **Proyecto:** CMS de Blogs Multiusuario («Tintero») · Desarrollo Web · UNAH
-**Versión:** 1.0 · 23 nov 2026 · **Responsable:** I3
+**Versión:** 1.1 · 8 dic 2026 (1.0: 23 nov 2026) · **Responsable:** I3
 **Estado:** 🟡 Propuesta — falta la aprobación de I1, I2 e I4
 
 > **¿Para qué sirve este archivo?** Es el acuerdo entre quienes hacen las pantallas (I1, I2) y quienes hacen el servidor (I3, I4).
@@ -328,7 +328,7 @@ El backend **siempre** valida (aunque el frontend también lo haga para avisar r
 | `nombre` (usuario) | Obligatorio, 2 a 60 caracteres | ✱ |
 | `username` | Obligatorio, 3 a 20 caracteres, solo letras minúsculas, números y `_`. Único | Trello · RN-01 |
 | `correo` | Obligatorio, formato de correo, se guarda en minúsculas. Único | RN-01 |
-| `password` | Obligatorio, mínimo 8 caracteres | Trello |
+| `password` | **Registro:** obligatorio, 8 a 72 caracteres, al menos una mayúscula, una minúscula y un número, sin espacios. **Login:** obligatorio; no se exige la complejidad (las cuentas viejas siguen entrando) y una de más de 72 caracteres recibe el mismo 401 genérico | Trello · v1.1 |
 | `biografia` | Máximo 300 caracteres | Trello |
 | Cualquier URL de imagen (`avatar`, `imagen`, `portada`) | Opcional; si viene, empieza con `http://` o `https://` y máximo 500 caracteres | ✱ (largo) |
 | `nombre` (blog) | Obligatorio, 3 a 60 caracteres | ✱ |
@@ -433,7 +433,7 @@ Formato de cada ruta: **qué se envía** → **qué se recibe** → **errores po
 #### ⭐ `POST /api/auth/register` — 🌐 Público — RF-01, RN-01
 - **Envía:** `{ "nombre", "username", "correo", "password" }` (los cuatro obligatorios).
 - **Recibe (201):** `data: { "token": "...", "usuario": Usuario (4.1) }`. El usuario nace con `rol: "autor"` y `activo: true`. Ya queda con la sesión iniciada.
-- **Errores:** 400 `VALIDACION` (datos faltantes o inválidos) · 409 `CONFLICTO` «El correo o el username ya están registrados».
+- **Errores:** 400 `VALIDACION` (datos faltantes o inválidos; si la contraseña no cumple la regla de la sección 5, `campos.password` dice «La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número», «La contraseña no puede tener espacios» o «La contraseña no puede pasar de 72 caracteres») · 409 `CONFLICTO` «El correo o el username ya están registrados».
 
 #### ⭐ `POST /api/auth/login` — 🌐 Público — RF-02, RN-17
 - **Envía:** `{ "correo", "password" }`.
@@ -445,7 +445,7 @@ Formato de cada ruta: **qué se envía** → **qué se recibe** → **errores po
 - **Errores:** 401 `NO_AUTENTICADO`.
 
 #### `GET /api/users/:username` — 🌐 Público — RF-03
-- **Recibe (200):** `data: Perfil público (4.2)`. Sus artículos se piden con `GET /api/posts?autor=:username`.
+- **Recibe (200):** `data: Perfil público (4.2)`. Sus artículos se piden con `GET /api/posts?blog=<blog.slug del perfil>` (cada usuario tiene un solo blog, RN-02). Si `blog` es `null`, no tiene artículos. *(v1.1: antes era `?autor=:username`, pero `autor` ahora busca de forma parcial y mezclaría a otros autores.)*
 - **Errores:** 404 `NO_ENCONTRADO` (no existe o está desactivado).
 
 #### `PUT /api/users/me` — 🔑 Autenticado — RF-03
@@ -502,10 +502,10 @@ Formato de cada ruta: **qué se envía** → **qué se recibe** → **errores po
 
   | Parámetro | Ejemplo | Qué hace |
   |---|---|---|
-  | `buscar` | `?buscar=node` | Busca en el **título**, sin importar mayúsculas |
+  | `buscar` | `?buscar=node` | Busca en el **título o en el autor** (nombre o username), sin importar mayúsculas **ni tildes** (`programacion` encuentra «Programación») |
   | `categoria` | `?categoria=programacion` | Filtra por **slug** de categoría |
   | `etiqueta` | `?etiqueta=javascript` | Filtra por etiqueta |
-  | `autor` | `?autor=ana_lopez` | Filtra por **username** del autor |
+  | `autor` | `?autor=ana` | Filtra por **nombre o username** del autor, **parcial**, sin importar mayúsculas ni tildes, con o sin `@` (`ana` → todas las Anas; `@ana_lopez` → esa cuenta) |
   | `blog` | `?blog=codigo-con-ana` | Filtra por **slug** del blog |
   | `pagina` | `?pagina=2` | Por defecto 1 |
   | `limite` | `?limite=9` | Por defecto **9**, máximo **30** |
@@ -579,6 +579,7 @@ Formato de cada ruta: **qué se envía** → **qué se recibe** → **errores po
 
 #### `GET /api/admin/comments` — 🛡️ Admin
 - Igual que `/api/me/comments`, pero de **todos** los artículos.
+- **Filtros extra (v1.1, opcionales y combinables, sin importar mayúsculas ni tildes):** `buscar` (texto del comentario) · `autor` (nombre o username de quien comentó, parcial, con o sin `@`) · `publicacion` (título del artículo, parcial). Sin coincidencias → lista vacía, no error.
 
 ### 7.6 Reacciones
 
@@ -603,8 +604,10 @@ Formato de cada ruta: **qué se envía** → **qué se recibe** → **errores po
 
 Todas las rutas de esta sección: sin token → 401; con token de autor → 403.
 
+**Filtros (v1.1):** todos opcionales y combinables. Los de texto buscan de forma parcial, sin importar mayúsculas ni tildes. Un filtro con un valor no permitido (por ejemplo `?activo=quizas`) → 400 `VALIDACION` con `campos` (como ya pasaba con `estado`). La paginación funciona igual con o sin filtros.
+
 #### `GET /api/admin/users` — RF-17
-- **Parámetros:** `buscar` (nombre o correo) · `pagina` · `limite` (por defecto 20, máximo 50).
+- **Parámetros:** `buscar` (nombre, **username** o correo) · `rol` (`autor` | `admin`) · `activo` (`true` | `false`) · `pagina` · `limite` (por defecto 20, máximo 50).
 - **Recibe (200):** `data: [Usuario (4.1)]` + `paginacion`, ordenados por fecha de registro.
 
 #### `PATCH /api/admin/users/:id` — RN-16, RN-17
@@ -614,7 +617,7 @@ Todas las rutas de esta sección: sin token → 401; con token de autor → 403.
 - **Errores:** 400 «No puedes modificar tu propia cuenta» · 404.
 
 #### `GET /api/admin/blogs`
-- **Parámetros:** `pagina` · `limite` (por defecto 20, máximo 50).
+- **Parámetros:** `buscar` (nombre o slug del blog, o nombre/username del dueño) · `activo` (`true` | `false`) · `pagina` · `limite` (por defecto 20, máximo 50).
 - **Recibe (200):** `data: [Blog (4.4)]` + `paginacion`.
 
 #### `PATCH /api/admin/blogs/:id/status`
@@ -622,7 +625,7 @@ Todas las rutas de esta sección: sin token → 401; con token de autor → 403.
 - **Recibe (200):** `data: Blog (4.4)`.
 
 #### `GET /api/admin/posts` — RF-17
-- **Parámetros:** `estado` (opcional) · `pagina` · `limite` (por defecto 20, máximo 50).
+- **Parámetros:** `estado` (opcional) · `buscar` (título) · `autor` (nombre o username, parcial, con o sin `@`) · `categoria` (slug) · `oculto` (`true` | `false` → `ocultoPorAdmin`) · `pagina` · `limite` (por defecto 20, máximo 50). Si el autor o la categoría no existen → lista vacía, no error.
 - **Recibe (200):** `data: [Publicación de listado (4.6) + "ocultoPorAdmin"]` + `paginacion`, de todos los autores y estados.
 
 #### `PATCH /api/admin/posts/:id/status` — RN-18
@@ -682,14 +685,14 @@ Content-Type: application/json
 }
 ```
 
-**Respuesta con error — 400** (contraseña corta)
+**Respuesta con error — 400** (contraseña débil, por ejemplo `clave1234`)
 ```json
 {
   "ok": false,
   "error": {
     "codigo": "VALIDACION",
     "mensaje": "Revisa los datos del formulario",
-    "campos": { "password": "La contraseña debe tener al menos 8 caracteres" }
+    "campos": { "password": "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número" }
   }
 }
 ```
@@ -964,6 +967,7 @@ Content-Type: application/json
 
 **I4 (mocks)**
 - Los archivos JSON de `frontend/mocks` copian **exactamente** las respuestas de este contrato, incluidos `ok`, `mensaje`, `data` y `paginacion`.
+- *(v1.1: `frontend/mocks` se borró. El frontend ya habla solo con el backend real, a través de `frontend/js/api.js`.)*
 
 ---
 
@@ -980,6 +984,7 @@ Content-Type: application/json
 | Versión | Fecha | Quién | Cambio |
 |---|---|---|---|
 | 1.0 | 23 nov 2026 | I3 | Primera versión |
+| 1.1 | 8 dic 2026 | I4 | `GET /posts`: `buscar` también busca en el autor y no distingue tildes; `autor` busca por nombre o username de forma parcial (con o sin `@`). El perfil público pide sus artículos con `?blog=`. Filtros nuevos en `/admin/users` (`buscar` con username, `rol`, `activo`), `/admin/blogs` (`buscar`, `activo`), `/admin/posts` (`buscar`, `autor`, `categoria`, `oculto`) y `/admin/comments` (`buscar`, `autor`, `publicacion`). Contraseña segura en el registro (8 a 72, mayúscula, minúscula y número, sin espacios); en el login, más de 72 → 401. Se borran los mocks (`frontend/mocks`): el frontend es una sola página que usa el backend real |
 
 ---
 
