@@ -1,5 +1,9 @@
-// Panel del autor (I2) · Comentarios en mis artículos · RN-15 · #/panel/comentarios?estado=&pagina=
-// el autor del artículo solo OCULTA o MUESTRA (borrar lo hace quien escribió el comentario)
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Panel del autor · Comentarios (#/panel/comentarios): comentarios de mis
+ * artículos por estado; el autor solo los oculta o muestra.
+ */
 
 const comentariosPanelSinBlog = document.getElementById("comentariosPanelSinBlog");
 const comentariosPanelContenido = document.getElementById("comentariosPanelContenido");
@@ -8,7 +12,7 @@ const comentariosPanelTabla = document.getElementById("comentariosPanelTabla");
 const comentariosPanelInfo = document.getElementById("comentariosPanelInfo");
 const comentariosPanelPaginacion = document.getElementById("comentariosPanelPaginacion");
 
-let comentariosPanelEstado = "";   // "" | visible | oculto
+let comentariosPanelEstado = "";
 
 async function cargarPanelComentarios(argumento, parametros) {
     await cargarBlogDelPanel();
@@ -40,7 +44,6 @@ async function cargarPanelComentarios(argumento, parametros) {
     cargarListaComentariosPanel(pagina);
 }
 
-// «Todos / Visibles / Ocultos»: el total de cada filtro (CONTRATO.md §7.5), un await por consulta
 async function cargarContadoresComentariosPanel() {
     try {
         const todos = await obtenerMisComentariosBackend({ limite: 1 });
@@ -50,7 +53,6 @@ async function cargarContadoresComentariosPanel() {
         document.getElementById("comentariosPanelTotalVisible").textContent = `(${visibles.paginacion.total})`;
         document.getElementById("comentariosPanelTotalOculto").textContent = `(${ocultos.paginacion.total})`;
     } catch (error) {
-        //sin contadores la lista sigue funcionando
     }
 }
 
@@ -135,7 +137,6 @@ function irAPaginaComentariosPanel(pagina, reemplazar) {
     }
 }
 
-// PATCH /comments/:id/status (RN-15)
 async function moderarComentarioPanel(id, estado) {
     try {
         const respuesta = await moderarComentarioBackend(id, estado);

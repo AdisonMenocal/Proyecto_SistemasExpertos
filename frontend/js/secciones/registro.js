@@ -1,6 +1,9 @@
-// Sección Crear cuenta (I2) · RF-01, RN-01 · #/registro
-// M9: contraseña de 8 a 72, con mayúscula, minúscula y número, sin espacios (la misma regla del backend,
-// CONTRATO.md §5), lista de requisitos que se marca en vivo y «Confirmar contraseña» igual
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Sección Crear cuenta (#/registro): validación en vivo de los campos y
+ * de la contraseña, y registro en la API.
+ */
 
 const formRegistro = document.getElementById("formRegistro");
 const registroNombre = document.getElementById("registro-nombre");
@@ -12,9 +15,8 @@ const registroRequisitos = document.getElementById("registroRequisitos");
 const registroMensaje = document.getElementById("registroMensaje");
 const registroBoton = document.getElementById("registroBoton");
 
-const PATRON_USERNAME = /^[a-z0-9_]{3,20}$/;   // modelo User (CONTRATO.md §5)
+const PATRON_USERNAME = /^[a-z0-9_]{3,20}$/;
 
-// cada requisito: data-requisito del <li> → cómo se revisa
 const REQUISITOS_PASSWORD = {
     largo: function (password) { return password.length >= 8 && password.length <= 72; },
     mayuscula: function (password) { return /[A-ZÁÉÍÓÚÜÑ]/.test(password); },
@@ -33,7 +35,6 @@ function cargarRegistro() {
     revisarRequisitosPassword();
 }
 
-// marca en vivo cada requisito que la contraseña ya cumple
 function revisarRequisitosPassword() {
     const password = registroPassword.value;
     let cumpleTodos = true;
@@ -58,7 +59,6 @@ function alEscribirPasswordRegistro() {
     revisarRequisitosPassword();
 }
 
-// errores del formulario antes de llamar al backend → { campo: mensaje }
 function validarRegistro(datos, confirmacion) {
     const campos = {};
     if (datos.nombre.length < 2 || datos.nombre.length > 60) {
@@ -84,7 +84,6 @@ async function crearCuenta(evento) {
     limpiarErroresDeCampos(formRegistro);
     registroMensaje.innerHTML = "";
 
-    //lista blanca: solo los 4 campos del contrato (§7.1)
     const datos = {
         nombre: registroNombre.value.trim(),
         username: registroUsername.value.trim().toLowerCase(),
@@ -107,14 +106,12 @@ async function crearCuenta(evento) {
         reiniciarAvisoDeSesion();
         pintarNavbar();
 
-        //la cuenta ya tiene sesión: el siguiente paso es crear su blog (RN-02)
         location.replace("#/panel/mi-blog");
         mostrarMensaje("¡Cuenta creada!", "Ya iniciaste sesión. Ahora crea tu blog para empezar a escribir.", "exito");
     } catch (error) {
         if (error.status === 400 && error.campos) {
             mostrarErroresDeCampos("registro", error.campos);
         } else {
-            //409 «El correo o el username ya están registrados» o sin conexión
             registroMensaje.innerHTML = `<div class="alerta alerta--error" role="alert"><p class="alerta__mensaje">${escaparHTML(error.message)}</p></div>`;
         }
         registroBoton.disabled = false;

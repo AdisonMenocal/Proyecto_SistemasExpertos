@@ -1,5 +1,9 @@
-// Panel del autor (I2) · Mi blog · RF-04, RF-20 · RN-02, RN-03 · #/panel/mi-blog
-// sin blog → «Crear mi blog» (POST /blogs) · con blog → «Guardar cambios» (PUT /blogs/:id)
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Panel del autor · Mi blog (#/panel/mi-blog): crear el blog o editar
+ * nombre, descripción, slug e imagen.
+ */
 
 const miBlogTitulo = document.getElementById("miBlogTitulo");
 const miBlogVer = document.getElementById("miBlogVer");
@@ -17,9 +21,8 @@ const miBlogPreviaDescripcion = document.getElementById("miBlogPreviaDescripcion
 
 const PATRON_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-let miBlogSlugEditado = false;   // si la persona escribió el slug a mano, ya no se calcula del nombre
+let miBlogSlugEditado = false;
 
-// "Código con Ana" → "codigo-con-ana" (igual que el backend)
 function slugDesdeTexto(texto) {
     return quitarTildes(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
@@ -108,7 +111,6 @@ async function guardarMiBlog(evento) {
     evento.preventDefault();
     limpiarErroresDeCampos(formMiBlog);
 
-    //lista blanca: los 4 campos del contrato (§7.2); el dueño sale de la sesión
     const datos = {
         nombre: miBlogNombre.value.trim(),
         descripcion: miBlogDescripcion.value.trim(),
@@ -133,14 +135,12 @@ async function guardarMiBlog(evento) {
             await crearBlogBackend(datos);
             mostrarMensaje("¡Tu blog está listo!", "Ya puedes escribir tu primera publicación desde «Nuevo artículo».", "exito");
         }
-        //vuelve a pedir el blog: actualiza el menú (ya aparecen las opciones que necesitan blog)
         await cargarPanelMiBlog();
     } catch (error) {
         if (error.campos) {
             mostrarErroresDeCampos("miBlog", error.campos);
         }
         if (error.status !== 401) {
-            //409 «Esa dirección ya está en uso» o «Ya tienes un blog»
             mostrarMensaje("No se pudo guardar el blog", error.message, "error");
         }
         miBlogBoton.textContent = textoBoton;

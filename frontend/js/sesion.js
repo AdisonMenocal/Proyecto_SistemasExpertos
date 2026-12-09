@@ -1,11 +1,15 @@
-// Sesión del usuario guardada en el navegador (token + datos del usuario)
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Sesión en el navegador: guardar y leer token y usuario, saber si hay
+ * sesión o si es admin, y cerrar sesión.
+ */
 
 function guardarSesion(token, usuario) {
     localStorage.setItem(CLAVE_TOKEN, token);
     localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
 }
 
-// M10: después de editar el perfil se actualizan los datos sin tocar el token
 function actualizarUsuarioGuardado(usuario) {
     localStorage.setItem(CLAVE_USUARIO, JSON.stringify(usuario));
 }
@@ -14,7 +18,6 @@ function obtenerToken() {
     return localStorage.getItem(CLAVE_TOKEN);
 }
 
-// el usuario conectado (Usuario 4.1 del contrato) o null
 function obtenerUsuario() {
     const texto = localStorage.getItem(CLAVE_USUARIO);
     if (!texto) {

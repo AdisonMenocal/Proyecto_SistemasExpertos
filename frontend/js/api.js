@@ -1,7 +1,11 @@
-// Llamadas al backend (CONTRATO.md §6): una función xxxBackend() por ruta, como en el examen 2.
-// Toda petición pasa por peticionBackend(); ninguna sección llama a fetch por su cuenta.
+/*
+ * Integrantes: I1 · Otoniel Francisco Calero Osejo (cliente común y rutas públicas)
+ *              I2 · Luis Ariel Gonzales Lizardo (llamadas del panel del autor y del administrador)
+ *
+ * Cliente API único: peticionBackend() con fetch + async/await y una
+ * función por cada ruta del contrato (auth, blogs, posts, comentarios, admin).
+ */
 
-// petición genérica: devuelve { ok, mensaje, data, paginacion } o lanza un Error con status, codigo y campos
 async function peticionBackend(ruta, metodo, cuerpo) {
     const opciones = { method: metodo || "GET", headers: {} };
     const token = obtenerToken();
@@ -37,7 +41,6 @@ async function peticionBackend(ruta, metodo, cuerpo) {
             campos = datos.error.campos;
         }
 
-        //401 con token guardado = la sesión venció o la cuenta se desactivó
         if (respuesta.status === 401 && token) {
             sesionVencida();
         }
@@ -52,9 +55,6 @@ async function peticionBackend(ruta, metodo, cuerpo) {
     return datos;
 }
 
-// ================== AUTENTICACIÓN Y PERFIL ==================
-
-// POST /auth/register · { nombre, username, correo, password }
 async function registrarUsuarioBackend(usuario) {
     try {
         return await peticionBackend("/auth/register", "POST", usuario);
@@ -64,7 +64,6 @@ async function registrarUsuarioBackend(usuario) {
     }
 }
 
-// POST /auth/login · { correo, password }
 async function iniciarSesionBackend(credenciales) {
     try {
         return await peticionBackend("/auth/login", "POST", credenciales);
@@ -74,7 +73,6 @@ async function iniciarSesionBackend(credenciales) {
     }
 }
 
-// GET /auth/me
 async function obtenerUsuarioActualBackend() {
     try {
         return await peticionBackend("/auth/me", "GET");
@@ -84,7 +82,6 @@ async function obtenerUsuarioActualBackend() {
     }
 }
 
-// GET /users/:username
 async function obtenerPerfilBackend(username) {
     try {
         return await peticionBackend(`/users/${encodeURIComponent(username)}`, "GET");
@@ -94,7 +91,6 @@ async function obtenerPerfilBackend(username) {
     }
 }
 
-// PUT /users/me · { nombre, biografia, avatar }
 async function actualizarMiPerfilBackend(perfil) {
     try {
         return await peticionBackend("/users/me", "PUT", perfil);
@@ -104,9 +100,6 @@ async function actualizarMiPerfilBackend(perfil) {
     }
 }
 
-// ================== BLOGS ==================
-
-// POST /blogs · { nombre, descripcion, imagen, slug }
 async function crearBlogBackend(blog) {
     try {
         return await peticionBackend("/blogs", "POST", blog);
@@ -116,7 +109,6 @@ async function crearBlogBackend(blog) {
     }
 }
 
-// GET /me/blog (data: null si todavía no tiene)
 async function obtenerMiBlogBackend() {
     try {
         return await peticionBackend("/me/blog", "GET");
@@ -126,7 +118,6 @@ async function obtenerMiBlogBackend() {
     }
 }
 
-// PUT /blogs/:id
 async function editarBlogBackend(id, blog) {
     try {
         return await peticionBackend(`/blogs/${encodeURIComponent(id)}`, "PUT", blog);
@@ -136,7 +127,6 @@ async function editarBlogBackend(id, blog) {
     }
 }
 
-// GET /blogs/:slug
 async function obtenerBlogBackend(slug) {
     try {
         return await peticionBackend(`/blogs/${encodeURIComponent(slug)}`, "GET");
@@ -146,9 +136,6 @@ async function obtenerBlogBackend(slug) {
     }
 }
 
-// ================== CATEGORÍAS ==================
-
-// GET /categories (solo activas)
 async function obtenerCategoriasBackend() {
     try {
         return await peticionBackend("/categories", "GET");
@@ -158,7 +145,6 @@ async function obtenerCategoriasBackend() {
     }
 }
 
-// GET /admin/categories (todas, con totalPublicaciones)
 async function obtenerCategoriasAdminBackend() {
     try {
         return await peticionBackend("/admin/categories", "GET");
@@ -168,7 +154,6 @@ async function obtenerCategoriasAdminBackend() {
     }
 }
 
-// POST /admin/categories · { nombre, descripcion }
 async function crearCategoriaBackend(categoria) {
     try {
         return await peticionBackend("/admin/categories", "POST", categoria);
@@ -178,7 +163,6 @@ async function crearCategoriaBackend(categoria) {
     }
 }
 
-// PUT /admin/categories/:id · { nombre, descripcion, activo }
 async function editarCategoriaBackend(id, categoria) {
     try {
         return await peticionBackend(`/admin/categories/${encodeURIComponent(id)}`, "PUT", categoria);
@@ -188,7 +172,6 @@ async function editarCategoriaBackend(id, categoria) {
     }
 }
 
-// DELETE /admin/categories/:id (desactiva, no borra)
 async function desactivarCategoriaBackend(id) {
     try {
         return await peticionBackend(`/admin/categories/${encodeURIComponent(id)}`, "DELETE");
@@ -198,9 +181,6 @@ async function desactivarCategoriaBackend(id) {
     }
 }
 
-// ================== PUBLICACIONES ==================
-
-// GET /posts · filtros: { buscar, categoria, etiqueta, autor, blog, pagina, limite }
 async function obtenerPublicacionesBackend(filtros) {
     try {
         return await peticionBackend(`/posts${armarConsulta(filtros)}`, "GET");
@@ -210,7 +190,6 @@ async function obtenerPublicacionesBackend(filtros) {
     }
 }
 
-// GET /posts/:slug
 async function obtenerPublicacionBackend(slug) {
     try {
         return await peticionBackend(`/posts/${encodeURIComponent(slug)}`, "GET");
@@ -220,7 +199,6 @@ async function obtenerPublicacionBackend(slug) {
     }
 }
 
-// POST /posts · { titulo, resumen, contenido, portada, categoria, etiquetas } → borrador
 async function crearPublicacionBackend(publicacion) {
     try {
         return await peticionBackend("/posts", "POST", publicacion);
@@ -230,7 +208,6 @@ async function crearPublicacionBackend(publicacion) {
     }
 }
 
-// PUT /posts/:id (edición parcial)
 async function editarPublicacionBackend(id, publicacion) {
     try {
         return await peticionBackend(`/posts/${encodeURIComponent(id)}`, "PUT", publicacion);
@@ -240,7 +217,6 @@ async function editarPublicacionBackend(id, publicacion) {
     }
 }
 
-// PATCH /posts/:id/publish · publicar: true (publicar) o false (despublicar)
 async function cambiarPublicacionBackend(id, publicar) {
     try {
         return await peticionBackend(`/posts/${encodeURIComponent(id)}/publish`, "PATCH", { publicar: publicar });
@@ -250,7 +226,6 @@ async function cambiarPublicacionBackend(id, publicar) {
     }
 }
 
-// DELETE /posts/:id (archiva, RN-11)
 async function archivarPublicacionBackend(id) {
     try {
         return await peticionBackend(`/posts/${encodeURIComponent(id)}`, "DELETE");
@@ -260,7 +235,6 @@ async function archivarPublicacionBackend(id) {
     }
 }
 
-// GET /me/posts · filtros: { estado, pagina, limite }
 async function obtenerMisPublicacionesBackend(filtros) {
     try {
         return await peticionBackend(`/me/posts${armarConsulta(filtros)}`, "GET");
@@ -270,7 +244,6 @@ async function obtenerMisPublicacionesBackend(filtros) {
     }
 }
 
-// GET /me/posts/:id (completa, para el editor)
 async function obtenerMiPublicacionBackend(id) {
     try {
         return await peticionBackend(`/me/posts/${encodeURIComponent(id)}`, "GET");
@@ -280,9 +253,6 @@ async function obtenerMiPublicacionBackend(id) {
     }
 }
 
-// ================== COMENTARIOS ==================
-
-// GET /posts/:id/comments · filtros: { pagina, limite }
 async function obtenerComentariosBackend(idPublicacion, filtros) {
     try {
         return await peticionBackend(`/posts/${encodeURIComponent(idPublicacion)}/comments${armarConsulta(filtros)}`, "GET");
@@ -292,7 +262,6 @@ async function obtenerComentariosBackend(idPublicacion, filtros) {
     }
 }
 
-// POST /posts/:id/comments · { texto }
 async function crearComentarioBackend(idPublicacion, texto) {
     try {
         return await peticionBackend(`/posts/${encodeURIComponent(idPublicacion)}/comments`, "POST", { texto: texto });
@@ -302,7 +271,6 @@ async function crearComentarioBackend(idPublicacion, texto) {
     }
 }
 
-// PATCH /comments/:id/status · estado: "visible" | "oculto"
 async function moderarComentarioBackend(id, estado) {
     try {
         return await peticionBackend(`/comments/${encodeURIComponent(id)}/status`, "PATCH", { estado: estado });
@@ -312,7 +280,6 @@ async function moderarComentarioBackend(id, estado) {
     }
 }
 
-// DELETE /comments/:id (solo quien lo escribió)
 async function eliminarComentarioBackend(id) {
     try {
         return await peticionBackend(`/comments/${encodeURIComponent(id)}`, "DELETE");
@@ -322,7 +289,6 @@ async function eliminarComentarioBackend(id) {
     }
 }
 
-// GET /me/comments · filtros: { estado, pagina, limite }
 async function obtenerMisComentariosBackend(filtros) {
     try {
         return await peticionBackend(`/me/comments${armarConsulta(filtros)}`, "GET");
@@ -332,9 +298,6 @@ async function obtenerMisComentariosBackend(filtros) {
     }
 }
 
-// ================== REACCIONES ==================
-
-// GET /posts/:id/reactions (con sesión dice si YO ya di «me gusta»)
 async function obtenerReaccionesBackend(idPublicacion) {
     try {
         return await peticionBackend(`/posts/${encodeURIComponent(idPublicacion)}/reactions`, "GET");
@@ -344,7 +307,6 @@ async function obtenerReaccionesBackend(idPublicacion) {
     }
 }
 
-// POST /posts/:id/reactions (alterna el «me gusta»)
 async function alternarMeGustaBackend(idPublicacion) {
     try {
         return await peticionBackend(`/posts/${encodeURIComponent(idPublicacion)}/reactions`, "POST");
@@ -354,9 +316,6 @@ async function alternarMeGustaBackend(idPublicacion) {
     }
 }
 
-// ================== ESTADÍSTICAS ==================
-
-// GET /me/stats
 async function obtenerMisEstadisticasBackend() {
     try {
         return await peticionBackend("/me/stats", "GET");
@@ -366,7 +325,6 @@ async function obtenerMisEstadisticasBackend() {
     }
 }
 
-// GET /admin/stats
 async function obtenerEstadisticasAdminBackend() {
     try {
         return await peticionBackend("/admin/stats", "GET");
@@ -376,9 +334,6 @@ async function obtenerEstadisticasAdminBackend() {
     }
 }
 
-// ================== ADMINISTRACIÓN ==================
-
-// GET /admin/users · filtros: { buscar, rol, activo, pagina, limite }
 async function obtenerUsuariosAdminBackend(filtros) {
     try {
         return await peticionBackend(`/admin/users${armarConsulta(filtros)}`, "GET");
@@ -388,7 +343,6 @@ async function obtenerUsuariosAdminBackend(filtros) {
     }
 }
 
-// PATCH /admin/users/:id · { activo } y/o { rol }
 async function actualizarUsuarioAdminBackend(id, cambios) {
     try {
         return await peticionBackend(`/admin/users/${encodeURIComponent(id)}`, "PATCH", cambios);
@@ -398,7 +352,6 @@ async function actualizarUsuarioAdminBackend(id, cambios) {
     }
 }
 
-// GET /admin/blogs · filtros: { buscar, activo, pagina, limite }
 async function obtenerBlogsAdminBackend(filtros) {
     try {
         return await peticionBackend(`/admin/blogs${armarConsulta(filtros)}`, "GET");
@@ -408,7 +361,6 @@ async function obtenerBlogsAdminBackend(filtros) {
     }
 }
 
-// PATCH /admin/blogs/:id/status · { activo }
 async function cambiarEstadoBlogAdminBackend(id, activo) {
     try {
         return await peticionBackend(`/admin/blogs/${encodeURIComponent(id)}/status`, "PATCH", { activo: activo });
@@ -418,7 +370,6 @@ async function cambiarEstadoBlogAdminBackend(id, activo) {
     }
 }
 
-// GET /admin/posts · filtros: { estado, buscar, autor, categoria, oculto, pagina, limite }
 async function obtenerPublicacionesAdminBackend(filtros) {
     try {
         return await peticionBackend(`/admin/posts${armarConsulta(filtros)}`, "GET");
@@ -428,7 +379,6 @@ async function obtenerPublicacionesAdminBackend(filtros) {
     }
 }
 
-// PATCH /admin/posts/:id/status · { ocultoPorAdmin }
 async function moderarPublicacionAdminBackend(id, ocultoPorAdmin) {
     try {
         return await peticionBackend(`/admin/posts/${encodeURIComponent(id)}/status`, "PATCH", { ocultoPorAdmin: ocultoPorAdmin });
@@ -438,7 +388,6 @@ async function moderarPublicacionAdminBackend(id, ocultoPorAdmin) {
     }
 }
 
-// GET /admin/comments · filtros: { estado, buscar, autor, publicacion, pagina, limite }
 async function obtenerComentariosAdminBackend(filtros) {
     try {
         return await peticionBackend(`/admin/comments${armarConsulta(filtros)}`, "GET");

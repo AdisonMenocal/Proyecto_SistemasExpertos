@@ -1,14 +1,14 @@
-/* =========================================================
-   Login y registro (I2): panel de marca + formulario
-   (sale de assets/css/register.css, con las variables del Design System)
-   ========================================================= */
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Estilos de iniciar sesión y crear cuenta: panel de marca y formulario.
+ */
 
 .auth {
     display: flex;
     min-height: 100vh;
 }
 
-/* ---------- Panel de marca (izquierda) ---------- */
 .auth__marca {
     width: 42%;
     min-height: 100vh;
@@ -47,7 +47,6 @@
 .auth__cita p { margin: 0 0 var(--space-8); font: var(--body-s); color: #f0f1f7; }
 .auth__cita footer { font: var(--caption); color: #a4a7b7; }
 
-/* ---------- Formulario (derecha) ---------- */
 .auth__panel {
     flex: 1;
     display: flex;
@@ -75,7 +74,6 @@
 .auth__formulario .alerta { margin: 0; }
 .auth__enlace { margin: 18px 0 0; font: var(--body-s); color: var(--neutral-muted); }
 
-/* caja de contraseña con el botón «Mostrar» adentro */
 .auth__password { position: relative; }
 .auth__password .campo__control { width: 100%; padding-right: 84px; }
 .auth__mostrar {
@@ -95,13 +93,11 @@
 }
 .auth__mostrar:hover { color: var(--brand-primary); }
 
-/* M9: requisitos de la contraseña que se marcan en vivo */
 .requisitos { display: flex; flex-direction: column; gap: 2px; margin: var(--space-4) 0 0; padding: 0; list-style: none; }
 .requisitos__item { display: flex; align-items: center; gap: 6px; font: var(--caption); color: var(--neutral-muted); }
 .requisitos__item .bi { font-size: 13px; line-height: 1; }
 .requisitos__item--cumple { color: var(--status-success); }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 768px) {
     .auth { flex-direction: column; }
     .auth__marca { width: 100%; min-height: auto; padding: 24px; }

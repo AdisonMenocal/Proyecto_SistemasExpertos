@@ -1,8 +1,9 @@
-// Prueba rápida de los modelos (tarjeta «I4 · Crear los modelos», paso 7).
-// Uso (dentro de backend):  npm run probar:modelos
-//
-// Trabaja en una base APARTE llamada "blogsexpertos_pruebas" (no toca los datos del equipo)
-// y la deja vacía al terminar.
+/*
+ * Integrante: I4 · Johnny Alexander Alvarenga Ortez
+ *
+ * Prueba rápida de los modelos (npm run probar:modelos) en la base aparte
+ * blogsexpertos_pruebas: validaciones, índices únicos y slugs; la vacía al final.
+ */
 
 require('dotenv').config();
 const mongoose = require('mongoose');
@@ -16,7 +17,6 @@ function resultado(ok, texto) {
   if (!ok) fallas += 1;
 }
 
-// La operación DEBE fallar con el tipo de error indicado
 async function debeFallar(texto, operacion, tipo) {
   try {
     await operacion();
@@ -39,11 +39,9 @@ async function main() {
   await mongoose.connect(process.env.MONGODB_URI, { dbName: 'blogsexpertos_pruebas', serverSelectionTimeoutMS: 10000 });
   console.log('Conectado a la base de pruebas "blogsexpertos_pruebas"\n');
 
-  // Los índices únicos tienen que existir ANTES de probar duplicados
   await vaciar();
   await Promise.all(MODELOS.map((Modelo) => Modelo.syncIndexes()));
 
-  // ---------- Usuarios
   const ana = await User.create({ nombre: 'Ana López', username: 'Ana_Lopez', correo: 'Ana@UNAH.hn', passwordHash: 'hash-falso' });
   resultado(ana.rol === 'autor' && ana.activo === true, 'Usuario nuevo: rol "autor" y activo true por defecto');
   resultado(ana.correo === 'ana@unah.hn' && ana.username === 'ana_lopez', 'Correo y username se guardan en minúsculas');
@@ -65,7 +63,6 @@ async function main() {
   resultado(json.id && !('_id' in json) && !('__v' in json) && !('passwordHash' in json),
     'JSON de respuesta: trae "id" y NO trae _id, __v ni passwordHash');
 
-  // ---------- Blogs
   const blog = await Blog.create({ autor: ana._id, nombre: 'Código con Ana', slug: 'codigo-con-ana' });
   await debeFallar('Segundo blog del mismo usuario es rechazado (RN-02)', () =>
     Blog.create({ autor: ana._id, nombre: 'Otro blog', slug: 'otro-blog' }), 'duplicado');
@@ -75,13 +72,11 @@ async function main() {
   await debeFallar('Imagen que no es URL es rechazada', () =>
     Blog.create({ autor: luis._id, nombre: 'Datos sin miedo', slug: 'datos-sin-miedo', imagen: 'foto.jpg' }), 'validacion');
 
-  // ---------- Categorías
   const cat = await Category.create({ nombre: 'Tecnología' });
   resultado(cat.slug === 'tecnologia', 'Slug de categoría se genera solo: «Tecnología» → "tecnologia"');
   await debeFallar('Categoría «tecnologia» (sin tilde) choca con «Tecnología» (RN-12)', () =>
     Category.create({ nombre: 'tecnologia' }), 'duplicado');
 
-  // ---------- Publicaciones
   const post = await Post.create({
     blog: blog._id, autor: ana._id, titulo: 'Mi primer artículo', slug: 'mi-primer-articulo',
     categoria: cat._id, etiquetas: ['Express', 'Node JS', 'express', '  '],
@@ -99,13 +94,11 @@ async function main() {
   await debeFallar('Más de 8 etiquetas es rechazado', () =>
     Post.create({ blog: blog._id, autor: ana._id, titulo: 'Muchas etiquetas', slug: 'muchas', etiquetas: 'a b c d e f g h i'.split(' ') }), 'validacion');
 
-  // ---------- Comentarios
   const comentario = await Comment.create({ publicacion: post._id, autor: luis._id, texto: '  ¡Muy bueno!  ' });
   resultado(comentario.estado === 'visible' && comentario.texto === '¡Muy bueno!', 'Comentario: estado "visible" por defecto y espacios recortados');
   await debeFallar('Comentario de más de 1000 caracteres es rechazado', () =>
     Comment.create({ publicacion: post._id, autor: luis._id, texto: 'x'.repeat(1001) }), 'validacion');
 
-  // ---------- Reacciones
   await Reaction.create({ publicacion: post._id, usuario: luis._id });
   await debeFallar('«Me gusta» repetido del mismo usuario es rechazado (RN-13)', () =>
     Reaction.create({ publicacion: post._id, usuario: luis._id }), 'duplicado');

@@ -1,5 +1,9 @@
-// Sección Explorar (I1): búsqueda, filtros y paginación · #/explorar?buscar=&categoria=&etiqueta=&autor=&pagina=
-// Los filtros viven en la dirección: se pueden compartir, F5 no los borra y «atrás» vuelve al filtro anterior.
+/*
+ * Integrante: I1 · Otoniel Francisco Calero Osejo
+ *
+ * Sección Explorar (#/explorar): búsqueda, filtros por categoría, etiqueta
+ * y autor, y paginación guardados en la dirección.
+ */
 
 const explorarBuscar = document.getElementById("explorarBuscar");
 const explorarCategoria = document.getElementById("explorarCategoria");
@@ -13,15 +17,14 @@ const explorarLista = document.getElementById("explorarLista");
 const explorarPaginacion = document.getElementById("explorarPaginacion");
 
 const EXPLORAR_CAMPOS = ["buscar", "categoria", "etiqueta", "autor"];
-const EXPLORAR_ESPERA_AL_ESCRIBIR = 400;   // ms: espera a que termines de escribir
+const EXPLORAR_ESPERA_AL_ESCRIBIR = 400;
 
-let explorarNombresCategorias = {};   // slug → nombre (para el chip)
+let explorarNombresCategorias = {};
 let explorarCategoriasCargadas = false;
-let explorarPeticionActual = 0;       // ignora respuestas viejas si cambias rápido de filtro
+let explorarPeticionActual = 0;
 let explorarTemporizador = null;
-let explorarSubirAlCargar = false;    // después de cambiar de página, sube a los resultados
+let explorarSubirAlCargar = false;
 
-// filtros que trae la dirección
 function leerFiltrosExplorar(parametros) {
     const filtros = {};
     for (const campo of EXPLORAR_CAMPOS) {
@@ -46,7 +49,6 @@ function hayFiltrosExplorar(filtros) {
     return false;
 }
 
-// #/explorar?... con los filtros que traen algo (la página 1 no se escribe)
 function direccionExplorar(filtros) {
     let pagina = "";
     if (filtros.pagina > 1) {
@@ -55,11 +57,9 @@ function direccionExplorar(filtros) {
     return `#/explorar${armarConsulta({ buscar: filtros.buscar, categoria: filtros.categoria, etiqueta: filtros.etiqueta, autor: filtros.autor, pagina: pagina })}`;
 }
 
-// la llama navegar() cada vez que cambia la dirección
 function cargarExplorar(argumento, parametros) {
     const filtros = leerFiltrosExplorar(parametros);
 
-    //pone en los campos lo de la dirección (menos el que estás escribiendo)
     const controles = { buscar: explorarBuscar, categoria: explorarCategoria, etiqueta: explorarEtiqueta, autor: explorarAutor };
     for (const campo of EXPLORAR_CAMPOS) {
         if (document.activeElement !== controles[campo]) {
@@ -71,7 +71,6 @@ function cargarExplorar(argumento, parametros) {
     }
     buscadorNavbar.value = filtros.buscar;
 
-    //al entrar a Explorar se piden las categorías; al cambiar solo un filtro, no
     if (!explorarCategoriasCargadas || !soloCambiaronLosFiltros()) {
         cargarExplorarCategorias();
     }
@@ -82,7 +81,6 @@ async function cargarExplorarResultados(filtros) {
     explorarPeticionActual++;
     const numero = explorarPeticionActual;
 
-    //1. carga
     explorarLista.innerHTML = estadoCargando("Buscando publicaciones…");
     explorarPaginacion.innerHTML = "";
     explorarContador.textContent = "";
@@ -90,7 +88,6 @@ async function cargarExplorarResultados(filtros) {
     explorarLimpiar.disabled = !hayFiltrosExplorar(filtros);
 
     try {
-        //2. pedir datos
         const respuesta = await obtenerPublicacionesBackend({
             buscar: filtros.buscar,
             categoria: filtros.categoria,
@@ -99,14 +96,12 @@ async function cargarExplorarResultados(filtros) {
             pagina: filtros.pagina,
             limite: LIMITE_POR_PAGINA
         });
-        //llegó tarde: ya se pidió otra cosa
         if (numero !== explorarPeticionActual) {
             return;
         }
         const publicaciones = respuesta.data;
         const paginacion = respuesta.paginacion;
 
-        //?pagina=9 que ya no existe → la última
         if (publicaciones.length === 0 && paginacion.total > 0 && filtros.pagina > paginacion.totalPaginas) {
             filtros.pagina = paginacion.totalPaginas;
             location.replace(direccionExplorar(filtros));
@@ -122,7 +117,6 @@ async function cargarExplorarResultados(filtros) {
         }
         explorarContador.textContent = texto;
 
-        //3. vacío
         if (publicaciones.length === 0) {
             let accion;
             if (hayFiltrosExplorar(filtros)) {
@@ -132,7 +126,6 @@ async function cargarExplorarResultados(filtros) {
             return;
         }
 
-        //4. pintar
         let tarjetas = "";
         for (const publicacion of publicaciones) {
             tarjetas += `<div class="col-12 col-md-6 col-lg-4">${tarjetaPublicacion(publicacion)}</div>`;
@@ -148,12 +141,10 @@ async function cargarExplorarResultados(filtros) {
         if (numero !== explorarPeticionActual) {
             return;
         }
-        //5. error con «Reintentar»
         explorarLista.innerHTML = estadoError(error.message, "navegar()");
     }
 }
 
-// un chip por filtro activo; la × lo quita
 function pintarChipsExplorar(filtros) {
     const textos = {
         buscar: `«${filtros.buscar}»`,
@@ -176,7 +167,6 @@ function pintarChipsExplorar(filtros) {
     explorarChips.innerHTML = html;
 }
 
-// al cambiar un filtro se vuelve a la página 1 (la dirección nueva dispara navegar())
 function aplicarFiltrosExplorar() {
     clearTimeout(explorarTemporizador);
     location.hash = direccionExplorar({
@@ -188,13 +178,11 @@ function aplicarFiltrosExplorar() {
     });
 }
 
-// al escribir: espera a que termines antes de buscar
 function programarFiltrosExplorar() {
     clearTimeout(explorarTemporizador);
     explorarTemporizador = setTimeout(aplicarFiltrosExplorar, EXPLORAR_ESPERA_AL_ESCRIBIR);
 }
 
-// Enter en un campo: buscar ya
 function enviarFiltrosExplorar(evento) {
     evento.preventDefault();
     aplicarFiltrosExplorar();
@@ -222,7 +210,6 @@ function irAPaginaExplorar(pagina) {
     location.hash = direccionExplorar(filtros);
 }
 
-// si la dirección trae una categoría que no está en la lista, se agrega para no perder el filtro
 function asegurarOpcionCategoria(slug) {
     if (!slug) {
         return;
@@ -234,7 +221,7 @@ function asegurarOpcionCategoria(slug) {
     }
     const opcion = document.createElement("option");
     opcion.value = slug;
-    opcion.textContent = explorarNombresCategorias[slug] || slug;   // textContent: nunca se interpreta como HTML
+    opcion.textContent = explorarNombresCategorias[slug] || slug;
     explorarCategoria.append(opcion);
 }
 
@@ -252,12 +239,10 @@ async function cargarExplorarCategorias() {
         explorarCategoria.innerHTML = opciones;
         explorarCategoriasCargadas = true;
     } catch (error) {
-        //sin categorías se puede seguir buscando; el filtro de la dirección se conserva
         explorarCategoria.options[0].textContent = "Todas (no se pudo cargar la lista)";
     }
     asegurarOpcionCategoria(elegida);
     explorarCategoria.value = elegida;
     explorarCategoria.disabled = false;
-    //el chip pasa de «programacion» a «Programación»
     pintarChipsExplorar(leerFiltrosExplorar(leerRuta().parametros));
 }

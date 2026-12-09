@@ -1,6 +1,10 @@
-// Modales compartidos (M8): reemplazan alert() y confirm()
-//   mostrarMensaje('Publicación guardada', 'Tu borrador quedó guardado.', 'exito')
-//   confirmarAccion('¿Archivar esta publicación?', function () { archivarPublicacion(id); }, 'Archivar')
+/*
+ * Integrantes: I2 · Luis Ariel Gonzales Lizardo (confirmaciones del panel y la administración)
+ *              I1 · Otoniel Francisco Calero Osejo (estados de interfaz)
+ *
+ * Modales compartidos que reemplazan alert() y confirm(): mensajes de
+ * éxito/error y confirmación de acciones (archivar, desactivar...).
+ */
 
 const modalMensaje = document.getElementById("modalMensaje");
 const modalMensajeIcono = document.getElementById("modalMensajeIcono");
@@ -12,7 +16,6 @@ const modalConfirmarTitulo = document.getElementById("modalConfirmarTitulo");
 const modalConfirmarTexto = document.getElementById("modalConfirmarTexto");
 const modalConfirmarBoton = document.getElementById("modalConfirmarBoton");
 
-// lo que se hace si la persona acepta la confirmación
 let accionPorConfirmar = null;
 
 const ICONOS_MENSAJE = {
@@ -21,7 +24,6 @@ const ICONOS_MENSAJE = {
     info: "bi-info-circle-fill color-primary"
 };
 
-// tipo: 'exito' | 'error' | 'info'
 function mostrarMensaje(titulo, texto, tipo) {
     let icono = ICONOS_MENSAJE.info;
     if (ICONOS_MENSAJE[tipo]) {
@@ -33,13 +35,10 @@ function mostrarMensaje(titulo, texto, tipo) {
     bootstrap.Modal.getOrCreateInstance(modalMensaje).show();
 }
 
-// error de una acción: muestra el mensaje que mandó la API
 function mostrarError(titulo, error) {
     mostrarMensaje(titulo, error.message, "error");
 }
 
-// textoBoton (opcional): texto del botón que confirma, p. ej. 'Archivar'
-// peligro (opcional): true pinta el botón en rojo (archivar, desactivar)
 function confirmarAccion(texto, alAceptar, textoBoton, peligro) {
     accionPorConfirmar = alAceptar;
     modalConfirmarTitulo.textContent = "¿Estás seguro?";
@@ -53,12 +52,10 @@ function confirmarAccion(texto, alAceptar, textoBoton, peligro) {
     bootstrap.Modal.getOrCreateInstance(modalConfirmar).show();
 }
 
-// botón «Aceptar» del modal de confirmación (onclick en index.html)
 function aceptarConfirmacion() {
     const accion = accionPorConfirmar;
     accionPorConfirmar = null;
 
-    //la acción corre cuando el modal ya se cerró (así su mensaje no choca con este modal)
     modalConfirmar.addEventListener("hidden.bs.modal", function () {
         if (accion) {
             accion();
@@ -67,7 +64,6 @@ function aceptarConfirmacion() {
     bootstrap.Modal.getOrCreateInstance(modalConfirmar).hide();
 }
 
-// cerrar cualquier modal abierto (al cambiar de sección)
 function cerrarModales() {
     const abiertos = document.querySelectorAll(".modal.show");
     for (const modal of abiertos) {

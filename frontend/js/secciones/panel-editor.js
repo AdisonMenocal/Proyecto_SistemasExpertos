@@ -1,7 +1,9 @@
-// Panel del autor (I2) · Editor · RF-07, RF-09, RF-10 · RN-04, RN-05, RN-09, RN-12
-// #/panel/editor (nueva) · #/panel/editor/<id> (existente)
-// M6: mientras sea borrador (nueva o ya guardada) → «Guardar borrador» y «Publicar»
-//     publicada o archivada → solo «Actualizar publicación» (el estado no cambia)
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Panel del autor · Editor (#/panel/editor): crear y editar publicaciones,
+ * guardar borrador, publicar y actualizar.
+ */
 
 const editorSinBlog = document.getElementById("editorSinBlog");
 const formEditor = document.getElementById("formEditor");
@@ -29,11 +31,10 @@ const MAX_RESUMEN = 300;
 const MAX_CONTENIDO = 20000;
 const MAX_ETIQUETAS = 8;
 
-let editorPublicacion = null;        // null = publicación nueva; si no, la Publicación completa (4.7)
-let editorRecienCreada = "";         // id recién creado: al cambiar la dirección no se vuelve a pedir
+let editorPublicacion = null;
+let editorRecienCreada = "";
 
 async function cargarPanelEditor(id) {
-    //recién creada: la dirección cambió a #/panel/editor/<id> pero los datos ya están en pantalla
     if (id && id === editorRecienCreada && editorPublicacion && editorPublicacion.id === id) {
         editorRecienCreada = "";
         pintarModoEditor();
@@ -62,7 +63,6 @@ async function cargarPanelEditor(id) {
             editorPublicacion = respuesta.data;
             llenarEditor(editorPublicacion);
         } catch (error) {
-            //404 no existe · 403 no es tuya (RN-06)
             editorSinBlog.innerHTML = estadoError(error.message);
             editorSinBlog.insertAdjacentHTML("beforeend", `<p class="text-center"><a class="boton boton--secundario" href="#/panel/publicaciones">Volver a Mis publicaciones</a></p>`);
             return;
@@ -77,7 +77,6 @@ async function cargarPanelEditor(id) {
     pintarPortadaEditor();
 }
 
-// categorías activas (las desactivadas no se pueden elegir, CONTRATO.md §5)
 async function cargarCategoriasEditor() {
     let opciones = `<option value="">Sin categoría</option>`;
     try {
@@ -101,7 +100,6 @@ function llenarEditor(publicacion) {
     editorCategoria.value = "";
     if (publicacion.categoria) {
         editorCategoria.value = publicacion.categoria.id;
-        //si el admin la desactivó, se muestra para que el autor sepa cuál tenía y elija otra
         if (editorCategoria.value !== publicacion.categoria.id) {
             const opcion = document.createElement("option");
             opcion.value = publicacion.categoria.id;
@@ -112,7 +110,6 @@ function llenarEditor(publicacion) {
     }
 }
 
-// botones, estado y textos según sea nueva o existente (M6)
 function pintarModoEditor() {
     let estado = "borrador";
     if (editorPublicacion) {
@@ -131,7 +128,6 @@ function pintarModoEditor() {
     } else {
         editorTituloPagina.textContent = "Editar publicación";
         editorSlug.textContent = `Dirección: #/articulo/${editorPublicacion.slug}`;
-        //borrador → «Guardar borrador» y «Publicar» · publicada o archivada → solo «Actualizar publicación»
         const esBorrador = estado === "borrador";
         editorBotonGuardar.hidden = !esBorrador;
         editorBotonActualizar.hidden = esBorrador;
@@ -167,7 +163,6 @@ function alEscribirEnEditor(control) {
     actualizarContadoresEditor();
 }
 
-// RN-12: así se guardarán (minúsculas, sin tildes, con guiones)
 function pintarEtiquetasEditor() {
     limpiarErrorAlEscribir(editorEtiquetas);
     let html = "";
@@ -182,7 +177,6 @@ function pintarPortadaEditor() {
     pintarVistaImagen(editorPortadaPrevia, editorPortada.value, "La vista previa de la portada aparecerá aquí", "editor-portada-error");
 }
 
-// lo que se envía (lista blanca: nunca estado, autor, blog ni slug)
 function datosDelEditor() {
     let categoria = null;
     if (editorCategoria.value) {
@@ -198,7 +192,6 @@ function datosDelEditor() {
     };
 }
 
-// paraPublicar: exige los mínimos de RN-09 (título ≥ 5 y contenido ≥ 50)
 function validarEditor(datos, paraPublicar) {
     const campos = {};
     if (paraPublicar) {
@@ -226,7 +219,6 @@ function validarEditor(datos, paraPublicar) {
     return campos;
 }
 
-// muestra los errores debajo de cada campo y lleva el foco al primero
 function mostrarErroresDelEditor(campos) {
     mostrarErroresDeCampos("editor", campos);
     const primero = formEditor.querySelector("[aria-invalid='true']");
@@ -245,7 +237,6 @@ function bloquearEditor(ocupado, textoBoton, boton) {
     }
 }
 
-// error del backend: campos → debajo de cada caja; si no, el mensaje en el modal
 function mostrarErrorDelBackendEnEditor(titulo, error) {
     if (error.status === 401) {
         return;
@@ -256,7 +247,6 @@ function mostrarErrorDelBackendEnEditor(titulo, error) {
     mostrarMensaje(titulo, error.message, "error");
 }
 
-// «Guardar borrador»: nueva → POST /posts · borrador ya guardado → PUT /posts/:id (sigue en borrador)
 async function guardarBorradorEditor() {
     limpiarErroresDeCampos(formEditor);
     const datos = datosDelEditor();
@@ -277,7 +267,6 @@ async function guardarBorradorEditor() {
             const respuesta = await crearPublicacionBackend(datos);
             editorPublicacion = respuesta.data;
             mostrarMensaje("Borrador guardado", "Solo tú puedes verlo. Publícalo cuando esté listo.", "exito");
-            //desde ahora es una publicación existente: la dirección pasa a #/panel/editor/<id>
             editorRecienCreada = editorPublicacion.id;
             location.replace(`#/panel/editor/${encodeURIComponent(editorPublicacion.id)}`);
         }
@@ -287,7 +276,6 @@ async function guardarBorradorEditor() {
     bloquearEditor(false, "Guardar borrador", editorBotonGuardar);
 }
 
-// publicación existente → «Actualizar publicación» (PUT /posts/:id, el estado no cambia)
 async function actualizarPublicacionEditor() {
     limpiarErroresDeCampos(formEditor);
     const datos = datosDelEditor();
@@ -309,7 +297,6 @@ async function actualizarPublicacionEditor() {
     bloquearEditor(false, "Actualizar publicación", editorBotonActualizar);
 }
 
-// «Publicar»: primero guarda (POST si es nueva, PUT si es borrador) y después publica (PATCH, RN-09, RN-10)
 async function publicarEditor() {
     limpiarErroresDeCampos(formEditor);
     const datos = datosDelEditor();
@@ -338,7 +325,6 @@ async function publicarEditor() {
     }
     bloquearEditor(false, "Publicar", editorBotonPublicar);
 
-    //si se creó (aunque publicar fallara), la dirección pasa a la publicación existente
     if (eraNueva && editorPublicacion) {
         editorRecienCreada = editorPublicacion.id;
         location.replace(`#/panel/editor/${encodeURIComponent(editorPublicacion.id)}`);

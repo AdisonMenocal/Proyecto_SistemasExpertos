@@ -1,5 +1,9 @@
-// Administración (I2) · Blogs · RF-17 · #/admin/blogs?buscar=&activo=&pagina=
-// M12: buscar (nombre o slug del blog, o nombre/username del dueño, sin tildes) y activo
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Administración · Blogs (#/admin/blogs): búsqueda, filtro por estado
+ * y activar/desactivar blogs.
+ */
 
 const adminBlogsTabla = document.getElementById("adminBlogsTabla");
 const adminBlogsInfo = document.getElementById("adminBlogsInfo");
@@ -53,7 +57,6 @@ function filaBlogAdmin(blog) {
         autor = blog.autor;
     }
 
-    //un blog activo se puede abrir en el sitio; uno desactivado da 404 en público
     let enlace = `<span class="panel-tabla__titulo">${nombre}</span>`;
     if (blog.activo) {
         enlace = `<a class="panel-tabla__titulo" href="#/blog/${encodeURIComponent(blog.slug)}">${nombre}</a>`;

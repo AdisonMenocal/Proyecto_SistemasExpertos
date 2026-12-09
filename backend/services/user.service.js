@@ -1,4 +1,9 @@
-// Servicio de perfil de usuario · RF-03 · RNF-03
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Reglas de perfil: perfil público por username (sin datos privados) y
+ * edición de nombre, biografía y avatar del usuario con sesión.
+ */
 
 const User = require('../models/User');
 const Blog = require('../models/Blog');
@@ -6,17 +11,13 @@ const AppError = require('../utils/AppError');
 const { usuarioPublico } = require('./auth.service');
 const { PATRON_URL } = require('../models/comun');
 
-// GET /api/users/:username · perfil público (nunca correo, rol, estado ni hash)
 const obtenerPerfilPublico = async (username) => {
-    //consulta a la base de datos: username en minúsculas y solo cuentas activas
     const usuario = await User.findOne({ username: username.trim().toLowerCase(), activo: true });
 
-    //si no existe, el controlador responde 404 (como en clase)
     if (!usuario) {
         return null;
     }
 
-    //su blog, solo si está activo
     const blog = await Blog.findOne({ autor: usuario._id, activo: true }).select('nombre slug');
 
     let blogResumido = null;
@@ -24,7 +25,6 @@ const obtenerPerfilPublico = async (username) => {
         blogResumido = { nombre: blog.nombre, slug: blog.slug };
     }
 
-    //solo los datos públicos
     return {
         nombre: usuario.nombre,
         username: usuario.username,
@@ -34,12 +34,9 @@ const obtenerPerfilPublico = async (username) => {
     };
 };
 
-// PUT /api/users/me · solo acepta nombre, biografia y avatar (rol, correo, activo... se ignoran)
 const actualizarMiPerfil = async (datosPerfil, usuario) => {
-    //destructuracion de objetos: solo los tres campos permitidos
     const { nombre, biografia, avatar } = datosPerfil || {};
 
-    //validaciones: solo de lo que vino
     const campos = {};
 
     if (nombre !== undefined) {
@@ -50,7 +47,6 @@ const actualizarMiPerfil = async (datosPerfil, usuario) => {
         }
     }
 
-    //biografía: máximo 300 caracteres (null = dejarla vacía)
     if (biografia !== undefined && biografia !== null) {
         if (typeof biografia !== 'string') {
             campos.biografia = 'La biografía debe ser un texto';
@@ -59,7 +55,6 @@ const actualizarMiPerfil = async (datosPerfil, usuario) => {
         }
     }
 
-    //avatar: URL http(s) de máximo 500 caracteres ('' o null = sin avatar)
     if (avatar !== undefined && avatar !== null && avatar !== '') {
         if (typeof avatar !== 'string') {
             campos.avatar = 'El avatar debe ser una URL';
@@ -74,14 +69,12 @@ const actualizarMiPerfil = async (datosPerfil, usuario) => {
         throw new AppError(400, 'VALIDACION', 'Revisa los datos del formulario', campos);
     }
 
-    //consulta a la base de datos: el usuario sale de la sesión, nunca del body
     const usuarioDb = await User.findById(usuario.id);
 
     if (!usuarioDb || !usuarioDb.activo) {
         throw new AppError(401, 'NO_AUTENTICADO', 'Debes iniciar sesión');
     }
 
-    //aplicar solo lo que vino
     if (nombre !== undefined) {
         usuarioDb.nombre = nombre.trim();
     }
@@ -92,10 +85,8 @@ const actualizarMiPerfil = async (datosPerfil, usuario) => {
         usuarioDb.avatar = avatar === null ? '' : avatar.trim();
     }
 
-    //save() vuelve a correr las validaciones del modelo
     await usuarioDb.save();
 
-    //mis datos, nunca el hash
     return usuarioPublico(usuarioDb);
 };
 

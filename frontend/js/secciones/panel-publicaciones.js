@@ -1,5 +1,9 @@
-// Panel del autor (I2) · Mis publicaciones · RF-08 a RF-11 · #/panel/publicaciones?estado=&pagina=
-// M7: acciones con íconos (ver, editar, publicar, despublicar, archivar) · M2: «Buscar» sin tildes en el navegador
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Panel del autor · Mis publicaciones (#/panel/publicaciones): listado por
+ * estado con acciones ver, editar, publicar, despublicar y archivar.
+ */
 
 const publicacionesContenido = document.getElementById("publicacionesContenido");
 const publicacionesFiltros = document.getElementById("publicacionesFiltros");
@@ -10,8 +14,8 @@ const publicacionesPaginacion = document.getElementById("publicacionesPaginacion
 
 const ESTADOS_PUBLICACION = ["borrador", "publicado", "archivado"];
 
-let publicacionesCargadas = [];     // la página que vino del backend (la búsqueda filtra sobre esta)
-let publicacionesEstado = "";       // filtro de la dirección: "" | borrador | publicado | archivado
+let publicacionesCargadas = [];
+let publicacionesEstado = "";
 let publicacionesTotal = 0;
 
 async function cargarPanelPublicaciones(argumento, parametros) {
@@ -33,7 +37,6 @@ async function cargarPanelPublicaciones(argumento, parametros) {
         pagina = 1;
     }
 
-    //al entrar desde otra pantalla, la búsqueda empieza vacía
     if (!soloCambiaronLosFiltros()) {
         publicacionesBuscar.value = "";
     }
@@ -52,7 +55,6 @@ function marcarFiltroPublicaciones() {
     }
 }
 
-// contadores de las pestañas: salen de GET /me/stats (CONTRATO.md §7.4)
 async function cargarContadoresPublicaciones() {
     try {
         const respuesta = await obtenerMisEstadisticasBackend();
@@ -62,7 +64,6 @@ async function cargarContadoresPublicaciones() {
         document.getElementById("publicacionesTotalBorrador").textContent = `(${datos.borradores})`;
         document.getElementById("publicacionesTotalArchivado").textContent = `(${datos.archivados})`;
     } catch (error) {
-        //sin contadores la lista sigue funcionando
     }
 }
 
@@ -72,7 +73,6 @@ async function cargarListaPublicaciones(pagina) {
     publicacionesInfo.textContent = "";
     try {
         const respuesta = await obtenerMisPublicacionesBackend({ estado: publicacionesEstado, pagina: pagina, limite: LIMITE_MIS_PUBLICACIONES });
-        //?pagina=9 que no existe → la última
         if (respuesta.data.length === 0 && respuesta.paginacion.total > 0 && pagina > respuesta.paginacion.totalPaginas) {
             irAPaginaPublicaciones(respuesta.paginacion.totalPaginas, true);
             return;
@@ -86,7 +86,6 @@ async function cargarListaPublicaciones(pagina) {
     }
 }
 
-// M2: compara sin tildes ni mayúsculas en los dos lados («programacion» encuentra «Programación»)
 function pintarTablaPublicaciones() {
     const buscado = quitarTildes(publicacionesBuscar.value.trim());
     const visibles = [];
@@ -131,13 +130,11 @@ function pintarTablaPublicaciones() {
     }
 }
 
-// M7: botones de ícono con title y aria-label (no hay eliminar: solo se archiva, RN-11)
 function botonesDePublicacion(publicacion) {
     const id = escaparHTML(publicacion.id);
     const titulo = escaparHTML(publicacion.titulo);
     let botones = "";
 
-    //ver: publicado → el artículo público; borrador o archivado → vista previa
     if (publicacion.estado === "publicado") {
         botones += `<a class="boton-icono" href="#/articulo/${encodeURIComponent(publicacion.slug)}" title="Ver artículo publicado" aria-label="Ver «${titulo}» publicado"><i class="bi bi-eye" aria-hidden="true"></i></a>`;
     } else {
@@ -149,7 +146,6 @@ function botonesDePublicacion(publicacion) {
     if (publicacion.estado !== "publicado") {
         botones += `<button type="button" class="boton-icono boton-icono--exito" title="Publicar" aria-label="Publicar «${titulo}»" onclick="publicarDesdeLista('${id}')"><i class="bi bi-send" aria-hidden="true"></i></button>`;
     }
-    //despublicar: publicado → borrador; en un archivado sirve para recuperarlo como borrador (CONTRATO.md §7.4)
     if (publicacion.estado === "publicado") {
         botones += `<button type="button" class="boton-icono" title="Despublicar (pasa a borrador)" aria-label="Despublicar «${titulo}»" onclick="despublicarDesdeLista('${id}')"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>`;
     }
@@ -167,7 +163,6 @@ function filtrarPublicacionesPorEstado(estado) {
     location.hash = `#/panel/publicaciones${armarConsulta({ estado: estado })}`;
 }
 
-// la búsqueda no va al backend: filtra la página cargada
 function buscarEnMisPublicaciones() {
     pintarTablaPublicaciones();
 }
@@ -185,7 +180,6 @@ function irAPaginaPublicaciones(pagina, reemplazar) {
     }
 }
 
-// vuelve a pedir la lista y los contadores sin cambiar la dirección
 function recargarMisPublicaciones() {
     let pagina = parseInt(leerParametro("pagina"), 10);
     if (!pagina || pagina < 1) {
@@ -216,7 +210,6 @@ async function verPublicacionPrevia(id) {
     }
 }
 
-// RN-09: si no cumple los mínimos, el backend dice qué falta (campos)
 async function publicarDesdeLista(id) {
     try {
         await cambiarPublicacionBackend(id, true);
@@ -227,7 +220,6 @@ async function publicarDesdeLista(id) {
     }
 }
 
-// error al publicar: el mensaje y, si vienen, los campos que faltan (título, contenido)
 function mostrarErrorDePublicar(error) {
     let texto = error.message;
     if (error.campos) {
@@ -250,7 +242,6 @@ async function despublicarDesdeLista(id) {
     }
 }
 
-// M8: confirmación con el modal
 function pedirArchivarPublicacion(id) {
     confirmarAccion("¿Archivar esta publicación? Dejará de verse en público, pero no se borra: podrás recuperarla.", function () {
         archivarDesdeLista(id);

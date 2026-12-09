@@ -1,8 +1,12 @@
-// Controlador de autenticación: recibe la petición, llama al servicio y responde
+/*
+ * Integrante: I3 · Adison Josué Menocal Mondragón
+ *
+ * Controlador de autenticación: registro, inicio de sesión y
+ * usuario actual (/api/auth/me).
+ */
 
 const authService = require('../services/auth.service');
 
-// POST /api/auth/register
 const registroUsuario = async (req, res, next) => {
     try {
         const datosUsuario = req.body;
@@ -14,19 +18,16 @@ const registroUsuario = async (req, res, next) => {
             data: resultado
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// POST /api/auth/login
 const iniciarSesion = async (req, res, next) => {
     try {
         const datosLogin = req.body;
@@ -38,22 +39,19 @@ const iniciarSesion = async (req, res, next) => {
             data: resultado
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };
 
-// GET /api/auth/me
 const obtenerUsuarioActual = async (req, res, next) => {
     try {
-        const usuarioId = req.usuario.id;   // lo deja verificarToken
+        const usuarioId = req.usuario.id;
         const usuario = await authService.obtenerUsuarioActual(usuarioId);
 
         res.status(200).json({
@@ -62,14 +60,12 @@ const obtenerUsuarioActual = async (req, res, next) => {
             data: usuario
         });
     } catch (error) {
-        // errores que lanzamos nosotros (400, 401, 403, 404, 409): se responden aquí, como en clase
         if (error.status) {
             return res.status(error.status).json({
                 ok: false,
                 error: { codigo: error.codigo, mensaje: error.message, campos: error.campos }
             });
         }
-        // errores inesperados o de Mongoose: los traduce el manejador central (nunca mostramos error.message)
         next(error);
     }
 };

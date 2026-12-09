@@ -1,5 +1,9 @@
-// Panel del autor (I2) · Perfil · RF-03 · #/panel/perfil
-// M10: después de guardar, la foto nueva se ve de inmediato en el navbar (sin cerrar sesión)
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Panel del autor · Perfil (#/panel/perfil): editar nombre, biografía y
+ * avatar; el navbar se actualiza al guardar.
+ */
 
 const formPerfil = document.getElementById("formPerfil");
 const perfilNombre = document.getElementById("perfil-nombre");
@@ -17,14 +21,12 @@ async function cargarPanelPerfil() {
     limpiarErroresDeCampos(formPerfil);
     perfilBoton.disabled = true;
 
-    //primero lo guardado (rápido) y después lo del servidor (GET /auth/me), por si cambió en otro lado
     llenarPerfil(obtenerUsuario());
     try {
         const respuesta = await obtenerUsuarioActualBackend();
         actualizarUsuarioGuardado(respuesta.data);
         llenarPerfil(respuesta.data);
     } catch (error) {
-        //sin conexión: se queda con los datos guardados
     }
     perfilBoton.disabled = false;
 }
@@ -55,7 +57,6 @@ async function guardarPerfil(evento) {
     evento.preventDefault();
     limpiarErroresDeCampos(formPerfil);
 
-    //solo estos tres (CONTRATO.md §7.1): rol, correo, activo… nunca se envían
     const datos = {
         nombre: perfilNombre.value.trim(),
         biografia: perfilBiografia.value.trim(),
@@ -82,7 +83,6 @@ async function guardarPerfil(evento) {
     perfilBoton.textContent = "Guardando…";
     try {
         const respuesta = await actualizarMiPerfilBackend(datos);
-        //M10: se guarda el usuario nuevo y se repinta el navbar en este momento
         actualizarUsuarioGuardado(respuesta.data);
         pintarNavbar();
         llenarPerfil(respuesta.data);

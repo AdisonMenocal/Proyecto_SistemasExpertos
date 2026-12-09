@@ -1,4 +1,9 @@
-// Colección "categories" · RF-17 · RN-12, RN-19
+/*
+ * Integrante: I4 · Johnny Alexander Alvarenga Ortez
+ *
+ * Esquema de la colección "categories": nombre, slug normalizado,
+ * descripción y estado activo.
+ */
 
 const mongoose = require('mongoose');
 const { FECHAS, FORMATO_JSON, PATRON_SLUG } = require('./comun');
@@ -13,7 +18,6 @@ const categorySchema = new mongoose.Schema(
             minlength: [2, 'El nombre de la categoría debe tener al menos 2 caracteres'],
             maxlength: [40, 'El nombre de la categoría no puede pasar de 40 caracteres'],
         },
-        // Se calcula solo a partir del nombre (ver abajo)
         slug: {
             type: String,
             required: [true, 'La categoría necesita un slug'],
@@ -25,14 +29,11 @@ const categorySchema = new mongoose.Schema(
             default: '',
             maxlength: [300, 'La descripción no puede pasar de 300 caracteres'],
         },
-        activo: { type: Boolean, default: true }, // DELETE solo pone false
+        activo: { type: Boolean, default: true },
     },
     { timestamps: FECHAS, toJSON: FORMATO_JSON, toObject: FORMATO_JSON }
 );
 
-// RN-12: el slug sale del nombre normalizado. Así «Tecnología» y «tecnologia» dan el mismo
-// slug y la segunda choca con el índice único → 409 «Ya existe esa categoría».
-// (Sin "next": Mongoose 9 ya no lo usa en los pre-hooks.)
 categorySchema.pre('validate', function calcularSlug() {
     if (this.isModified('nombre') || !this.slug) {
         this.slug = crearSlug(this.nombre);

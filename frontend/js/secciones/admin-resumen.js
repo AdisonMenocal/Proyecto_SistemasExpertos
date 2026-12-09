@@ -1,4 +1,8 @@
-// Administración (I2) · Resumen · RF-17 · #/admin
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Administración · Resumen (#/admin): métricas generales de la plataforma.
+ */
 
 const adminResumenEstadisticas = document.getElementById("adminResumenEstadisticas");
 

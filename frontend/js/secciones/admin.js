@@ -1,10 +1,13 @@
-// Comunes de la administración (I2) · M12: filtros que viven en la dirección (#/admin/<pestaña>?filtro=…&pagina=)
-// cada control de filtro tiene id "<prefijo>-<campo>", p. ej. adminUsuarios-buscar
+/*
+ * Integrante: I2 · Luis Ariel Gonzales Lizardo
+ *
+ * Comunes de la administración: filtros guardados en la dirección
+ * (#/admin/<pestaña>?filtro=...&pagina=), paginación e insignias de estado.
+ */
 
-const ADMIN_ESPERA_AL_ESCRIBIR = 400;   // ms
+const ADMIN_ESPERA_AL_ESCRIBIR = 400;
 let adminTemporizador = null;
 
-// lee de la dirección los filtros de una pestaña (texto limpio) y la página
 function leerFiltrosAdmin(parametros, campos) {
     const filtros = {};
     for (const campo of campos) {
@@ -20,7 +23,6 @@ function leerFiltrosAdmin(parametros, campos) {
     return filtros;
 }
 
-// pone en los controles lo que dice la dirección (menos el que se está escribiendo)
 function llenarFiltrosAdmin(prefijo, campos, filtros) {
     for (const campo of campos) {
         const control = document.getElementById(`${prefijo}-${campo}`);
@@ -30,7 +32,6 @@ function llenarFiltrosAdmin(prefijo, campos, filtros) {
     }
 }
 
-// lee los controles de una pestaña
 function leerControlesAdmin(prefijo, campos) {
     const filtros = {};
     for (const campo of campos) {
@@ -39,7 +40,6 @@ function leerControlesAdmin(prefijo, campos) {
     return filtros;
 }
 
-// «#/admin/usuarios» + ?filtros (la página 1 no se escribe)
 function direccionAdmin(ruta, filtros, campos) {
     const consulta = {};
     for (const campo of campos) {
@@ -51,7 +51,6 @@ function direccionAdmin(ruta, filtros, campos) {
     return `${ruta}${armarConsulta(consulta)}`;
 }
 
-// al cambiar un filtro se vuelve a la página 1 (la dirección nueva dispara navegar())
 function aplicarFiltrosAdmin(ruta, prefijo, campos) {
     clearTimeout(adminTemporizador);
     const filtros = leerControlesAdmin(prefijo, campos);
@@ -59,7 +58,6 @@ function aplicarFiltrosAdmin(ruta, prefijo, campos) {
     location.hash = direccionAdmin(ruta, filtros, campos);
 }
 
-// al escribir en un buscador: espera a que termines
 function programarFiltrosAdmin(ruta, prefijo, campos) {
     clearTimeout(adminTemporizador);
     adminTemporizador = setTimeout(function () {
@@ -76,14 +74,12 @@ function hayFiltrosAdmin(filtros, campos) {
     return false;
 }
 
-// cambia solo la página, conservando los filtros
 function irAPaginaAdmin(ruta, campos, pagina) {
     const filtros = leerFiltrosAdmin(leerRuta().parametros, campos);
     filtros.pagina = pagina;
     location.hash = direccionAdmin(ruta, filtros, campos);
 }
 
-// «Mostrando 21–40 de 57»
 function textoPaginacionAdmin(paginacion, cantidad) {
     if (paginacion.total === 0) {
         return "";
@@ -100,12 +96,10 @@ function insigniaActivo(activo, textoActivo, textoInactivo) {
     return `<span class="insignia insignia--oculto">${textoInactivo}</span>`;
 }
 
-// una fila que ocupa toda la tabla (carga, vacío o error)
 function filaCompleta(columnas, html) {
     return `<tr><td colspan="${columnas}">${html}</td></tr>`;
 }
 
-// vacío de una tabla con filtros: ofrece limpiarlos
 function vacioConFiltros(columnas, ruta, conFiltros, mensaje) {
     let accion;
     if (conFiltros) {
